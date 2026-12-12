@@ -252,7 +252,16 @@ export default function SchedulerClient({ initialTasks }: SchedulerClientProps) 
                           <div className="text-[10px] text-[var(--muted)] font-mono flex gap-4">
                             <span>🕒 Schedule: <strong className="text-[var(--foreground)]">{task.schedule}</strong></span>
                             {task.last_run && (
-                              <span>Last run: <strong className="text-[var(--foreground)]">{new Date(task.last_run).toLocaleTimeString()}</strong></span>
+                              <span>
+                                Last run:{' '}
+                                <strong className="text-[var(--foreground)]">
+                                  {new Date(task.last_run).toLocaleTimeString('en-GB', {
+                                    hour12: false,
+                                    timeZone: 'UTC',
+                                  })}{' '}
+                                  UTC
+                                </strong>
+                              </span>
                             )}
                           </div>
                         </div>

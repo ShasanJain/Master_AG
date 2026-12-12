@@ -1,0 +1,57 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Karaoke,Arial Black,52,&H00FFFFFF,&H0000D7FF,&H00151515,&H80000000,1,0,0,0,100,100,0,0,1,4,2,2,120,140,547,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.80,0:00:02.06,Karaoke,,0,0,0,,{\k18}In {\k22}the {\k36}crowded {\k50}Baghdad
+Dialogue: 0,0:00:02.06,0:00:02.58,Karaoke,,0,0,0,,{\k52}bazaar,
+Dialogue: 0,0:00:03.00,0:00:03.86,Karaoke,,0,0,0,,{\k8}a {\k28}merchant's {\k50}servant
+Dialogue: 0,0:00:03.86,0:00:04.76,Karaoke,,0,0,0,,{\k28}rushed {\k62}home,
+Dialogue: 0,0:00:04.98,0:00:05.86,Karaoke,,0,0,0,,{\k12}trembling {\k46}with {\k30}terror.
+Dialogue: 0,0:00:06.36,0:00:06.68,Karaoke,,0,0,0,,{\k32}'Master!'
+Dialogue: 0,0:00:06.94,0:00:07.62,Karaoke,,0,0,0,,{\k24}he {\k44}gasped.
+Dialogue: 0,0:00:08.62,0:00:09.30,Karaoke,,0,0,0,,{\k8}'In {\k26}the {\k34}marketplace,
+Dialogue: 0,0:00:09.68,0:00:10.70,Karaoke,,0,0,0,,{\k24}I {\k18}bumped {\k34}into {\k26}Death
+Dialogue: 0,0:00:10.70,0:00:11.24,Karaoke,,0,0,0,,{\k54}herself...
+Dialogue: 0,0:00:11.34,0:00:12.18,Karaoke,,0,0,0,,{\k24}and {\k24}she {\k22}stared {\k14}at
+Dialogue: 0,0:00:12.18,0:00:13.04,Karaoke,,0,0,0,,{\k16}me {\k20}with {\k20}a {\k30}dark,
+Dialogue: 0,0:00:13.64,0:00:14.30,Karaoke,,0,0,0,,{\k5}threatening {\k66}gesture!'
+Dialogue: 0,0:00:14.96,0:00:15.52,Karaoke,,0,0,0,,{\k56}Terrified,
+Dialogue: 0,0:00:15.84,0:00:16.66,Karaoke,,0,0,0,,{\k18}the {\k32}servant {\k32}begged
+Dialogue: 0,0:00:16.66,0:00:18.06,Karaoke,,0,0,0,,{\k20}for {\k24}his {\k64}master's {\k32}swiftest
+Dialogue: 0,0:00:18.06,0:00:18.48,Karaoke,,0,0,0,,{\k42}horse.
+Dialogue: 0,0:00:19.46,0:00:20.46,Karaoke,,0,0,0,,{\k24}He {\k22}fled {\k26}into {\k28}the
+Dialogue: 0,0:00:20.46,0:00:21.08,Karaoke,,0,0,0,,{\k12}desert {\k50}night...
+Dialogue: 0,0:00:21.28,0:00:22.44,Karaoke,,0,0,0,,{\k38}gallop {\k28}after {\k50}gallop,
+Dialogue: 0,0:00:22.86,0:00:23.84,Karaoke,,0,0,0,,{\k10}racing {\k52}seventy {\k36}miles
+Dialogue: 0,0:00:23.84,0:00:25.32,Karaoke,,0,0,0,,{\k40}north {\k26}to {\k82}Samarra...
+Dialogue: 0,0:00:25.32,0:00:26.08,Karaoke,,0,0,0,,{\k12}desperate {\k28}to {\k36}outrun
+Dialogue: 0,0:00:26.08,0:00:26.72,Karaoke,,0,0,0,,{\k26}his {\k38}fate.
+Dialogue: 0,0:00:26.72,0:00:27.64,Karaoke,,0,0,0,,{\k92}Troubled,
+Dialogue: 0,0:00:27.86,0:00:28.70,Karaoke,,0,0,0,,{\k18}the {\k32}merchant {\k34}walked
+Dialogue: 0,0:00:28.70,0:00:29.68,Karaoke,,0,0,0,,{\k34}down {\k16}to {\k16}the {\k32}bazaar
+Dialogue: 0,0:00:29.68,0:00:30.84,Karaoke,,0,0,0,,{\k32}and {\k24}found {\k56}the {\k5}shadowy
+Dialogue: 0,0:00:30.84,0:00:31.28,Karaoke,,0,0,0,,{\k44}figure.
+Dialogue: 0,0:00:31.64,0:00:32.44,Karaoke,,0,0,0,,{\k24}'Why {\k16}did {\k18}you {\k22}threaten
+Dialogue: 0,0:00:32.44,0:00:33.12,Karaoke,,0,0,0,,{\k40}my {\k28}servant?'
+Dialogue: 0,0:00:33.38,0:00:34.28,Karaoke,,0,0,0,,{\k20}the {\k28}master {\k42}demanded.
+Dialogue: 0,0:00:34.94,0:00:35.74,Karaoke,,0,0,0,,{\k36}Death {\k44}turned,
+Dialogue: 0,0:00:35.98,0:00:36.82,Karaoke,,0,0,0,,{\k20}and {\k14}spoke {\k14}in {\k36}a
+Dialogue: 0,0:00:36.82,0:00:37.18,Karaoke,,0,0,0,,{\k36}soft,
+Dialogue: 0,0:00:37.48,0:00:38.14,Karaoke,,0,0,0,,{\k26}chilling {\k40}whisper:
+Dialogue: 0,0:00:38.56,0:00:39.52,Karaoke,,0,0,0,,{\k28}'That {\k22}was {\k24}not {\k22}a
+Dialogue: 0,0:00:39.52,0:00:39.90,Karaoke,,0,0,0,,{\k38}threat...
+Dialogue: 0,0:00:40.32,0:00:41.56,Karaoke,,0,0,0,,{\k36}That {\k30}was {\k58}surprise.
+Dialogue: 0,0:00:42.14,0:00:43.06,Karaoke,,0,0,0,,{\k22}For {\k12}I {\k28}was {\k30}astonished
+Dialogue: 0,0:00:43.06,0:00:44.14,Karaoke,,0,0,0,,{\k40}to {\k18}see {\k22}him {\k28}here
+Dialogue: 0,0:00:44.14,0:00:44.82,Karaoke,,0,0,0,,{\k22}in {\k46}Baghdad...
+Dialogue: 0,0:00:45.22,0:00:45.84,Karaoke,,0,0,0,,{\k20}when {\k12}I {\k18}have {\k12}an
+Dialogue: 0,0:00:45.84,0:00:46.72,Karaoke,,0,0,0,,{\k36}appointment {\k34}with {\k18}him
+Dialogue: 0,0:00:46.72,0:00:47.28,Karaoke,,0,0,0,,{\k56}tonight...
+Dialogue: 0,0:00:47.50,0:00:48.22,Karaoke,,0,0,0,,{\k26}in {\k46}Samarra.'

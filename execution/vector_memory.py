@@ -21,6 +21,15 @@ os.environ["OM_EMBED_KIND"] = os.getenv("OM_EMBED_KIND", "ollama")
 os.environ["OM_VEC_DIM"] = os.getenv("OM_VEC_DIM", "768")
 os.environ["OM_DATABASE_URL"] = f"sqlite:///{DB_PATH}"
 
+# Bypass HTTP proxy for local Ollama embedding calls
+for _proxy_var in ("NO_PROXY", "no_proxy"):
+    _cur = os.environ.get(_proxy_var, "")
+    _parts = [p.strip() for p in _cur.split(",") if p.strip()]
+    for _host in ("localhost", "127.0.0.1"):
+        if _host not in _parts:
+            _parts.append(_host)
+    os.environ[_proxy_var] = ",".join(_parts)
+
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(message)s')
 

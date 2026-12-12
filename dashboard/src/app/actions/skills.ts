@@ -2,10 +2,10 @@
 
 import fs from 'fs';
 import path from 'path';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 export interface SkillMetrics {
   size: string;
@@ -25,7 +25,26 @@ export interface Skill {
 
 export async function openInEditor(filePath: string): Promise<boolean> {
   try {
-    await execAsync(`code "${filePath}"`);
+    if (!filePath || typeof filePath !== 'string' || filePath.includes('\0')) {
+      return false;
+    }
+    const homeDir = process.env.USERPROFILE || process.env.HOME || '';
+    const allowedRoots = [
+      path.resolve(homeDir, '.gemini', 'skills'),
+      path.resolve(process.cwd(), '..', '.agent', 'skills'),
+      path.resolve(process.cwd(), '..', 'skills'),
+    ];
+    const resolved = path.resolve(filePath);
+    const inAllowedRoot = allowedRoots.some((root) => {
+      const rel = path.relative(root, resolved);
+      return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+    });
+    if (!inAllowedRoot || !fs.existsSync(resolved)) {
+      console.error('Blocked openInEditor outside allowed skill directories:', filePath);
+      return false;
+    }
+    const editorCmd = process.platform === 'win32' ? 'code.cmd' : 'code';
+    await execFileAsync(editorCmd, [resolved], { timeout: 10000, windowsHide: true });
     return true;
   } catch (error) {
     console.error("Failed to open editor:", error);

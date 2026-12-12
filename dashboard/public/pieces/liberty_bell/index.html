@@ -1,0 +1,2536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Did Craftsmen Widen the Crack in the Liberty Bell?</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #07090e; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas {
+    max-width: 100vw;
+    max-height: 100vh;
+    width: min(100vw, calc(100vh * 9 / 16));
+    height: min(100vh, calc(100vw * 16 / 9));
+    aspect-ratio: 9 / 16;
+    display: block;
+    cursor: pointer;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// ---- voice.json (tools/voice.mjs): the voice-over's lines and word times
+const VOICE = {"duration":30.5,"lines":[{"id":"l1","text":"Here is a giant bell with a thick gap running long down its side.","t0":0,"t1":4.5,"words":[{"w":"Here","t0":0,"t1":0.32},{"w":"is","t0":0.32,"t1":0.64},{"w":"a","t0":0.64,"t1":0.96},{"w":"giant","t0":0.96,"t1":1.29},{"w":"bell","t0":1.29,"t1":1.61},{"w":"with","t0":1.61,"t1":1.93},{"w":"a","t0":1.93,"t1":2.25},{"w":"thick","t0":2.25,"t1":2.57},{"w":"gap","t0":2.57,"t1":2.89},{"w":"running","t0":2.89,"t1":3.21},{"w":"long","t0":3.21,"t1":3.54},{"w":"down","t0":3.54,"t1":3.86},{"w":"its","t0":3.86,"t1":4.18},{"w":"side.","t0":4.18,"t1":4.5}]},{"id":"l2","text":"It's the Liberty Bell, a symbol of American independence,","t0":4.5,"t1":7.88,"words":[{"w":"It's","t0":4.5,"t1":4.88},{"w":"the","t0":4.88,"t1":5.25},{"w":"Liberty","t0":5.25,"t1":5.63},{"w":"Bell,","t0":5.63,"t1":6},{"w":"a","t0":6,"t1":6.38},{"w":"symbol","t0":6.38,"t1":6.75},{"w":"of","t0":6.75,"t1":7.13},{"w":"American","t0":7.13,"t1":7.5},{"w":"independence,","t0":7.5,"t1":7.88}]},{"id":"l3","text":"on display at Independence National Historical Park in Philadelphia.","t0":7.88,"t1":12.12,"words":[{"w":"on","t0":7.88,"t1":8.35},{"w":"display","t0":8.35,"t1":8.82},{"w":"at","t0":8.82,"t1":9.29},{"w":"Independence","t0":9.29,"t1":9.76},{"w":"National","t0":9.76,"t1":10.24},{"w":"Historical","t0":10.24,"t1":10.71},{"w":"Park","t0":10.71,"t1":11.18},{"w":"in","t0":11.18,"t1":11.65},{"w":"Philadelphia.","t0":11.65,"t1":12.12}]},{"id":"l4","text":"But the wide gap everyone takes for a crack isn't a crack at all.","t0":12.12,"t1":16.22,"words":[{"w":"But","t0":12.12,"t1":12.41},{"w":"the","t0":12.41,"t1":12.71},{"w":"wide","t0":12.71,"t1":13},{"w":"gap","t0":13,"t1":13.29},{"w":"everyone","t0":13.29,"t1":13.58},{"w":"takes","t0":13.58,"t1":13.88},{"w":"for","t0":13.88,"t1":14.17},{"w":"a","t0":14.17,"t1":14.46},{"w":"crack","t0":14.46,"t1":14.76},{"w":"isn't","t0":14.76,"t1":15.05},{"w":"a","t0":15.05,"t1":15.34},{"w":"crack","t0":15.34,"t1":15.63},{"w":"at","t0":15.63,"t1":15.93},{"w":"all.","t0":15.93,"t1":16.22}]},{"id":"l5","text":"It's a repair.","t0":16.22,"t1":17.32,"words":[{"w":"It's","t0":16.22,"t1":16.59},{"w":"a","t0":16.59,"t1":16.95},{"w":"repair.","t0":16.95,"t1":17.32}]},{"id":"l6","text":"So why, when fixing a cracked bell, would anyone open the gap even wider?","t0":17.32,"t1":22.72,"words":[{"w":"So","t0":17.32,"t1":17.71},{"w":"why,","t0":17.71,"t1":18.09},{"w":"when","t0":18.09,"t1":18.48},{"w":"fixing","t0":18.48,"t1":18.86},{"w":"a","t0":18.86,"t1":19.25},{"w":"cracked","t0":19.25,"t1":19.63},{"w":"bell,","t0":19.63,"t1":20.02},{"w":"would","t0":20.02,"t1":20.41},{"w":"anyone","t0":20.41,"t1":20.79},{"w":"open","t0":20.79,"t1":21.18},{"w":"the","t0":21.18,"t1":21.56},{"w":"gap","t0":21.56,"t1":21.95},{"w":"even","t0":21.95,"t1":22.33},{"w":"wider?","t0":22.33,"t1":22.72}]},{"id":"l7","text":"It started with a difficult material.","t0":22.72,"t1":24.84,"words":[{"w":"It","t0":22.72,"t1":23.07},{"w":"started","t0":23.07,"t1":23.43},{"w":"with","t0":23.43,"t1":23.78},{"w":"a","t0":23.78,"t1":24.13},{"w":"difficult","t0":24.13,"t1":24.49},{"w":"material.","t0":24.49,"t1":24.84}]},{"id":"l8","text":"When it was ordered, this bronze bell weighed 2,080 pounds,","t0":24.84,"t1":29.28,"words":[{"w":"When","t0":24.84,"t1":25.28},{"w":"it","t0":25.28,"t1":25.73},{"w":"was","t0":25.73,"t1":26.17},{"w":"ordered,","t0":26.17,"t1":26.62},{"w":"this","t0":26.62,"t1":27.06},{"w":"bronze","t0":27.06,"t1":27.5},{"w":"bell","t0":27.5,"t1":27.95},{"w":"weighed","t0":27.95,"t1":28.39},{"w":"2,080","t0":28.39,"t1":28.84},{"w":"pounds,","t0":28.84,"t1":29.28}]},{"id":"l9","text":"and it was about 70% copper and 25% tin.","t0":29.28,"t1":30.5,"words":[{"w":"and","t0":29.28,"t1":29.42},{"w":"it","t0":29.42,"t1":29.55},{"w":"was","t0":29.55,"t1":29.69},{"w":"about","t0":29.69,"t1":29.82},{"w":"70%","t0":29.82,"t1":29.96},{"w":"copper","t0":29.96,"t1":30.09},{"w":"and","t0":30.09,"t1":30.23},{"w":"25%","t0":30.23,"t1":30.36},{"w":"tin.","t0":30.36,"t1":30.5}]}]};
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 120, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;
+const DURATION = 30.50;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const CX = 540, CY = 960;
+const HAND = '"Segoe UI", system-ui, -apple-system, sans-serif';
+
+if (typeof VOICE !== 'undefined') window.VOICE = VOICE;
+
+const ERA_LIST = [
+  [0.00,  4.50, () => scene01Museum()],
+  [4.50,  7.75, () => scene02Orbit()],
+  [7.75, 12.00, () => scene03IndependenceHall()],
+  [12.00, 17.25, () => scene04RepairNotCrack()],
+  [17.25, 22.75, () => scene05CADCutaway()],
+  [22.75, 26.50, () => scene06ColonialFoundry()],
+  [26.50, 30.50, () => scene07MetallurgyPhysics()]
+];
+
+const SHOTS = [
+  ['shot01', 0, 0.00,  4.50, 'Shot 1: Giant Bell with a Thick Gap'],
+  ['shot02', 1, 4.50,  7.75, 'Shot 2: Symbol of American Independence'],
+  ['shot03', 2, 7.75, 12.00, 'Shot 3: Independence National Historical Park'],
+  ['shot04', 3, 12.00, 17.25, 'Shot 4: It Is Not a Crack, It Is a Repair'],
+  ['shot05', 4, 17.25, 22.75, 'Shot 5: Why Widen the Gap Even Wider?'],
+  ['shot06', 5, 22.75, 26.50, 'Shot 6: 2,080 Pounds of Difficult Bronze'],
+  ['shot07', 6, 26.50, 30.50, 'Shot 7: 70% Copper, 25% Tin Brittleness']
+];
+
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  gpu: true,
+  format: 'beat-cut',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [4.50, 7.75, 12.00, 17.25, 22.75, 26.50],
+  morphs: [],
+  cues: {},
+  acts: [
+    { name: 'Act 1: The Famous Gap', role: 'intro', t0: 0.0, t1: 12.00 },
+    { name: 'Act 2: The Repair Mystery', role: 'core', t0: 12.00, t1: 22.75 },
+    { name: 'Act 3: Metallurgy & Brittle Bronze', role: 'coda', t0: 22.75, t1: 30.50 }
+  ],
+  narration: []
+};
+window.TIMELINE = TIMELINE;
+// =====================================================================
+//  kit/core.js — seeded RNG, math, easing, palette, geometry, the hand-drawn drawing kit
+//  (wobble on the boil, ink, paint, hatch, pencil, stipple, grain), cameras, mono text.
+//  Needs from the piece head: FPS, W, H. Render state: ctx, F (frame), B (boil = floor(F/2)).
+// =====================================================================
+
+// ---------------------------------------------------------------------
+//  seeded RNG
+// ---------------------------------------------------------------------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(...xs) {
+  let h = 2166136261 >>> 0;
+  for (const x of xs) {
+    const s = String(x);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= 124; h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function RNG(...xs) {
+  const f = mulberry32(hash(...xs));
+  return {
+    f,
+    r: (a, b) => a + (b - a) * f(),
+    n: (amt) => (f() * 2 - 1) * amt,
+    i: (a, b) => a + Math.floor(f() * (b - a + 1)),
+    pick: (arr) => arr[Math.floor(f() * arr.length)],
+  };
+}
+
+// ---------------------------------------------------------------------
+//  math
+// ---------------------------------------------------------------------
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+// has absolute time t reached cut time c? (cuts snap to the nearest frame, like shot boundaries)
+const past = (t, c) => Math.round(t * FPS + 1e-6) >= Math.round(c * FPS);
+const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const EZ = {
+  o2: (t) => 1 - (1 - clamp(t)) ** 2,
+  o3: (t) => 1 - (1 - clamp(t)) ** 3,
+  i2: (t) => clamp(t) ** 2,
+  i3: (t) => clamp(t) ** 3,
+  io: (t) => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2; },
+  back: (t) => { t = clamp(t) - 1; return 1 + 2.70158 * t * t * t + 1.70158 * t * t; },
+};
+
+// ---------------------------------------------------------------------
+//  render state
+// ---------------------------------------------------------------------
+let ctx = null;   // current 2d context
+let F = 0;        // absolute frame index
+let B = 0;        // boil index — reseeds every 2 frames (Math.floor(t*12))
+
+const C = {
+  ink: '#3a2417', cream: '#efe5cf', paper: '#f4ecd9', paperLine: 'rgba(90,130,190,0.32)',
+  orange: '#e58a4e', orangeD: '#c3622e', orangeL: '#f4b27c', terra: '#d97757',
+  rose: '#d98b8b', roseD: '#b0616a', roseL: '#efb9b0',
+  wood: '#d6a466', woodD: '#a8773f', woodL: '#e9c48f',
+  sky: '#9cc4d6', skyD: '#6f9fb8', skyL: '#c9e1ea',
+  teal: '#3d9f96', tealL: '#86c9be',
+  yellow: '#f0c55a', yellowL: '#f7dd92',
+  green: '#5f9c5c', greenL: '#a3cf92',
+  red: '#d4382c', redL: '#ea7a6c',
+  skin: '#ebb68f', skinD: '#c7815d', skinL: '#f7d4b4',
+  lav: 'rgba(104,112,214,0.7)', lavS: 'rgba(104,112,214,0.42)',
+  navy: '#0c0d1c', navy2: '#15173a', peri: '#c8d0f0', periD: '#7c86c4', periS: 'rgba(150,164,230,0.20)',
+  cyan: '#52d6c4', mag: '#e0368f', glow: '#5de37a', white: '#f4f6ff',
+};
+const RAINBOW = ['#f0d042', '#e050b8', '#46cde0', '#7ad866', '#a47ef0'];
+const MONO = 'Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", "Courier New", monospace';   // Windows first, then macOS / Linux
+
+// ---------------------------------------------------------------------
+//  geometry
+// ---------------------------------------------------------------------
+function ellipsePts(cx, cy, rx, ry, rot = 0, n = 64, a0 = 0, a1 = TAU) {
+  const P = [], c = Math.cos(rot), s = Math.sin(rot), full = Math.abs(a1 - a0 - TAU) < 1e-6;
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * i / (full ? n : n - 1);
+    const x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+    P.push([cx + x * c - y * s, cy + x * s + y * c]);
+  }
+  return P;
+}
+function rrectPts(x, y, w, h, r, n = 6) {
+  r = Math.min(r, w / 2, h / 2);
+  const P = [], cs = [[x + w - r, y + r, -Math.PI / 2], [x + w - r, y + h - r, 0], [x + r, y + h - r, Math.PI / 2], [x + r, y + r, Math.PI]];
+  for (const [cx, cy, a0] of cs) for (let i = 0; i <= n; i++) { const a = a0 + (Math.PI / 2) * i / n; P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  return P;
+}
+function arcPts(cx, cy, r, a0, a1, n = 18, sy = 1) {
+  const P = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * sy]); }
+  return P;
+}
+function xform(P, tx, ty, rot = 0, sx = 1, sy = sx) {
+  const c = Math.cos(rot), s = Math.sin(rot);
+  return P.map(([x, y]) => [tx + x * sx * c - y * sy * s, ty + x * sx * s + y * sy * c]);
+}
+function bbox(P, pad = 0) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [x, y] of P) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+  return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+}
+function resample(P, closed, step) {
+  const out = [], n = P.length, m = closed ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const a = P[i], b = P[(i + 1) % n], k = Math.max(1, Math.ceil(dist(a, b) / step));
+    for (let j = 0; j < k; j++) out.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]);
+  }
+  if (!closed) out.push(P[n - 1]);
+  return out;
+}
+function pathLen(P) { let L = 0; for (let i = 1; i < P.length; i++) L += dist(P[i - 1], P[i]); return L; }
+function subPath(P, frac) {
+  let want = pathLen(P) * clamp(frac);
+  const out = [P[0]];
+  for (let i = 1; i < P.length; i++) {
+    const d = dist(P[i - 1], P[i]);
+    if (want >= d) { out.push(P[i]); want -= d; }
+    else { const k = want / (d || 1); out.push([lerp(P[i - 1][0], P[i][0], k), lerp(P[i - 1][1], P[i][1], k)]); break; }
+  }
+  return out;
+}
+function pointAt(P, frac) { const S = subPath(P, frac); return S[S.length - 1]; }
+
+// ---------------------------------------------------------------------
+//  drawing kit — boil, sketchy lines, hatching, stipple, pencil, grain
+// ---------------------------------------------------------------------
+// smooth hand wobble along the normal; reseeded every boil step
+function wobble(P, closed, amt, key, step = 7) {
+  const Q = resample(P, closed, step), n = Q.length;
+  const R = RNG('wob', key, B);
+  const f1 = R.r(0.012, 0.03), f2 = R.r(0.05, 0.1), p1 = R.r(0, TAU), p2 = R.r(0, TAU);
+  const sx = R.n(amt * 0.5), sy = R.n(amt * 0.5);
+  const out = new Array(n); let s = 0;
+  for (let i = 0; i < n; i++) {
+    const a = Q[closed ? (i - 1 + n) % n : Math.max(0, i - 1)], b = Q[closed ? (i + 1) % n : Math.min(n - 1, i + 1)];
+    const nx = a[1] - b[1], ny = b[0] - a[0], l = Math.hypot(nx, ny) || 1;
+    if (i) s += dist(Q[i - 1], Q[i]);
+    const o = amt * (0.75 * Math.sin(s * f1 + p1) + 0.35 * Math.sin(s * f2 + p2));
+    out[i] = [Q[i][0] + nx / l * o + sx, Q[i][1] + ny / l * o + sy];
+  }
+  return out;
+}
+function trace(P, closed) {
+  ctx.beginPath();
+  const n = P.length; if (n < 2) return;
+  if (closed) {
+    ctx.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2);
+    for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+    ctx.closePath();
+  } else {
+    ctx.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i < n - 1; i++) { const p = P[i], q = P[i + 1]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+    ctx.lineTo(P[n - 1][0], P[n - 1][1]);
+  }
+}
+// sketchy stroke. o: closed, color, w, amt, key, alpha, frac (write-on), double
+function ink(P, o = {}) {
+  const closed = !!o.closed, key = o.key ?? 'ink';
+  let Q = o.raw ? P : wobble(P, closed, o.amt ?? 1.8, key);
+  let cl = closed;
+  if (o.frac != null && o.frac < 1) { if (o.frac <= 0) return Q; Q = subPath(closed ? [...Q, Q[0]] : Q, o.frac); cl = false; }
+  ctx.strokeStyle = o.color || C.ink; ctx.lineWidth = o.w ?? 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.globalAlpha = o.alpha ?? 1;
+  trace(Q, cl); ctx.stroke();
+  if (o.double) {
+    let Q2 = wobble(P, closed, (o.amt ?? 1.8) * 1.6 + 0.8, key + '~');
+    if (!cl && closed) Q2 = subPath([...Q2, Q2[0]], o.frac ?? 1);
+    ctx.lineWidth = (o.w ?? 3) * 0.4; ctx.globalAlpha = (o.alpha ?? 1) * 0.55; trace(Q2, cl); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  return Q;
+}
+// filled shape + textures (clipped) + ink outline
+function paint(P, o = {}) {
+  const key = o.key || 'paint';
+  const Q = o.raw ? P : wobble(P, true, o.amt ?? 1.6, key);
+  ctx.save();
+  trace(Q, true);
+  if (o.fill) { ctx.globalAlpha = o.fillAl ?? 1; ctx.fillStyle = o.fill; ctx.fill(); ctx.globalAlpha = 1; }
+  if (o.tex) { ctx.clip(); const bb = bbox(Q, 6); o.tex.forEach((t, i) => texture(bb, { key: key + ':' + i, ...t })); }
+  ctx.restore();
+  if (o.line !== false) {
+    ctx.strokeStyle = o.line || C.ink; ctx.lineWidth = o.w ?? 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.globalAlpha = o.lineAl ?? 1; trace(Q, true); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  return Q;
+}
+function texture(bb, t) {
+  if (t.k === 'hatch') hatch(bb, t);
+  else if (t.k === 'cross') { hatch(bb, t); hatch(bb, { ...t, a: (t.a ?? 0.7) + (t.a2 ?? 1.25), key: t.key + 'x' }); }
+  else if (t.k === 'pencil') pencil(bb, t);
+  else if (t.k === 'stipple') stipple(bb, t);
+  else if (t.k === 'fn') t.fn(bb);
+}
+// parallel hatching inside current clip. t: a angle, gap, c, w, al, dash [min,max], skip, dens(x,y)
+function hatch(bb, t) {
+  const a = t.a ?? 0.7, gap = t.gap ?? 7, S = RNG('hs', t.key), R = RNG('hj', t.key, B);
+  const cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2, rad = Math.hypot(bb.x1 - bb.x0, bb.y1 - bb.y0) / 2 + 4;
+  const ca = Math.cos(a), sa = Math.sin(a), dens = t.dens, jit = t.jit ?? 0.9, dash = t.dash;
+  ctx.beginPath();
+  for (let d = -rad; d <= rad; d += gap) {
+    const dd = d + S.n(gap * 0.3);
+    let u = -rad + (dash ? S.r(0, dash[1]) : 0);
+    while (u < rad) {
+      const len = dash ? S.r(dash[0], dash[1]) : rad * 2, u2 = Math.min(rad, u + len);
+      const mu = (u + u2) / 2, mx = cx + ca * mu - sa * dd, my = cy + sa * mu + ca * dd, p = S.f();
+      if (!dens || p < dens(mx, my)) {
+        const e1 = R.n(jit), e2 = R.n(jit);
+        ctx.moveTo(cx + ca * u - sa * (dd + e1), cy + sa * u + ca * (dd + e1));
+        ctx.lineTo(cx + ca * u2 - sa * (dd + e2), cy + sa * u2 + ca * (dd + e2));
+      }
+      u = u2 + (dash ? S.r(t.skip?.[0] ?? 3, t.skip?.[1] ?? 12) : 0);
+    }
+  }
+  ctx.strokeStyle = t.c || C.ink; ctx.lineWidth = t.w ?? 1.2; ctx.globalAlpha = t.al ?? 0.5; ctx.lineCap = 'round';
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+// colored-pencil diagonal strokes
+function pencil(bb, t) {
+  const S = RNG('ps', t.key), R = RNG('pj', t.key, B);
+  const area = (bb.x1 - bb.x0) * (bb.y1 - bb.y0);
+  const n = Math.min(t.max ?? 6000, t.n ?? Math.floor(area / (t.per ?? 700)));
+  const a = t.a ?? -0.95, L = t.len ?? 14, dens = t.dens;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const x = S.r(bb.x0, bb.x1), y = S.r(bb.y0, bb.y1), p = S.f(), aa = a + S.n(0.22), l = L * (0.5 + S.f() * 0.7);
+    if (dens && p > dens(x, y)) continue;
+    const jx = R.n(1.1), jy = R.n(1.1), dx = Math.cos(aa) * l / 2, dy = Math.sin(aa) * l / 2;
+    ctx.moveTo(x - dx + jx, y - dy + jy); ctx.lineTo(x + dx + jx, y + dy + jy);
+  }
+  ctx.strokeStyle = t.c; ctx.lineWidth = t.w ?? 1.4; ctx.globalAlpha = t.al ?? 0.45; ctx.lineCap = 'round';
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+// square stipple dots
+function stipple(bb, t) {
+  const S = RNG('ss', t.key), R = RNG('sj', t.key, B);
+  const n = t.n ?? 400, sz = t.s ?? 2.2, dens = t.dens, jit = t.jit ?? 0.8;
+  ctx.fillStyle = t.c; ctx.globalAlpha = t.al ?? 1; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const x = S.r(bb.x0, bb.x1), y = S.r(bb.y0, bb.y1), p = S.f(), s = sz * (0.6 + S.f() * 0.8);
+    if (dens && p > dens(x, y)) continue;
+    ctx.rect(x + R.n(jit), y + R.n(jit), s, s);
+  }
+  ctx.fill(); ctx.globalAlpha = 1;
+}
+// screen-space paper grain, reseeded with the boil
+function grain(o = {}) {
+  ctx.save(); screen();
+  const R = RNG('grain', B), n = o.n ?? 2600;
+  ctx.fillStyle = o.dark || 'rgba(70,45,25,0.13)'; ctx.beginPath();
+  for (let i = 0; i < n; i++) ctx.rect(R.r(0, W), R.r(0, H), 1.7, 1.7);
+  ctx.fill();
+  ctx.fillStyle = o.light || 'rgba(255,250,236,0.20)'; ctx.beginPath();
+  for (let i = 0; i < n; i++) ctx.rect(R.r(0, W), R.r(0, H), 1.9, 1.9);
+  ctx.fill();
+  // a few paper fibres
+  ctx.strokeStyle = 'rgba(80,55,35,0.07)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i < 90; i++) { const x = R.r(0, W), y = R.r(0, H), a = R.r(0, TAU), l = R.r(6, 22); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); }
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+//  construction lines, rulers, sparks, bursts, rainbow contours
+// ---------------------------------------------------------------------
+function construct(cx, cy, r, o = {}) {
+  const R = RNG('con', o.key ?? 'c', B);
+  ctx.save();
+  ctx.strokeStyle = o.c || C.lav; ctx.lineWidth = o.w ?? 1.4; ctx.globalAlpha = o.al ?? 1; ctx.lineCap = 'round';
+  const a0 = (o.a0 ?? R.r(0, TAU)), sw = o.sweep ?? 1.05;
+  ctx.beginPath(); ctx.ellipse(cx + R.n(1.2), cy + R.n(1.2), r, r * (o.sq ?? 1), o.rot ?? 0, a0, a0 + TAU * sw); ctx.stroke();
+  if (o.cross) { const k = o.cross; ctx.beginPath(); ctx.moveTo(cx - k, cy); ctx.lineTo(cx + k, cy); ctx.moveTo(cx, cy - k); ctx.lineTo(cx, cy + k); ctx.stroke(); }
+  if (o.ticks) {
+    ctx.beginPath();
+    for (let i = 0; i < o.ticks; i++) { const a = i / o.ticks * TAU + (o.rot ?? 0); ctx.moveTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); ctx.lineTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function cline(x1, y1, x2, y2, o = {}) {
+  const R = RNG('cl', o.key ?? 'l', B);
+  ctx.save(); ctx.strokeStyle = o.c || C.lavS; ctx.lineWidth = o.w ?? 1.2; ctx.globalAlpha = o.al ?? 1;
+  ctx.beginPath(); ctx.moveTo(x1 + R.n(1), y1 + R.n(1)); ctx.lineTo(x2 + R.n(1), y2 + R.n(1)); ctx.stroke(); ctx.restore();
+}
+function ruler(x1, y1, x2, y2, o = {}) {
+  const R = RNG('rul', o.key ?? 'r', B);
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
+  const frac = clamp(o.frac ?? 1), step = o.step ?? 16, tk = o.tick ?? 7, side = o.side ?? 1;
+  ctx.save(); ctx.strokeStyle = o.c || C.periD; ctx.lineWidth = o.w ?? 1.5; ctx.globalAlpha = o.al ?? 1; ctx.lineCap = 'round';
+  const jx = R.n(0.8), jy = R.n(0.8);
+  ctx.beginPath(); ctx.moveTo(x1 + jx, y1 + jy); ctx.lineTo(x1 + ux * L * frac + jx, y1 + uy * L * frac + jy);
+  const n = Math.floor(L * frac / step);
+  for (let i = 0; i <= n; i++) {
+    const k = i % 5 === 0 ? tk * 1.9 : tk, px = x1 + ux * i * step + jx, py = y1 + uy * i * step + jy;
+    ctx.moveTo(px, py); ctx.lineTo(px + nx * k * side, py + ny * k * side);
+  }
+  ctx.moveTo(x1 - nx * tk * 1.6, y1 - ny * tk * 1.6); ctx.lineTo(x1 + nx * tk * 2.2, y1 + ny * tk * 2.2);
+  if (frac >= 1) { ctx.moveTo(x2 - nx * tk * 1.6, y2 - ny * tk * 1.6); ctx.lineTo(x2 + nx * tk * 2.2, y2 + ny * tk * 2.2); }
+  ctx.stroke(); ctx.restore();
+}
+// glowing radial spark (dark world)
+function sparkBurst(cx, cy, r, o = {}) {
+  if (r <= 0.5) return;
+  const R = RNG('spk', o.key ?? 's', B), n = o.n ?? 18, rays = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + R.n(0.14); rays.push([a, r * R.r(0.28, 0.5), r * R.r(0.72, 1.15)]); }
+  const path = () => { ctx.beginPath(); for (const [a, r0, r1] of rays) { ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); } };
+  ctx.save(); ctx.lineCap = 'round';
+  path(); ctx.strokeStyle = o.glow || 'rgba(82,214,196,0.22)'; ctx.lineWidth = (o.w ?? 2.4) * 3.4; ctx.stroke();
+  path(); ctx.strokeStyle = o.c || '#8ff5e6'; ctx.lineWidth = o.w ?? 2.4; ctx.stroke();
+  if (o.core !== false) {
+    const cr = Math.max(2.5, r * (o.coreR ?? 0.15));
+    ctx.beginPath(); ctx.arc(cx, cy, cr * 2.2, 0, TAU); ctx.fillStyle = 'rgba(190,215,255,0.16)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, TAU); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.periD; ctx.stroke();
+  }
+  if (o.specks) { ctx.fillStyle = o.c || '#8ff5e6'; for (let i = 0; i < o.specks; i++) { const a = R.r(0, TAU), d = r * R.r(0.2, 1.4); ctx.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2, 2); } }
+  ctx.restore();
+}
+// radial tick burst (warm world impact)
+function burst(cx, cy, r0, r1, o = {}) {
+  const R = RNG('bur', o.key ?? 'b', B), n = o.n ?? 12;
+  ctx.save(); ctx.strokeStyle = o.c || C.ink; ctx.lineWidth = o.w ?? 3; ctx.lineCap = 'round'; ctx.globalAlpha = o.al ?? 1; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU + R.n(0.15) + (o.rot ?? 0), a1 = r0 * R.r(0.85, 1.1), b1 = r1 * R.r(0.75, 1.15);
+    ctx.moveTo(cx + Math.cos(a) * a1, cy + Math.sin(a) * a1); ctx.lineTo(cx + Math.cos(a) * b1, cy + Math.sin(a) * b1);
+  }
+  ctx.stroke(); ctx.restore();
+}
+function star4(x, y, s, c) {
+  ctx.save(); ctx.fillStyle = c; ctx.beginPath();
+  ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y); ctx.quadraticCurveTo(x, y, x, y + s);
+  ctx.quadraticCurveTo(x, y, x - s, y); ctx.quadraticCurveTo(x, y, x, y - s); ctx.fill(); ctx.restore();
+}
+// rainbow contour strokes around a moving part
+function rainbow(P, o = {}) {
+  const bb = bbox(P), cx = o.cx ?? (bb.x0 + bb.x1) / 2, cy = o.cy ?? (bb.y0 + bb.y1) / 2, n = o.n ?? 3;
+  for (let i = 0; i < n; i++) {
+    const S = RNG('rb', o.key, i, B), sc = 1 + (o.spread ?? 0.07) * (i + 1) + S.n(0.02);
+    const Q = P.map(([x, y]) => [cx + (x - cx) * sc + S.n(o.drift ?? 3), cy + (y - cy) * sc + S.n(o.drift ?? 3)]);
+    ink(Q, { closed: o.closed ?? true, color: RAINBOW[(i + (o.off ?? 0)) % RAINBOW.length], w: o.w ?? 1.6, amt: o.amt ?? 3.5, key: o.key + 'rb' + i, alpha: o.al ?? 0.85 });
+  }
+}
+// hex cell grid inside current clip
+function hexGrid(bb, size, o = {}) {
+  const h = size * Math.sqrt(3), R = RNG('hex', o.key ?? 'h', B);
+  ctx.save(); ctx.strokeStyle = o.c || C.periS; ctx.lineWidth = o.w ?? 1.2; ctx.globalAlpha = o.al ?? 1; ctx.beginPath();
+  let row = 0;
+  for (let y = bb.y0 - h; y < bb.y1 + h; y += h * 0.5, row++) {
+    for (let x = bb.x0 - size * 3 + (row % 2) * size * 1.5; x < bb.x1 + size * 3; x += size * 3) {
+      const jx = R.n(0.6), jy = R.n(0.6);
+      for (let k = 0; k < 6; k++) {
+        const a = k / 6 * TAU, b = (k + 1) / 6 * TAU;
+        if (k === 0) ctx.moveTo(x + Math.cos(a) * size + jx, y + Math.sin(a) * size + jy);
+        ctx.lineTo(x + Math.cos(b) * size + jx, y + Math.sin(b) * size + jy);
+      }
+    }
+  }
+  ctx.stroke(); ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+//  iris, camera, text
+// ---------------------------------------------------------------------
+// ragged hatched rim; dir=+1 strokes reach outward, -1 inward
+function irisRim(cx, cy, r, dir, o = {}) {
+  const R = RNG('irisR', o.key ?? 'i', B), n = Math.min(1600, Math.floor(r * TAU / 2.0));
+  ctx.strokeStyle = o.c || '#0b0c17'; ctx.lineWidth = o.w ?? 1.6; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = R.r(0, TAU), L = R.r(3, 11) + (R.f() < 0.28 ? R.r(10, 34) : 0), sl = R.n(0.4);
+    const r0 = r - dir * R.r(2, 6), r1 = r + dir * L, ax = Math.cos(a), ay = Math.sin(a);
+    ctx.moveTo(cx + ax * r0, cy + ay * r0); ctx.lineTo(cx + ax * r1 - ay * L * sl, cy + ay * r1 + ax * L * sl);
+  }
+  ctx.stroke();
+}
+// iris into a black hole (screen space)
+function irisHole(cx, cy, r, o = {}) {
+  if (r <= 0.5) return;
+  ctx.save(); screen();
+  const col = o.c || '#0b0c17';
+  const P = wobble(ellipsePts(cx, cy, r, r, 0, 140), true, Math.min(4, 0.6 + r * 0.02), 'ih' + (o.key ?? ''), 9);
+  trace(P, true); ctx.fillStyle = col; ctx.fill();
+  irisRim(cx, cy, r, +1, { c: col, key: o.key });
+  if (o.inner) { ctx.save(); trace(P, true); ctx.clip(); o.inner(r); ctx.restore(); }
+  ctx.restore();
+}
+// world point (cx,cy) lands at screen centre
+function camera(cx, cy, zoom = 1, rot = 0, sx = 0, sy = 0) {
+  const c = Math.cos(rot) * zoom, s = Math.sin(rot) * zoom;
+  ctx.setTransform(c, s, -s, c, W / 2 + sx - (c * cx - s * cy), H / 2 + sy - (s * cx + c * cy));
+}
+function screen() { ctx.setTransform(1, 0, 0, 1, 0, 0); }
+function toScreen(x, y) { const p = ctx.getTransform().transformPoint(new DOMPoint(x, y)); return [p.x, p.y]; }
+function fillAll(color) { ctx.save(); screen(); ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+
+// monospace text with per-glyph hand jitter
+function monoText(str, x, y, size, color, o = {}) {
+  ctx.save();
+  ctx.font = `${o.weight ?? 700} ${size}px ${MONO}`; ctx.fillStyle = color; ctx.textBaseline = 'alphabetic';
+  const cw = ctx.measureText('M').width, R = RNG('txt', o.key ?? str, B), jit = o.jit ?? 0.9;
+  const n = Math.min(o.count ?? str.length, str.length);
+  ctx.globalAlpha = o.al ?? 1;
+  for (let i = 0; i < n; i++) {
+    const ch = str[i]; if (ch === ' ') continue;
+    ctx.save(); ctx.translate(x + i * cw + R.n(jit), y + R.n(jit)); ctx.rotate(R.n(0.045)); ctx.fillText(ch, 0, 0); ctx.restore();
+  }
+  ctx.restore();
+  return cw;
+}
+function monoW(size) { ctx.save(); ctx.font = `700 ${size}px ${MONO}`; const w = ctx.measureText('M').width; ctx.restore(); return w; }
+
+// single-stroke hand lettering (x-height 0.5, ascender 1.0, baseline 0)
+const GLYPHS = {
+  ' ': { w: 0.26, s: [] },
+  c: { w: 0.5, s: [arcPts(0.26, -0.25, 0.25, -35 * DEG, -322 * DEG, 22)] },
+  o: { w: 0.52, s: [arcPts(0.26, -0.25, 0.25, -95 * DEG, -460 * DEG, 30)] },
+  a: { w: 0.54, s: [[...arcPts(0.25, -0.25, 0.235, -28 * DEG, -335 * DEG, 24)], [[0.49, -0.5], [0.49, -0.05], [0.55, 0.0]]] },
+  d: { w: 0.56, s: [[...arcPts(0.25, -0.25, 0.235, -28 * DEG, -335 * DEG, 24)], [[0.49, -1.0], [0.49, -0.05], [0.56, 0.0]]] },
+  l: { w: 0.24, s: [[[0.08, -1.0], [0.08, -0.1], [0.12, -0.01], [0.2, 0.0]]] },
+  u: { w: 0.54, s: [[[0.03, -0.5], [0.03, -0.22], ...arcPts(0.255, -0.22, 0.225, 180 * DEG, 0, 14), [0.48, -0.5]], [[0.48, -0.5], [0.48, -0.04], [0.54, 0.0]]] },
+  e: { w: 0.52, s: [[[0.03, -0.26], [0.5, -0.26], ...arcPts(0.265, -0.25, 0.245, -4 * DEG, -318 * DEG, 26)]] },
+};
+function handwrite(str, x, y, size, o = {}) {
+  const strokes = []; let pen = 0;
+  for (const ch of str) {
+    const g = GLYPHS[ch] || GLYPHS[' '];
+    for (const s of g.s) strokes.push(s.map(([u, v]) => [x + (pen + u) * size, y + v * size]));
+    pen += g.w + 0.1;
+  }
+  const lens = strokes.map(pathLen), total = lens.reduce((a, b) => a + b, 0);
+  let budget = clamp(o.frac ?? 1) * total;
+  for (let i = 0; i < strokes.length && budget > 0; i++) {
+    const f = Math.min(1, budget / lens[i]); budget -= lens[i];
+    if (o.glow) ink(strokes[i], { color: o.glow, w: (o.w ?? size * 0.06) * 3, amt: o.amt ?? 1.0, key: 'hw' + i + str, frac: f });
+    ink(strokes[i], { color: o.c, w: o.w ?? size * 0.06, amt: o.amt ?? 1.0, key: 'hw' + i + str, frac: f });
+  }
+  return pen * size;
+}
+
+// =====================================================================
+// ---- small props and helpers
+function drawPencil(tx, ty, ang, len, k = 1, key = 'pencil') {
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(ang); ctx.scale(k, k);
+  paint([[46, -16], [len, -16], [len, 16], [46, 16]], {
+    fill: C.yellow, key: key + 'b', w: 3,
+    tex: [{ k: 'hatch', a: 0.05, gap: 5, c: '#a8741d', al: 0.55, w: 1.1, dash: [20, 90], dens: (x, y) => (y > 5 ? 1 : 0.08) }, { k: 'pencil', c: '#fff1b8', al: 0.5, a: 0.05, len: 30, per: 120, dens: (x, y) => (y < -4 ? 1 : 0.1) }],
+  });
+  ink([[50, -5], [len, -5]], { w: 1.6, key: key + 'f1', alpha: 0.7 });
+  ink([[50, 6], [len, 6]], { w: 1.6, key: key + 'f2', alpha: 0.7 });
+  paint([[1, 0], [46, -15], [46, 15]], { fill: '#efcf9f', key: key + 'c', w: 2.6, tex: [{ k: 'hatch', a: 1.2, gap: 4, al: 0.35, dens: (x, y) => (y > 2 ? 1 : 0.1) }] });
+  paint([[0, 0], [15, -5], [15, 5]], { fill: '#3b3438', key: key + 't', w: 2 });
+  paint([[len, -17], [len + 26, -17], [len + 26, 17], [len, 17]], { fill: '#bcb7ab', key: key + 'fe', w: 2.6, tex: [{ k: 'hatch', a: Math.PI / 2, gap: 5, al: 0.5 }] });
+  paint(rrectPts(len + 24, -16, 34, 32, 10), { fill: '#e58f8c', key: key + 'e', w: 2.6, tex: [{ k: 'pencil', c: C.roseD, al: 0.5, per: 60 }] });
+  ctx.restore();
+}
+// smoothstep of x between a and b (NOT manim's `smooth` rate function — the math style calls that smoothM)
+const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const mod = (a, n) => ((a % n) + n) % n;
+function asterisk(x, y, r0, r1, n, rot, color, w) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + rot; ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); }
+  ctx.stroke(); ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+//  time (set by the renderer): TT = absolute time on the motion step (on 2s unless STYLE.ones);
+//  E0 = the current era's start; DEFER = overlay queue (captions drawn after the camera); SPARK_AT = the hero's screen spot
+//  ev(t, d) = 0..1 progress of an event at t over d seconds; popS(t) = back-eased pop-in scale
+// ---------------------------------------------------------------------
+let TT = 0, E0 = 0, DEFER = null, SPARK_AT = null;
+const ev = (t, d = 0.25) => clamp((TT - t) / d);
+const popS = (t) => (TT < t ? 0 : EZ.back(clamp((TT - t) / 0.25)));
+
+// ---------------------------------------------------------------------
+//  springs: closed-form, so any frame can be drawn on its own (deterministic, no state)
+//  springEase(t, k, d)       0 -> 1 over time t >= 0 (stiffness k, damping d): accelerates, overshoots a hair, settles
+//  springMove(t0, a, b, p)   a value moving from a to b, starting at time t0 (p = a SPRING preset)
+//  springTrack(keys, p)      a value with many targets: keys = [[t, value], ...] sorted by t. One spring per change,
+//                            added up, so a target change mid-move stays continuous (cursors, widths, positions)
+// ---------------------------------------------------------------------
+const SPRING = {
+  snappy: { k: 320, d: 30 },    // UI: buttons, toggles, leading edges
+  smooth: { k: 170, d: 26 },    // cards, containers, the camera
+  heavy: { k: 90, d: 19 },      // big type, logos, large objects
+  playful: { k: 260, d: 14 },   // mascots, stickers: visible overshoot
+};
+function springEase(t, k = 170, d = 26) {
+  if (t <= 0) return 0;
+  const w0 = Math.sqrt(k), z = d / (2 * w0);
+  if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+  return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+}
+const springMove = (t0, a, b, p = SPRING.smooth) => a + (b - a) * springEase(TT - t0, p.k, p.d);
+function springTrack(keys, p = SPRING.smooth) {
+  let v = keys[0][1];
+  for (let i = 1; i < keys.length; i++) v += (keys[i][1] - keys[i - 1][1]) * springEase(TT - keys[i][0], p.k, p.d);
+  return v;
+}
+
+// ---------------------------------------------------------------------
+//  layout for several formats (9:16, 1:1, 16:9, 4:5 from one piece): place things by fractions of the frame,
+//  size them by UNIT (1 at 1080 on the short side). LX(0.5), LY(0.62), 120 * UNIT. PORTRAIT / WIDE pick layouts.
+// ---------------------------------------------------------------------
+const LX = (f) => f * W, LY = (f) => f * H, UNIT = Math.min(W, H) / 1080, PORTRAIT = H > W * 1.2, WIDE = W > H * 1.2;
+
+// ---------------------------------------------------------------------
+//  the user's own assets (screenshots, logos): files in <piece>/assets/ that tools/build.mjs embeds in the page.
+//  asset('logo.png') -> the Image (or null); drawAsset(name, x, y, w, h, { fit: 'contain'|'cover', r, alpha })
+//  Real product UI only: never redraw a product screen from imagination when a screenshot exists.
+// ---------------------------------------------------------------------
+const asset = (name) => (typeof ASSETS !== 'undefined' && ASSETS[name] && ASSETS[name].complete ? ASSETS[name] : null);
+function drawAsset(name, x, y, w, h, o = {}) {
+  const img = asset(name); if (!img) return false;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const s = (o.fit === 'cover' ? Math.max : Math.min)(w / iw, h / ih), dw = iw * s, dh = ih * s;
+  ctx.save(); ctx.globalAlpha *= o.alpha ?? 1;
+  if (o.r || o.fit === 'cover') { ctx.beginPath(); ctx.roundRect(x, y, w, h, o.r || 0); ctx.clip(); }
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.restore(); return true;
+}
+// =====================================================================
+// styles/tech_cad_3d/kit.js
+// Technical CAD & Photoreal 3D Procedural Engine
+// Dual Mode: Photoreal PBR Bronze & White Ceramic CAD Clay with Stress Vectoring
+// =====================================================================
+
+const PAL_3D = {
+  // PBR Bronze Palette
+  bronzeBase: '#5c4328',
+  bronzeDark: '#352514',
+  bronzeLight: '#8a6844',
+  bronzeSpecular: '#fef3c7',
+  patinaGreen: '#2d4d43',
+  patinaLight: '#4d7c6f',
+  clapperIron: '#1c1917',
+  yokeOak: '#604128',
+  yokeOakDark: '#3e2817',
+  ironStrap: '#292524',
+
+  // CAD Clay Palette
+  cadWhite: '#f8fafc',
+  cadShadow: '#cbd5e1',
+  cadWireframe: '#0284c7',
+  cadWireframeCyan: '#38bdf8',
+  cadStressRed: '#ef4444',
+  cadStressOrange: '#f97316',
+  cadStressYellow: '#facc15',
+  cadGridDark: '#0f172a',
+
+  // Foundry & Architectural
+  brickRed: '#991b1b',
+  brickMortar: '#e2e8f0',
+  furnaceFire: '#ffedd5',
+  furnaceGlow: '#ea580c',
+  moltenBronze: '#f59e0b',
+  moltenCore: '#fffbeb',
+  independenceRed: '#881337',
+  independenceTrim: '#ffffff'
+};
+
+// ---------------------------------------------------------------------
+// 1. Procedural 3D Liberty Bell Lathe Engine
+// ---------------------------------------------------------------------
+
+// Latitude profile of the Liberty Bell (Height y from crown to lip, radius r)
+const BELL_PROFILE = [
+  { y: -260, r: 50, th: 28 },  // Crown apex
+  { y: -230, r: 85, th: 26 },  // Crown shoulder
+  { y: -190, r: 115, th: 24 }, // Shoulder curve
+  { y: -140, r: 135, th: 20 }, // Upper waist
+  { y: -80,  r: 155, th: 18 }, // Inscription waist band
+  { y: -20,  r: 180, th: 22 }, // Lower waist
+  { y: 40,   r: 225, th: 32 }, // Soundbow flare
+  { y: 90,   r: 275, th: 42 }, // Thickest soundbow impact zone
+  { y: 125,  r: 290, th: 34 }, // Lower lip
+  { y: 135,  r: 282, th: 24 }  // Rim base
+];
+
+function draw3DBell(ctx, x, y, scale = 1.0, opts = {}) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  const yaw = (opts.yaw || 0) * (Math.PI / 180);
+  const pitch = (opts.pitch || 0) * (Math.PI / 180);
+  const roll = (opts.roll || 0) * (Math.PI / 180);
+  const mode = opts.mode || 'bronze'; // 'bronze' or 'cad_clay'
+  const showCrack = opts.showCrack !== false;
+  const crackWiden = opts.crackWiden !== undefined ? opts.crackWiden : 1.0; // 0.0=thin, 1.0=wide slotted
+  const showCutaway = opts.showCutaway || false;
+  const stress = opts.stress || 0.0; // 0.0 to 1.0 stress field intensity
+
+  // Ground shadow
+  drawContactShadow(ctx, 0, 160, 240, 48, mode === 'bronze' ? 0.45 : 0.25);
+
+  const nRad = 28; // Radial resolution
+  const D = 900;   // Perspective distance
+
+  // Light vector in 3D
+  const L = [-0.55, -0.75, 0.35];
+  const lLen = Math.hypot(L[0], L[1], L[2]);
+  L[0] /= lLen; L[1] /= lLen; L[2] /= lLen;
+
+  // 3D Perspective Projection Function
+  function project(bx, by, bz) {
+    const x1 = bx * Math.cos(yaw) + bz * Math.sin(yaw);
+    const z1 = -bx * Math.sin(yaw) + bz * Math.cos(yaw);
+    const y2 = by * Math.cos(pitch) - z1 * Math.sin(pitch);
+    const z2 = by * Math.sin(pitch) + z1 * Math.cos(pitch);
+    const factor = D / (D + z2);
+    return { x: x1 * factor, y: y2 * factor, z: z2 };
+  }
+
+  // Pre-calculate 3D ring points
+  const rings = [];
+  for (let i = 0; i < BELL_PROFILE.length; i++) {
+    const prof = BELL_PROFILE[i];
+    const ringPts = [];
+    for (let j = 0; j < nRad; j++) {
+      const theta = (j / nRad) * Math.PI * 2;
+      // In cutaway mode, clip front-right 90-degree quadrant
+      if (showCutaway && j > 0 && j < nRad / 4) {
+        ringPts.push(null);
+        continue;
+      }
+      const bx = Math.sin(theta) * prof.r;
+      const by = prof.y;
+      const bz = Math.cos(theta) * prof.r;
+
+      const p = project(bx, by, bz);
+      ringPts.push({ x: p.x, y: p.y, z: p.z, nx: bx / prof.r, ny: 0.2, nz: bz / prof.r });
+    }
+    rings.push(ringPts);
+  }
+
+  // Draw Quadrilateral Mesh Faces back to front
+  const faces = [];
+  for (let i = 0; i < rings.length - 1; i++) {
+    for (let j = 0; j < nRad; j++) {
+      const nextJ = (j + 1) % nRad;
+      const p0 = rings[i][j];
+      const p1 = rings[i][nextJ];
+      const p2 = rings[i + 1][nextJ];
+      const p3 = rings[i + 1][j];
+
+      if (!p0 || !p1 || !p2 || !p3) continue;
+
+      const avgZ = (p0.z + p1.z + p2.z + p3.z) / 4;
+      const normDot = (p1.x - p0.x) * (p3.y - p0.y) - (p1.y - p0.y) * (p3.x - p0.x);
+      faces.push({ p0, p1, p2, p3, avgZ, normDot, i, j });
+    }
+  }
+
+  // Sort back-to-front (largest Z first)
+  faces.sort((a, b) => b.avgZ - a.avgZ);
+
+  // Clapper Hanging pendular mechanism at Z = 0
+  function drawClapper() {
+    ctx.save();
+    const pTop = project(0, -230, 0);
+    const pBall = project(0, 125, 0);
+
+    // Clapper upper iron suspension shaft
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y);
+    ctx.lineTo(pBall.x, pBall.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y);
+    ctx.lineTo(pBall.x, pBall.y);
+    ctx.stroke();
+
+    // Heavy teardrop cast iron impact ball
+    const ballFactor = D / (D + pBall.z);
+    const bR = 26 * ballFactor;
+
+    const grad = ctx.createRadialGradient(pBall.x - bR * 0.35, pBall.y - bR * 0.35, bR * 0.1, pBall.x, pBall.y, bR);
+    grad.addColorStop(0, '#cbd5e1');
+    grad.addColorStop(0.3, '#64748b');
+    grad.addColorStop(0.8, '#1e293b');
+    grad.addColorStop(1, '#020617');
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(pBall.x, pBall.y, bR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  let clapperDrawn = false;
+
+  // Render Mesh Faces with proper spatial depth
+  for (const f of faces) {
+    // When we transition from back faces (avgZ > 0) to front faces (avgZ <= 0), draw clapper at z = 0
+    if (!clapperDrawn && f.avgZ <= 0) {
+      drawClapper();
+      clapperDrawn = true;
+    }
+
+    const { p0, p1, p2, p3, i, j } = f;
+
+    const nx = (p0.nx + p1.nx + p2.nx + p3.nx) / 4;
+    const nz = (p0.nz + p1.nz + p2.nz + p3.nz) / 4;
+    const diff = Math.max(0.12, -(nx * L[0] + 0.2 * L[1] + nz * L[2]));
+    const spec = Math.pow(Math.max(0, -(nx * -0.4 + nz * 0.9)), 8) * 0.65;
+
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y);
+    ctx.closePath();
+
+    if (mode === 'bronze') {
+      // PBR Metallic Bronze Shading
+      const isBack = f.avgZ > 0;
+      const shadeFactor = isBack ? 0.45 : 1.0;
+      const rVal = Math.min(255, Math.floor((92 * diff + 180 * spec) * shadeFactor));
+      const gVal = Math.min(255, Math.floor((67 * diff + 140 * spec) * shadeFactor));
+      const bVal = Math.min(255, Math.floor((40 * diff + 90 * spec) * shadeFactor));
+
+      if (i === 4 || i === 5) {
+        ctx.fillStyle = `rgb(${Math.floor(rVal * 0.7)}, ${Math.floor(gVal * 1.05)}, ${Math.floor(bVal * 0.95)})`;
+      } else {
+        ctx.fillStyle = `rgb(${rVal}, ${gVal}, ${bVal})`;
+      }
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(20, 15, 10, 0.25)';
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+    } else {
+      // Technical CAD Clay Mode
+      const isBack = f.avgZ > 0;
+      const baseShade = isBack ? 165 : 215;
+      const shade = Math.floor(baseShade + diff * 40);
+      ctx.fillStyle = `rgb(${shade}, ${shade + 3}, ${shade + 7})`;
+      ctx.fill();
+
+      ctx.strokeStyle = PAL_3D.cadWireframe;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+
+  // Ensure clapper is drawn if not yet drawn
+  if (!clapperDrawn) {
+    drawClapper();
+  }
+
+  // Cutaway Solid Cross-Section Wall Caps (ANSI31 Hatching & FEA Gradient)
+  if (showCutaway) {
+    [0, Math.PI * 0.5].forEach((thetaCut) => {
+      ctx.save();
+      const sinT = Math.sin(thetaCut);
+      const cosT = Math.cos(thetaCut);
+
+      for (let i = 0; i < BELL_PROFILE.length - 1; i++) {
+        const pA = BELL_PROFILE[i];
+        const pB = BELL_PROFILE[i + 1];
+
+        const oA = project(sinT * pA.r, pA.y, cosT * pA.r);
+        const oB = project(sinT * pB.r, pB.y, cosT * pB.r);
+        const iB = project(sinT * (pB.r - pB.th), pB.y, cosT * (pB.r - pB.th));
+        const iA = project(sinT * (pA.r - pA.th), pA.y, cosT * (pA.r - pA.th));
+
+        ctx.beginPath();
+        ctx.moveTo(oA.x, oA.y);
+        ctx.lineTo(oB.x, oB.y);
+        ctx.lineTo(iB.x, iB.y);
+        ctx.lineTo(iA.x, iA.y);
+        ctx.closePath();
+
+        if (mode === 'cad_clay') {
+          // FEA Stress Tensor Palette
+          if (i >= 6) {
+            ctx.fillStyle = '#ef4444'; // Peak Soundbow Impact Tensile Stress
+          } else if (i >= 4) {
+            ctx.fillStyle = '#f97316'; // Shear Stress Flange
+          } else if (i >= 3) {
+            ctx.fillStyle = '#eab308'; // Bending Strain
+          } else {
+            ctx.fillStyle = '#06b6d4'; // Cyan Low Strain
+          }
+          ctx.fill();
+
+          // CAD ANSI Section Crosshatch lines
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(oA.x, oA.y); ctx.lineTo(iB.x, iB.y);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#b45309';
+          ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    });
+
+    // Dynamic FEA Shockwave Arcs propagating up through bell wall
+    if (mode === 'cad_clay' && stress > 0) {
+      ctx.save();
+      for (let w = 0; w < 4; w++) {
+        const wavePhase = (stress * 2.5 + w * 0.25) % 1.0;
+        const waveY = lerp(120, -180, wavePhase);
+        const waveAlpha = Math.sin(wavePhase * Math.PI) * 0.75;
+        ctx.strokeStyle = `rgba(239, 68, 68, ${waveAlpha})`;
+        ctx.lineWidth = 3.0;
+        ctx.setLineDash([12, 6]);
+        const pL = project(-160 * (1 - wavePhase * 0.3), waveY, 0);
+        const pR = project(160 * (1 - wavePhase * 0.3), waveY, 0);
+        ctx.beginPath();
+        ctx.moveTo(pL.x, pL.y);
+        ctx.quadraticCurveTo(0, waveY - 40, pR.x, pR.y);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+  }
+
+  // Inscription waist band with double mouldings and engraved relief
+  if (mode === 'bronze') {
+    ctx.save();
+    // Double raised bronze moulding rings
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -92, 160, 26, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -78, 162, 26, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Decorative classical inscription marks on waist band
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.40)';
+    for (let hx = -136; hx <= 136; hx += 16) {
+      const hy = -85 + Math.sin((hx / 160) * Math.PI * 0.5) * 4;
+      ctx.fillRect(hx - 2, hy - 4, 5, 8);
+    }
+    ctx.restore();
+  } else {
+    // Technical CAD Dimension Ring
+    ctx.save();
+    ctx.strokeStyle = PAL_3D.cadWireframeCyan;
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.ellipse(0, -80, 160, 32, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // -------------------------------------------------------------------
+  // The Historic Crack / Slotted Repair System
+  // -------------------------------------------------------------------
+  if (showCrack) {
+    ctx.save();
+    const crackRot = yaw * 0.5;
+    ctx.rotate(crackRot);
+
+    // Slot path coordinates
+    const slotX = 14;
+    const yTop = -45;
+    const yBottom = 135;
+    const slotW = 10 + crackWiden * 14;
+
+    // Outer dark void inside gap
+    ctx.fillStyle = '#0c0a09';
+    ctx.strokeStyle = mode === 'bronze' ? '#141416' : PAL_3D.cadWireframe;
+    ctx.lineWidth = mode === 'bronze' ? 4 : 2;
+
+    ctx.beginPath();
+    // Left edge with drill scallops
+    ctx.moveTo(slotX - slotW / 2, yTop);
+    for (let sy = yTop; sy <= yBottom; sy += 14) {
+      const scall = Math.sin(sy * 0.8) * 3;
+      ctx.lineTo(slotX - slotW / 2 + scall, sy);
+    }
+    // Bottom lip notch
+    ctx.lineTo(slotX + slotW / 2, yBottom);
+    // Right edge with filing marks
+    for (let sy = yBottom; sy >= yTop; sy -= 14) {
+      const scall = Math.cos(sy * 0.7) * 3;
+      ctx.lineTo(slotX + slotW / 2 + scall, sy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Circular Stop-Drill Hole at top apex
+    const holeY = yTop - 4;
+    const holeR = 12 + crackWiden * 4;
+    ctx.fillStyle = '#090807';
+    ctx.beginPath();
+    ctx.arc(slotX, holeY, holeR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = mode === 'bronze' ? '#d4b483' : PAL_3D.cadWireframe;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Hairline zig-zag crack climbing up through LIBERTY (1846 Washington Birthday crack)
+    ctx.strokeStyle = mode === 'bronze' ? '#1c1917' : PAL_3D.cadStressRed;
+    ctx.lineWidth = mode === 'bronze' ? 2.5 : 3.0;
+    ctx.beginPath();
+    ctx.moveTo(slotX, holeY - holeR);
+    ctx.lineTo(slotX - 6, holeY - 35);
+    ctx.lineTo(slotX + 4, holeY - 70);
+    ctx.lineTo(slotX - 8, holeY - 110);
+    ctx.lineTo(slotX + 2, holeY - 150);
+    ctx.stroke();
+
+    // Finite-Element Stress Vector Lines (CAD Mode)
+    if (stress > 0 || mode === 'cad_clay') {
+      const sAlpha = Math.max(0.4, stress);
+      ctx.save();
+      for (let a = 0; a < 8; a++) {
+        const ang = -Math.PI * 0.8 + (a / 7) * Math.PI * 0.6;
+        const sDist = 35 + Math.sin(a * 2.3) * 15;
+        ctx.strokeStyle = `rgba(239, 68, 68, ${sAlpha})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(slotX, holeY - 150);
+        ctx.lineTo(slotX + Math.cos(ang) * sDist, holeY - 150 + Math.sin(ang) * sDist);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // Wooden Yoke & Iron Headstock Straps
+  ctx.save();
+  ctx.translate(0, -260);
+
+  // Oak Yoke timber beam with historic arched silhouette
+  ctx.fillStyle = mode === 'bronze' ? PAL_3D.yokeOak : '#e2e8f0';
+  ctx.strokeStyle = mode === 'bronze' ? PAL_3D.yokeOakDark : PAL_3D.cadWireframe;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-160, -25);
+  ctx.quadraticCurveTo(0, -95, 160, -25);
+  ctx.lineTo(160, 25);
+  ctx.quadraticCurveTo(0, -15, -160, 25);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Belfry trunnion pivot pins at outer ends
+  ctx.fillStyle = mode === 'bronze' ? '#292524' : '#94a3b8';
+  ctx.fillRect(-195, -12, 35, 24); ctx.strokeRect(-195, -12, 35, 24);
+  ctx.fillRect(160, -12, 35, 24); ctx.strokeRect(160, -12, 35, 24);
+
+  // Wood grain lines
+  if (mode === 'bronze') {
+    ctx.strokeStyle = 'rgba(40, 25, 15, 0.45)';
+    ctx.lineWidth = 2.0;
+    [-90, -45, 0, 45, 90].forEach(gx => {
+      ctx.beginPath();
+      ctx.moveTo(gx - 40, -55); ctx.quadraticCurveTo(gx, -35, gx - 30, 10);
+      ctx.stroke();
+    });
+  }
+
+  // Wrought Iron Strapping & Square Bolts
+  ctx.fillStyle = mode === 'bronze' ? PAL_3D.ironStrap : '#94a3b8';
+  [-115, -40, 40, 115].forEach(bx => {
+    ctx.fillRect(bx - 12, -75, 24, 88);
+    ctx.strokeRect(bx - 12, -75, 24, 88);
+    // Square bolt heads with metallic highlight
+    ctx.fillStyle = mode === 'bronze' ? '#44403c' : '#ffffff';
+    ctx.fillRect(bx - 6, -45, 12, 12);
+    ctx.strokeRect(bx - 6, -45, 12, 12);
+    ctx.fillRect(bx - 6, -15, 12, 12);
+    ctx.strokeRect(bx - 6, -15, 12, 12);
+    ctx.fillStyle = mode === 'bronze' ? PAL_3D.ironStrap : '#94a3b8';
+  });
+
+  ctx.restore(); // end yoke
+
+  ctx.restore(); // end bell
+}
+
+// ---------------------------------------------------------------------
+// 2. Technical CAD HUD & Dimension Callout Helpers
+// ---------------------------------------------------------------------
+
+function drawCADHUD(ctx, opts = {}) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); // Screen space
+
+  // Blueprint coordinate grid lines
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 60; x < W; x += 120) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 60; y < H; y += 120) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Four corner framing reticles
+  const pad = 40; const rLen = 30;
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+  [
+    [pad, pad, 1, 1],
+    [W - pad, pad, -1, 1],
+    [pad, H - pad, 1, -1],
+    [W - pad, H - pad, -1, -1]
+  ].forEach(([cx, cy, dx, dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + dy * rLen);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + dx * rLen, cy);
+    ctx.stroke();
+  });
+
+  // Top CAD status badge
+  if (opts.title) {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(CX - 180, 70, 360, 48, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 20px "Segoe UI", monospace, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(opts.title.toUpperCase(), CX, 94);
+  }
+
+  ctx.restore();
+}
+
+// Technical Calipers / Dimension Arrow
+function drawCADDimension(ctx, x1, y1, x2, y2, label, opts = {}) {
+  ctx.save();
+  ctx.strokeStyle = opts.color || '#38bdf8';
+  ctx.fillStyle = opts.color || '#38bdf8';
+  ctx.lineWidth = 2.5;
+
+  // Extension ticks
+  ctx.beginPath();
+  ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.stroke();
+
+  // End ticks
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  const perp = ang + Math.PI / 2;
+  const tLen = 14;
+  [ [x1, y1], [x2, y2] ].forEach(([px, py]) => {
+    ctx.beginPath();
+    ctx.moveTo(px - Math.cos(perp) * tLen, py - Math.sin(perp) * tLen);
+    ctx.lineTo(px + Math.cos(perp) * tLen, py + Math.sin(perp) * tLen);
+    ctx.stroke();
+  });
+
+  // Dimension label badge
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = opts.color || '#38bdf8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(midX - 60, midY - 20, 120, 40, 8);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 18px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, midX, midY);
+
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+// 3. Acoustic Waveform Visualizer
+// ---------------------------------------------------------------------
+
+function drawAcousticWaveform(ctx, x, y, w, h, t = 0, opts = {}) {
+  ctx.save();
+  ctx.translate(x, y);
+  const mode = opts.mode || 'pure'; // 'pure' vs 'cracked'
+
+  // Box backing
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+  ctx.strokeStyle = mode === 'pure' ? '#22c55e' : '#ef4444';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, 14); ctx.fill(); ctx.stroke();
+
+  // Center baseline
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(-w/2 + 20, 0); ctx.lineTo(w/2 - 20, 0); ctx.stroke();
+
+  // Sine Waveform
+  ctx.strokeStyle = mode === 'pure' ? '#4ade80' : '#f87171';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  const nSteps = 120;
+  for (let i = 0; i <= nSteps; i++) {
+    const u = i / nSteps;
+    const px = -w/2 + 20 + u * (w - 40);
+    let py = 0;
+    if (mode === 'pure') {
+      // Clean harmonic resonance
+      py = Math.sin(u * 18 - t * 14) * (h * 0.35);
+    } else {
+      // Inharmonic rattling fracture with collision spikes
+      const fundamental = Math.sin(u * 14 - t * 12) * (h * 0.25);
+      const rattleSpike = (Math.sin(u * 55 + t * 30) > 0.6 ? 24 : -18);
+      py = fundamental + rattleSpike * (Math.sin(u * Math.PI));
+    }
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Label
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 18px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(opts.label || (mode === 'pure' ? "CLEAR BRONZE TONE" : "RATTLING CONTACT FRICTION"), 0, -h/2 + 28);
+
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+// 4. Colonial Foundry & Molten Ladle Scene Helpers
+// ---------------------------------------------------------------------
+
+function drawFoundryFurnace(ctx, x, y, scale = 1.0, opts = {}) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  const t = typeof TT !== 'undefined' ? TT : 0;
+
+  // Brick furnace arch
+  ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(0, -180, 180, Math.PI, 0);
+  ctx.lineTo(200, 200); ctx.lineTo(-200, 200);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Inner fiery firebox
+  const fireGrad = ctx.createRadialGradient(0, 0, 40, 0, 0, 160);
+  fireGrad.addColorStop(0, '#ffffff');
+  fireGrad.addColorStop(0.3, '#fde047');
+  fireGrad.addColorStop(0.7, '#ea580c');
+  fireGrad.addColorStop(1, '#7c2d12');
+  ctx.fillStyle = fireGrad;
+  ctx.beginPath();
+  ctx.arc(0, -60, 130, Math.PI, 0);
+  ctx.lineTo(130, 140); ctx.lineTo(-130, 140);
+  ctx.closePath();
+  ctx.fill();
+
+  // Volumetric Furnace Glow
+  drawPointLight(ctx, 0, 0, 480, '#ea580c', 0.65);
+
+  // Pouring Ladle with molten stream
+  ctx.save();
+  ctx.translate(140, 60);
+  ctx.rotate(0.35 + Math.sin(t * 3) * 0.05);
+
+  // Cast iron crucible ladle
+  ctx.fillStyle = '#292524'; ctx.strokeStyle = '#0c0a09'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.ellipse(0, 0, 75, 45, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Ladle long handle
+  ctx.fillRect(-240, -10, 240, 20); ctx.strokeRect(-240, -10, 240, 20);
+
+  // Molten bronze surface inside ladle
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath(); ctx.ellipse(0, 0, 60, 32, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Outer molten bronze stream
+  ctx.fillStyle = '#ea580c';
+  ctx.beginPath();
+  ctx.moveTo(50, 10);
+  ctx.quadraticCurveTo(85, 120, 65, 255);
+  ctx.lineTo(30, 255);
+  ctx.quadraticCurveTo(50, 120, 20, 18);
+  ctx.closePath();
+  ctx.fill();
+
+  // Inner superheated white-hot core
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.moveTo(44, 12);
+  ctx.quadraticCurveTo(70, 120, 54, 255);
+  ctx.lineTo(40, 255);
+  ctx.quadraticCurveTo(58, 120, 28, 20);
+  ctx.closePath();
+  ctx.fill();
+
+  // Ceramic bell mold / ingot trough receiving molten bronze
+  ctx.fillStyle = '#1c1917';
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(10, 245, 90, 40, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Glowing pool inside mold
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.ellipse(55, 255, 36, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Flying glowing sparks bouncing from mold
+  for (let s = 0; s < 18; s++) {
+    const sPhase = (t * 4.5 + s * 0.35) % 1.0;
+    const sx = 52 + Math.cos(s * 2.4) * (15 + sPhase * 75);
+    const sy = 252 - sPhase * (120 + (s % 5) * 30);
+    const sRad = Math.max(0.5, (1 - sPhase) * 3.5);
+    ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#f59e0b';
+    ctx.beginPath(); ctx.arc(sx, sy, sRad, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.restore(); // end ladle
+  ctx.restore();
+}
+
+// Metallurgy Ingot Stack (Copper + Tin Breakdown)
+function drawIngotStack(ctx, x, y, scale = 1.0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  drawContactShadow(ctx, 0, 15, 220, 32, 0.55);
+
+  // Helper to draw 3D bevelled ingot bar
+  function drawIngotBar(ix, iy, w, h, isCopper = true) {
+    ctx.save();
+    ctx.translate(ix, iy);
+
+    // Front Face
+    ctx.fillStyle = isCopper ? '#9a3412' : '#64748b';
+    ctx.strokeStyle = '#090807';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.5, h * 0.5);
+    ctx.lineTo(-w * 0.42, -h * 0.2);
+    ctx.lineTo(w * 0.42, -h * 0.2);
+    ctx.lineTo(w * 0.5, h * 0.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Top Face (Perspective trapezoid)
+    ctx.fillStyle = isCopper ? '#ea580c' : '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.42, -h * 0.2);
+    ctx.lineTo(-w * 0.35, -h * 0.55);
+    ctx.lineTo(w * 0.35, -h * 0.55);
+    ctx.lineTo(w * 0.42, -h * 0.2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Top Specular Highlight Edge
+    ctx.strokeStyle = isCopper ? '#ffedd5' : '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.38, -h * 0.2);
+    ctx.lineTo(w * 0.38, -h * 0.2);
+    ctx.stroke();
+
+    // Embossed Chemical Symbol stamp
+    ctx.fillStyle = isCopper ? 'rgba(67, 20, 7, 0.65)' : 'rgba(30, 41, 59, 0.7)';
+    ctx.font = 'bold 16px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(isCopper ? 'Cu' : 'Sn', 0, -h * 0.35);
+
+    ctx.restore();
+  }
+
+  // 5 Copper ingots in foundational pyramid
+  [ [-90, 0], [0, 0], [90, 0], [-45, -42], [45, -42] ].forEach(([ix, iy]) => {
+    drawIngotBar(ix, iy, 95, 42, true);
+  });
+
+  // 1 Silver-White Tin Ingot atop pyramid
+  drawIngotBar(0, -84, 95, 42, false);
+
+  // Chemical breakdown badges
+  ctx.fillStyle = '#ea580c'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(-170, -30, 115, 42, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("70% Cu", -112, -9);
+
+  ctx.fillStyle = '#475569'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(55, -112, 115, 42, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("25% Sn", 112, -91);
+
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+// 5. Philadelphia Independence Hall Background
+// ---------------------------------------------------------------------
+
+function drawIndependenceHall(ctx, x, y, scale = 1.0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  // Sky background
+  ctx.fillStyle = '#93c5fd';
+  ctx.fillRect(-500, -600, 1000, 800);
+
+  // Georgian Brick Building Base
+  ctx.fillStyle = PAL_3D.independenceRed;
+  ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 5;
+  ctx.fillRect(-320, -100, 640, 300);
+  ctx.strokeRect(-320, -100, 640, 300);
+
+  // White Sash Windows
+  ctx.fillStyle = '#ffffff';
+  for (let wx = -280; wx <= 240; wx += 80) {
+    [-60, 40, 120].forEach(wy => {
+      ctx.fillRect(wx, wy, 44, 60);
+      ctx.strokeRect(wx, wy, 44, 60);
+    });
+  }
+
+  // Central Clock Tower Base
+  ctx.fillStyle = PAL_3D.independenceRed;
+  ctx.fillRect(-100, -260, 200, 160);
+  ctx.strokeRect(-100, -260, 200, 160);
+
+  // White Octagonal Wooden Spire & Clock Face
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(-80, -420, 160, 160);
+  ctx.strokeRect(-80, -420, 160, 160);
+
+  // Clock Dial
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.arc(0, -340, 40, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.stroke();
+  // Clock hands
+  ctx.beginPath(); ctx.moveTo(0, -340); ctx.lineTo(0, -365); ctx.moveTo(0, -340); ctx.lineTo(18, -340); ctx.stroke();
+
+  // Spire Cupola & Weather Vane
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(-60, -420);
+  ctx.lineTo(0, -560);
+  ctx.lineTo(60, -420);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Weather vane needle
+  ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, -560); ctx.lineTo(0, -620); ctx.stroke();
+
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+// Lighting, Contact Shadows & Atmospheric Tools
+// ---------------------------------------------------------------------
+
+function drawContactShadow(ctx, x, y, radiusX, radiusY, alpha = 0.35) {
+  ctx.save();
+  ctx.translate(x, y);
+  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, radiusX);
+  grad.addColorStop(0, `rgba(10, 15, 25, ${alpha})`);
+  grad.addColorStop(0.6, `rgba(10, 15, 25, ${alpha * 0.4})`);
+  grad.addColorStop(1, 'rgba(10, 15, 25, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.scale(1, radiusY / radiusX);
+  ctx.arc(0, 0, radiusX, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPointLight(ctx, x, y, radius = 200, color = '#fbbf24', alpha = 0.45) {
+  ctx.save();
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  const rgb = color.startsWith('#') ? [
+    parseInt(color.slice(1, 3), 16),
+    parseInt(color.slice(3, 5), 16),
+    parseInt(color.slice(5, 7), 16)
+  ] : [251, 191, 36];
+  grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`);
+  grad.addColorStop(0.5, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha * 0.4})`);
+  grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawGodRays(ctx, originX, originY, baseAngle = 1.2, spread = 0.6, length = 1200, color = 'rgba(255, 255, 255, 0.08)', numRays = 6) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = color;
+  const halfSpread = spread / 2;
+  for (let i = 0; i < numRays; i++) {
+    const ang = baseAngle - halfSpread + (i / (numRays - 1)) * spread + Math.sin(i * 1.7) * 0.06;
+    const rayWidth = 0.06 + Math.sin(i * 2.1) * 0.02;
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(originX + Math.cos(ang - rayWidth) * length, originY + Math.sin(ang - rayWidth) * length);
+    ctx.lineTo(originX + Math.cos(ang + rayWidth) * length, originY + Math.sin(ang + rayWidth) * length);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawVignette(ctx, strength = 0.35, innerR = 700, outerR = 1200) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); // Always in screen coordinates
+  const grad = ctx.createRadialGradient(CX, CY, innerR, CX, CY, outerR);
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  grad.addColorStop(1, `rgba(0, 0, 0, ${strength})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+function drawDepthHaze(ctx, x, y, w, h, hazeColor = 'rgba(255, 255, 255, 0.15)') {
+  ctx.save();
+  ctx.fillStyle = hazeColor;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
+
+function drawRimLight(ctx, x, y, r, lightAngle = -0.75, rimColor = 'rgba(255, 255, 255, 0.45)', strokeW = 4) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = rimColor;
+  ctx.lineWidth = strokeW;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, lightAngle - 0.7, lightAngle + 0.7);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+// Global STYLE Hook for tech_cad_3d
+// ---------------------------------------------------------------------
+
+const STYLE = {
+  name: 'tech_cad_3d',
+  paper: '#0f172a',
+  backdrop(c, o) {
+    ctx.fillStyle = c;
+    ctx.fillRect(0, 0, W, H);
+  },
+  window(P, key, src, o) {
+    ctx.save();
+    ctx.beginPath();
+    trace(P, true);
+    ctx.clip();
+    ctx.drawImage(src, 0, 0);
+    ctx.restore();
+    ctx.save();
+    trace(P, true);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+  },
+  blob(P, c, key, u, o) {
+    ctx.save();
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    trace(P, true);
+    ctx.fill();
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+  },
+  hero(x, y, r, o) {
+    draw3DBell(ctx, x, y, r / 120, o);
+  },
+  heroColor: '#8a6844',
+  ones: true,
+  pal: PAL_3D,
+  draw3DBell,
+  drawCADHUD,
+  drawCADDimension,
+  drawAcousticWaveform,
+  drawFoundryFurnace,
+  drawIngotStack,
+  drawIndependenceHall,
+  drawContactShadow,
+  drawGodRays,
+  drawPointLight,
+  drawVignette,
+  drawDepthHaze,
+  drawRimLight
+};
+// =====================================================================
+// pieces/liberty_bell/src/scenes.js
+// 7 Procedural Scenes for Liberty Bell Metallurgical Documentary
+// Powered by tech_cad_3d style engine
+// =====================================================================
+
+// Screen-space Subtitle Card with Safe-Zone Multiline Wrapping
+function drawSubtitleCard(ctx, text) {
+  if (!text) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); // Pure screen pixels
+  ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
+
+  const maxW = 680;
+  const words = text.split(' ');
+  const lines = [];
+  let curLine = '';
+
+  for (let w of words) {
+    const testLine = curLine ? curLine + ' ' + w : w;
+    if (ctx.measureText(testLine).width > maxW && curLine) {
+      lines.push(curLine);
+      curLine = w;
+    } else {
+      curLine = testLine;
+    }
+  }
+  if (curLine) lines.push(curLine);
+
+  let maxLineW = 0;
+  for (let l of lines) {
+    maxLineW = Math.max(maxLineW, ctx.measureText(l).width);
+  }
+
+  const pw = Math.min(760, maxLineW + 48);
+  const lineH = 34;
+  const ph = lines.length * lineH + 24;
+  const cx = CX;
+  const cy = 1360; // Strictly within safe zone
+
+  // Dark glass backing
+  ctx.fillStyle = 'rgba(10, 15, 25, 0.92)';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  // Clean white typography
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const startY = cy - ((lines.length - 1) * lineH) / 2;
+  lines.forEach((l, idx) => {
+    ctx.fillText(l, cx, startY + idx * lineH);
+  });
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+// 7 Scene Functions
+// ---------------------------------------------------------------------
+
+// Shot 1: Giant Bell with a Thick Gap [0.00 - 4.50s]
+function scene01Museum() {
+  const t = TT;
+  // Modern Glass Pavilion interior with blurred Philadelphia daylight
+  const sky = ctx.createLinearGradient(0, -200, 0, 1000);
+  sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.6, '#1e293b'); sky.addColorStop(1, '#334155');
+  ctx.fillStyle = sky; ctx.fillRect(-200, -200, W + 400, H + 400);
+
+  // Modern Pavilion glass grid mullions & steel support frame (Layer 1)
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 6;
+  for (let x = 120; x < W + 200; x += 280) {
+    ctx.beginPath(); ctx.moveTo(x, -200); ctx.lineTo(x, H + 200); ctx.stroke();
+  }
+  for (let y = 180; y < H; y += 360) {
+    ctx.beginPath(); ctx.moveTo(-200, y); ctx.lineTo(W + 200, y); ctx.stroke();
+  }
+
+  // Polished granite museum floor with overscan bleed
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(-200, 1140, W + 400, H - 1140 + 300);
+  // Floor reflection lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-200, 1140); ctx.lineTo(W + 200, 1140); ctx.stroke();
+
+  // Volumetric daylight beams piercing through glass windows
+  drawGodRays(ctx, 240, 120, 1.15, 0.55, 1400, 'rgba(255, 255, 255, 0.09)', 6);
+
+  // Centerpiece 3D Bronze Bell (Slow continuous push)
+  const bellScale = 2.05 + (t / 4.5) * 0.25;
+  draw3DBell(ctx, CX, 1020, bellScale, {
+    mode: 'bronze',
+    yaw: -6 + Math.sin(t * 1.5) * 2,
+    pitch: -3,
+    crackWiden: 1.0
+  });
+
+  // Specular rim light on bronze curve
+  drawRimLight(ctx, CX, 1020, 240, -1.8, 'rgba(254, 240, 138, 0.45)');
+
+  // Cinematic vignette
+  drawVignette(ctx, 0.32);
+
+  drawSubtitleCard(ctx, "Here is a giant bell with a thick gap running down its side.");
+}
+
+// Shot 2: Symbol of American Independence [4.50 - 7.75s]
+function scene02Orbit() {
+  const t = TT;
+  const shotProgress = (t - 4.50) / 3.25;
+
+  // Dark dramatic gallery background
+  ctx.fillStyle = '#090d16'; ctx.fillRect(-200, -200, W + 400, H + 400);
+
+  // Soft warm spotlight halo on the bell
+  drawPointLight(ctx, CX, CY + 40, 560, '#fef3c7', 0.45);
+
+  // Continuous 3D orbit (yaw sweeping -18 to +16 deg)
+  const orbitYaw = -18 + shotProgress * 34;
+  draw3DBell(ctx, CX, 1000, 2.35, {
+    mode: 'bronze',
+    yaw: orbitYaw,
+    pitch: -2,
+    crackWiden: 1.0
+  });
+
+  // Historical Heritage Pill Badge
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#1e3a8a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(CX - 220, 180, 440, 52, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("AMERICAN INDEPENDENCE · 1776", CX, 206);
+  ctx.restore();
+
+  // Cinematic vignette
+  drawVignette(ctx, 0.30);
+
+  drawSubtitleCard(ctx, "It's the Liberty Bell, a symbol of American independence...");
+}
+
+// Shot 3: Independence National Historical Park [7.75 - 12.00s]
+function scene03IndependenceHall() {
+  const t = TT;
+  // Winter sky & Philadelphia Independence Hall in background (Layer 1 vista)
+  drawIndependenceHall(ctx, CX, 640, 1.35);
+
+  // Drifting colonial winter snowfall
+  ctx.save();
+  for (let sn = 0; sn < 45; sn++) {
+    const sSeed = sn * 137.5;
+    const sx = (sSeed * 17 + t * 45 + Math.sin(t * 1.5 + sn) * 25) % (W + 200) - 100;
+    const sy = (sn * 41 + t * 110) % (H + 100) - 50;
+    const sRad = 1.5 + (sn % 3) * 1.2;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.beginPath(); ctx.arc(sx, sy, sRad, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Atmospheric haze over distant architecture
+  drawDepthHaze(ctx, -200, 400, W + 400, 400, 'rgba(147, 197, 253, 0.22)');
+
+  // Snow-covered ground with downward overscan
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fillRect(-200, 1020, W + 400, H - 1020 + 300);
+
+  // Modern glass cube pavilion housing the bell in foreground (Layer 2)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(CX - 280, 720, 560, 420, 12); ctx.fill(); ctx.stroke();
+
+  // Glass reflection glare line
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(CX - 240, 740); ctx.lineTo(CX - 120, 1120); ctx.stroke();
+
+  // Bronze Bell inside the glass cube
+  draw3DBell(ctx, CX, 980, 1.45, {
+    mode: 'bronze',
+    yaw: 12,
+    pitch: -2,
+    crackWiden: 1.0
+  });
+
+  // Location Badge: "PHILADELPHIA, PA"
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(CX - 180, 180, 360, 50, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 22px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("PHILADELPHIA, PA", CX, 205);
+  ctx.restore();
+
+  // Soft daylight vignette
+  drawVignette(ctx, 0.28);
+
+  drawSubtitleCard(ctx, "...on display at Independence National Historical Park.");
+}
+
+// Shot 4: It Is Not a Crack, It Is a Repair [12.00 - 17.25s]
+function scene04RepairNotCrack() {
+  const t = TT;
+  const shotProgress = (t - 12.00) / 5.25;
+
+  // Macro background: transition from dark bronze gallery to clean technical CAD studio
+  const isCAD = (t >= 15.2);
+  ctx.fillStyle = isCAD ? '#0f172a' : '#141416';
+  ctx.fillRect(-200, -200, W + 400, H + 400);
+
+  // Extreme Macro Push precisely centered on the slotted repair
+  const macroScale = 3.8 + shotProgress * 0.8;
+  const bellX = CX - 14 * macroScale;
+  const bellY = 820 - 45 * macroScale;
+  draw3DBell(ctx, bellX, bellY, macroScale, {
+    mode: isCAD ? 'cad_clay' : 'bronze',
+    yaw: 0,
+    pitch: 0,
+    crackWiden: 1.25
+  });
+
+  // Precision Dimension Callout measuring the gap width: "0.5 INCH WIDE"
+  const gapHalfW = 14 * macroScale;
+  drawCADDimension(ctx, CX - gapHalfW, 820, CX + gapHalfW, 820, '0.5" GAP', { color: '#f59e0b' });
+
+  // Dimension Callout indicating the stop-drill hole
+  const holeY = bellY - 45 * macroScale;
+  if (isCAD || t >= 13.5) {
+    drawCADDimension(ctx, CX - 140, holeY, CX - 24, holeY, 'Ø 0.25" HOLE', { color: '#38bdf8' });
+  }
+
+  // High-impact Action Stamp: "REPAIR, NOT CRACK" (Slams down at t = 15.5)
+  if (t >= 15.5) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const stampPop = Math.min(1.0, (t - 15.5) * 6);
+    ctx.translate(CX, 290);
+    ctx.scale(stampPop, stampPop);
+
+    // Expanding shockwave ring
+    const shockR = (t - 15.5) * 180;
+    if (shockR < 180) {
+      ctx.strokeStyle = `rgba(239, 68, 68, ${Math.max(0, 1 - shockR / 180)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 240 + shockR, 45 + shockR * 0.3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-210, -32, 420, 64, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 28px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText("IT'S A REPAIR!", 0, 0);
+    ctx.restore();
+  }
+
+  // Macro focus vignette
+  drawVignette(ctx, 0.35);
+
+  drawSubtitleCard(ctx, "The wide gap everyone takes for a crack is actually a repair.");
+}
+
+// Shot 5: Why Widen the Gap Even Wider? [17.25 - 22.75s]
+function scene05CADCutaway() {
+  const t = TT;
+  // Technical CAD Studio Background
+  ctx.fillStyle = '#090d16'; ctx.fillRect(-200, -200, W + 400, H + 400);
+
+  // Technical Blueprint Coordinate HUD
+  drawCADHUD(ctx, { title: "CAD CROSS-SECTION · FINITE ELEMENT STRESS MODEL" });
+
+  // 3D Bell in CAD Ceramic White with Front Cutaway & Tensile Stress Field
+  const stressPulse = 0.5 + Math.sin(t * 6) * 0.4;
+  draw3DBell(ctx, CX, 980, 2.45, {
+    mode: 'cad_clay',
+    showCutaway: true,
+    yaw: 8,
+    pitch: -2,
+    stress: stressPulse,
+    crackWiden: 1.1
+  });
+
+  // Dimension Callout: Soundbow Wall Thickness
+  drawCADDimension(ctx, CX + 160, 1060, CX + 250, 1060, '3.0" SOUNDBOW', { color: '#38bdf8' });
+  drawCADDimension(ctx, CX + 90, 760, CX + 140, 760, '1.25" CROWN', { color: '#38bdf8' });
+
+  // High-tension Question Badge
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#7c2d12'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(CX - 240, 260, 480, 56, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fde047'; ctx.font = 'bold 24px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("WHY CUT THE CRACK WIDER?", CX, 288);
+  ctx.restore();
+
+  // Dark analytical vignette
+  drawVignette(ctx, 0.30);
+
+  drawSubtitleCard(ctx, "So why, when fixing a cracked bell, would anyone open the gap wider?");
+}
+
+// Shot 6: 2,080 Pounds of Difficult Bronze [22.75 - 26.50s]
+function scene06ColonialFoundry() {
+  const t = TT;
+  // Dark foundry workshop brick chamber (overscanned)
+  ctx.fillStyle = '#1c1917'; ctx.fillRect(-200, -200, W + 400, H + 400);
+
+  // Fiery Reverberatory Furnace & Pouring Ladle with molten bronze stream
+  drawFoundryFurnace(ctx, CX, 880, 1.45);
+
+  // Foundry earthen casting floor with overscan
+  ctx.fillStyle = '#0c0a09';
+  ctx.fillRect(-200, 1120, W + 400, H - 1120 + 300);
+
+  // Heavy Weight Metric Badge: "2,080 POUNDS"
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(CX - 180, 180, 360, 56, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 26px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("2,080 POUNDS (943 KG)", CX, 208);
+  ctx.restore();
+
+  // Atmospheric furnace fire vignette
+  drawVignette(ctx, 0.40);
+
+  drawSubtitleCard(ctx, "It started with a difficult material: 2,080 pounds of bronze...");
+}
+
+// Shot 7: 70% Copper, 25% Tin Brittleness [26.50 - 30.50s]
+function scene07MetallurgyPhysics() {
+  const t = TT;
+  // Dark technical laboratory stage
+  ctx.fillStyle = '#0a0e17'; ctx.fillRect(-200, -200, W + 400, H + 400);
+
+  // Top Section: Ingot Stack with Chemical Ratios (70% Copper, 25% Tin)
+  drawIngotStack(ctx, CX, 560, 1.45);
+
+  // Bottom Section: Dual Split Waveform Comparison
+  // Left: Pure Harmonic Tone Waveform (Green)
+  drawAcousticWaveform(ctx, 330, 1030, 320, 220, t, {
+    mode: 'pure',
+    label: "CLEAR RING"
+  });
+
+  // Right: Cracked Rattling Friction Waveform (Red)
+  drawAcousticWaveform(ctx, 690, 1030, 320, 220, t, {
+    mode: 'cracked',
+    label: "BRITTLE FRACTURE"
+  });
+
+  // Material Property Note Card
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(CX - 220, 180, 440, 50, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f87171'; ctx.font = 'bold 22px "Segoe UI", monospace, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("HIGH TIN = HIGH BRITTLENESS", CX, 205);
+  ctx.restore();
+
+  // Clean analytical vignette
+  drawVignette(ctx, 0.28);
+
+  drawSubtitleCard(ctx, "...and it was 70% copper and 25% tin. It rings loud, but cracks easily.");
+}
+// =====================================================================
+// pieces/liberty_bell/src/bridges.js
+// Camera paths, continuous push-ins, macro transitions & trauma shakes
+// =====================================================================
+
+const ERA_BG = [
+  '#0f172a', // Shot 1: Museum Glass Pavilion
+  '#090d16', // Shot 2: 3D Gallery Orbit
+  '#93c5fd', // Shot 3: Independence Hall Winter
+  '#141416', // Shot 4: Macro Repair Slot
+  '#090d16', // Shot 5: CAD Cutaway
+  '#1c1917', // Shot 6: Colonial Foundry
+  '#0a0e17'  // Shot 7: Metallurgy & Acoustic Split
+];
+
+function pieceCam(era, t) {
+  const shot = TIMELINE.shots[era] || TIMELINE.shots[0];
+  const t0 = shot.t0;
+  const t1 = shot.t1;
+  const d = Math.max(0.1, t1 - t0);
+  const u = clamp((t - t0) / d, 0, 1);
+
+  let z = 1.0;
+  let px = 540;
+  let py = 960;
+  let activeShake = null;
+
+  if (era === 0) {
+    // Shot 1: Museum pavilion - continuous push-in onto bronze bell
+    px = 540;
+    py = lerp(960, 990, u);
+    z = lerp(1.0, 1.15, u);
+  } else if (era === 1) {
+    // Shot 2: 3D Orbit - slow focus drift on swinging clapper and yoke
+    px = lerp(520, 560, u);
+    py = 980;
+    z = lerp(1.02, 1.12, u);
+  } else if (era === 2) {
+    // Shot 3: Independence Hall - elevational tilt from spire down to glass cube
+    px = 540;
+    py = lerp(720, 940, u);
+    z = lerp(1.0, 1.14, u);
+  } else if (era === 3) {
+    // Shot 4: Macro gap transition - intense macro dive into the slotted gap + stamp trauma
+    px = lerp(540, 520, u);
+    py = lerp(900, 820, u);
+    z = lerp(1.05, 1.28, u);
+    activeShake = shake(t, 15.5, 0.35, 18, 7);
+  } else if (era === 4) {
+    // Shot 5: CAD Cutaway - vertical inspection from soundbow to crown thickness
+    px = 540;
+    py = lerp(1000, 900, u);
+    z = lerp(1.02, 1.15, u);
+  } else if (era === 5) {
+    // Shot 6: Colonial foundry - push-in onto glowing molten bronze stream
+    px = lerp(510, 550, u);
+    py = lerp(940, 880, u);
+    z = lerp(1.0, 1.18, u);
+  } else if (era === 6) {
+    // Shot 7: Metallurgy split - subtle focal pull on dual acoustic waveforms
+    px = 540;
+    py = lerp(880, 940, u);
+    z = lerp(1.0, 1.12, u);
+  }
+
+  const baseCam = camOf({ z, p: [px, py], to: [540, 960] });
+  const subtleDrift = drift(t, 3.5, 0.85);
+  return camAdd(baseCam, subtleDrift, activeShake);
+}
+
+const BRIDGES = [];
+
+// =====================================================================
+//  kit/morph.js — the renderer for pieces built from ERAS (scenes) joined by SHAPE MORPHS.
+//
+//  At each bridge time tc:
+//    shrink [tc-d, tc-m]      the old era is seen through a window shaped like the bridge object (STYLE.window),
+//                             shrinking onto the object while the backdrop fades to blank paper
+//    morph  [tc-m, tc+m]      on blank paper, the object's outline blends into its counterpart's
+//                             (both resampled by angle around their centroids; colour lerped). Hero-to-hero
+//                             bridges draw the hero itself with blended position, size and ray count.
+//    grow   [tc+m, tc+d]      the new era opens out of a window shaped like the counterpart
+//    d = the bridge's half-length (default 0.6s, so a bridge costs 1.2s), m = the morph's half (default 0.2s, or d/3 when d is set).
+//    Short pieces: { tc, d: 0.4 } (0.8s) or fewer bridges — see craft.md -> Transitions.
+//  Era boundaries WITHOUT a bridge are hard cuts (keep at most one: the slam).
+//
+//  The piece defines (in its head / src):
+//    ERA_LIST = [[t0, t1, () => drawScene()], ...]      scenes draw in world coords, call yearTag()/capStrip()
+//    ERA_BG   = ['#hex', ...]                          each era's dominant colour (for the fade to paper)
+//    BRIDGES  = [{ tc, A: () => shape, B: () => shape, d?, m? }]   shape = { P: points, c: '#hex' } or SP(x, y, r, rays)
+//    function pieceCam(era, t) { return null | CAM }   optional; use push() / bump() below
+//  Shapes are in each era's world coords; the bridge object must be in frame at tc (pull push-ins back first).
+//  The look comes from the style kit's STYLE hooks (paper, backdrop, window, blob, hero, post, ones):
+//  this file draws nothing itself, so the same piece structure works in any style.
+// =====================================================================
+// ---- cameras: CAM = { z, tx, ty }; camOf({ z, p, to }) puts world point p on screen point to
+const CAM0 = { z: 1, tx: 0, ty: 0 };
+const camOf = (c) => ({ z: c.z, tx: c.to[0] - c.z * c.p[0], ty: c.to[1] - c.z * c.p[1] });
+const camMix = (a, b, u) => ({ z: lerp(a.z, b.z, u), tx: lerp(a.tx, b.tx, u), ty: lerp(a.ty, b.ty, u) });
+// an eased push-in over [a, b] to cam, optionally pulled back over [oa, ob]
+function push(t, a, b, cam, oa, ob) { let u = EZ.io(seg(t, a, b)); if (oa != null) u *= 1 - EZ.io(seg(t, oa, ob)); return u > 0 ? camMix(CAM0, camOf(cam), u) : null; }
+// a zoom bump on every beat from t0, centred on point p (the hero keeps its screen spot)
+function bump(t, t0, p, amt = 0.3, every = 0.5) { return camOf({ z: 1 + amt * Math.exp(-mod(t - t0, every) * 7), p, to: p }); }
+// smooth camera pan from world point p0 to p1 over [a, b]
+function pan(t, a, b, p0, p1, z = 1, to = [W / 2, H / 2]) {
+  const u = EZ.io(seg(t, a, b));
+  return camOf({ z: typeof z === 'number' ? z : lerp(z[0], z[1], u), p: [lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u)], to });
+}
+// smooth continuous zoom in / out centered on point p
+function zoom(t, a, b, z0, z1, p = [W / 2, H / 2], to = [W / 2, H / 2]) {
+  const u = EZ.io(seg(t, a, b));
+  return camOf({ z: lerp(z0, z1, u), p, to });
+}
+// decaying trauma / screen shake for impacts, shouts, explosions
+function shake(t, t0, d = 0.5, amt = 25, decay = 6) {
+  if (t < t0 || t > t0 + d) return null;
+  const mag = amt * Math.exp(-(t - t0) * decay);
+  const rng = RNG(Math.floor(t * FPS), 'cshake');
+  return { dx: rng.n(mag), dy: rng.n(mag) };
+}
+// organic handheld camera drift / breathing
+function drift(t, amt = 5, speed = 1.0) {
+  return {
+    dx: Math.sin(t * speed * 1.3) * amt,
+    dy: Math.cos(t * speed * 0.9) * amt,
+    dz: 1 + Math.sin(t * speed * 0.7) * 0.015,
+  };
+}
+// combines a base camera { z, tx, ty } with modifier offsets (shake, drift, custom dx/dy)
+function camAdd(cam, ...mods) {
+  const base = cam || CAM0;
+  const c = { z: base.z, tx: base.tx, ty: base.ty };
+  for (const m of mods) {
+    if (!m) continue;
+    if (m.dz) c.z *= m.dz;
+    if (m.dx) c.tx += m.dx;
+    if (m.dy) c.ty += m.dy;
+  }
+  return c;
+}
+function camAt(era, t) { return (typeof pieceCam === 'function' && pieceCam(era, t)) || CAM0; }
+const camPts = (P, c) => P.map(([x, y]) => [c.z * x + c.tx, c.z * y + c.ty]);
+// ---- bridge shapes
+function starPts(x, y, r, n, r0 = -Math.PI / 2, m = 96) {
+  const P = []; for (let i = 0; i < m; i++) { const a = i / m * TAU, k = 0.42 + 0.58 * (0.5 + 0.5 * Math.cos(n * (a - r0))) ** 3; P.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k]); }
+  return P;
+}
+const SP = (x, y, r, n) => ({ spark: [x, y, r, n] });
+const shapeOf = (s) => (s.spark ? { P: (STYLE.heroPts || starPts)(...s.spark), c: STYLE.heroColor, spark: s.spark } : s);
+function byAngle(P, m = 96) {   // resample a closed outline to m points by angle around its centroid
+  const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]), Q = resample(P, true, 4), out = [];
+  for (let i = 0; i < m; i++) {
+    const a = -Math.PI + i / m * TAU; let best = null, bd = 1e9;
+    for (const q of Q) { let d = Math.atan2(q[1] - c[1], q[0] - c[0]) - a; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); const r = Math.hypot(q[0] - c[0], q[1] - c[1]); if (d < bd - 1e-4 || (Math.abs(d - bd) < 1e-4 && r > best[2])) { bd = d; best = [q[0], q[1], r]; } }
+    out.push([best[0], best[1]]);
+  }
+  return { P: out, c };
+}
+const mixHex = (a, b, u) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], u))).join(',')})`; };
+function maskK(P) {   // how far the window must scale about its centroid to cover the frame
+  const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]);
+  const rmin = Math.max(8, Math.min(...byAngle(P, 48).P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))));
+  const far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map((q) => Math.hypot(q[0] - c[0], q[1] - c[1])));
+  return { c, kmax: far / rmin * 1.1 };
+}
+const scaled = (P, c, k) => P.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
+// ---- layers and windows
+const LAYER = [];
+function layer(i) { if (!LAYER[i]) { const c = document.createElement('canvas'); c.width = W; c.height = H; LAYER[i] = c; } return LAYER[i]; }
+function renderEra(e, target) {   // draws era e into target; returns its overlay queue (year tag, caption)
+  const saved = ctx; ctx = target.getContext('2d');
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.setLineDash([]);
+  ctx.fillStyle = STYLE.paper; ctx.fillRect(0, 0, W, H);   // a clean sheet every frame: nothing carries over between frames
+  const cam = camAt(e, TT); ctx.setTransform(cam.z, 0, 0, cam.z, cam.tx, cam.ty);
+  DEFER = []; ERA_LIST[e][2](); const q = DEFER; DEFER = null;
+  ctx.restore(); ctx = saved;
+  return q;
+}
+function flush(q, e) { const keep = E0; E0 = ERA_LIST[e][0]; ctx.setTransform(1, 0, 0, 1, 0, 0); q.forEach((f) => f()); E0 = keep; }
+function shotAtFrame(fr) {
+  for (const s of TIMELINE.shots) if (fr >= Math.round(s.t0 * FPS) && fr < Math.round(s.t1 * FPS)) return s;
+  return TIMELINE.shots[TIMELINE.shots.length - 1];
+}
+const eraAt = (t) => ERA_LIST.findIndex(([a, b]) => t >= a - 1e-6 && t < b - 1e-6);
+// renderFrame(t, canvas, sub): sub = true draws the exact time t between frames (motion blur sub-frames, styles on 1s)
+function renderFrame(t, canvas, sub) {
+  const cv = canvas || document.getElementById('c');
+  ctx = cv.getContext('2d');
+  F = ((Math.floor(sub ? t * FPS + 1e-6 : Math.round(t * FPS)) % NFRAMES) + NFRAMES) % NFRAMES;
+  B = Math.floor(F / 2);
+  TT = (STYLE.ones ? (sub ? F + (t * FPS - Math.floor(t * FPS + 1e-6)) : F) : B * 2) / FPS;
+  // the era is picked by the real frame, so a cut on an odd frame (a 16th at 24fps) lands on that frame;
+  // on its first frame the new era is drawn at its own start time (motion stays on 2s inside it)
+  const s = shotAtFrame(F), e = Math.max(0, eraAt(F / FPS));
+  E0 = ERA_LIST[e][0];
+  if (TT < E0 - 1e-6) TT = E0;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]); ctx.filter = 'none';
+  SPARK_AT = null;
+  const bd = (r) => r.d ?? 0.6, bm = (r) => r.m ?? (r.d != null ? r.d / 3 : 0.2);
+  const tr = BRIDGES.find((r) => TT >= r.tc - bd(r) - 1e-6 && TT < r.tc + bd(r) - 1e-6);
+  if (!tr) {
+    const q = renderEra(e, layer(0)); ctx.drawImage(layer(0), 0, 0); flush(q, e);
+  } else {
+    const ea = eraAt(tr.tc - 0.01), eb = eraAt(tr.tc + 0.01);
+    const sa = shapeOf(tr.A()), sb = shapeOf(tr.B());
+    const PA = camPts(sa.P, camAt(ea, TT)), PB = camPts(sb.P, camAt(eb, TT));
+    const D = bd(tr), M = bm(tr);
+    if (TT < tr.tc - M) {
+      const u = EZ.i2(seg(TT, tr.tc - D, tr.tc - M)), { c, kmax } = maskK(PA), k = Math.exp(lerp(Math.log(kmax), 0, u));
+      STYLE.backdrop(mixHex(ERA_BG[ea], STYLE.paper, 0.5 + u * 0.5), { eraA: ea, eraB: eb, u, phase: 'shrink' });
+      const q = renderEra(ea, layer(0));
+      STYLE.window(scaled(PA, c, k), 'mA' + tr.tc, layer(0), { c: sa.c, u, phase: 'shrink', eraA: ea, eraB: eb });
+      flush(q, ea);
+    } else if (TT < tr.tc + M) {
+      const u = EZ.io(seg(TT, tr.tc - M, tr.tc + M));
+      STYLE.backdrop(STYLE.paper, { eraA: ea, eraB: eb, u, phase: 'morph' });
+      if (sa.spark && sb.spark) {
+        const ca = camAt(ea, TT), cb = camAt(eb, TT), [ax, ay] = camPts([sa.spark.slice(0, 2)], ca)[0], [bx, by] = camPts([sb.spark.slice(0, 2)], cb)[0];
+        STYLE.hero(lerp(ax, bx, u), lerp(ay, by, u), lerp(sa.spark[2] * ca.z, sb.spark[2] * cb.z, u), { rays: Math.round(lerp(sa.spark[3], sb.spark[3], u)), mood: 'wow', key: 'morphspark' });
+      } else {
+        const A2 = byAngle(PA), B2 = byAngle(PB), M = A2.P.map((p, i) => [lerp(p[0], B2.P[i][0], u), lerp(p[1], B2.P[i][1], u)]);
+        STYLE.blob(M, mixHex(sa.c, sb.c, u), 'morph' + tr.tc, u, { eraA: ea, eraB: eb, phase: 'morph' });
+        if (sb.spark && u > 0.6) STYLE.hero(...camPts([sb.spark.slice(0, 2)], camAt(eb, TT))[0], sb.spark[2] * clamp((u - 0.6) / 0.4), { rays: sb.spark[3], mood: 'wow', key: 'morphspark2' });
+      }
+    } else {
+      const u = EZ.o2(seg(TT, tr.tc + M, tr.tc + D)), { c, kmax } = maskK(PB), k = Math.exp(lerp(0, Math.log(kmax), u));
+      STYLE.backdrop(mixHex(STYLE.paper, ERA_BG[eb], u * 0.5), { eraA: ea, eraB: eb, u, phase: 'grow' });
+      const q = renderEra(eb, layer(0));
+      STYLE.window(scaled(PB, c, k), 'mB' + tr.tc, layer(0), { c: sb.c, u, phase: 'grow', eraA: ea, eraB: eb });
+      flush(q, eb);
+    }
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (STYLE.post) STYLE.post();
+  ctx.restore();
+  return s.id;
+}
+window.renderFrame = renderFrame;
+window.anchorAt = () => (SPARK_AT ? { x: SPARK_AT[0], y: SPARK_AT[1] } : null);
+
+// =====================================================================
+//  kit/board.js — the storyboard: every beat in TIMELINE.board drawn as a 9:16 key frame with its notes.
+//  The panels ARE the piece: each one is renderFrame(t) at the beat's key time, so an approved board
+//  carries straight into the video.  TIMELINE.board = [{ t, title, sound, next }]
+//  Render: node tools/storyboard.mjs <piece dir> [out.png] [panel numbers...]
+// =====================================================================
+function drawPanel(k) { renderFrame(TIMELINE.board[k].t, ctx.canvas); }
+function renderBoard() {
+  const BD = TIMELINE.board || [], COLS = 5, PW = 360, PH = Math.round(PW * H / W), GAP = 30, NOTE = 130, HEAD = 150;
+  const rows = Math.ceil(BD.length / COLS), bc = document.createElement('canvas');
+  bc.width = GAP + COLS * (PW + GAP); bc.height = HEAD + rows * (PH + NOTE + GAP);
+  const g = bc.getContext('2d'), SANS = '"Segoe UI", Arial, sans-serif';
+  g.fillStyle = '#2a211b'; g.fillRect(0, 0, bc.width, bc.height);
+  g.fillStyle = '#efe5cf'; g.font = `400 60px ${HAND}`; g.fillText(`${document.title}: storyboard`, GAP, 80);
+  g.font = `600 22px ${SANS}`; g.fillStyle = '#d9c9a8';
+  g.fillText(`${TIMELINE.duration}s · ${W}×${H} · ${TIMELINE.bpm} BPM · ${BD.length} beats. Thumbs up or down by panel number.`, GAP, 122);
+  const wrap = (str, x, y, maxW, lh) => { let line = ''; for (const w of str.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; };
+  const pc = document.createElement('canvas'); pc.width = W; pc.height = H;
+  BD.forEach((b, k) => {
+    renderFrame(b.t, pc);
+    const x = GAP + (k % COLS) * (PW + GAP), y = HEAD + Math.floor(k / COLS) * (PH + NOTE + GAP);
+    g.drawImage(pc, x, y, PW, PH);
+    g.fillStyle = '#f0b27c'; g.font = `700 26px ${SANS}`; g.fillText(`${k + 1}`, x, y + PH + 32);
+    g.fillStyle = '#efe5cf'; g.font = `600 20px ${SANS}`;
+    let ttl = `${b.t.toFixed(1)}s · ${b.title || ''}`; while (ttl.length > 4 && g.measureText(ttl).width > PW - 44) ttl = ttl.slice(0, -2) + '…';   // fits the panel
+    g.fillText(ttl, x + 40, y + PH + 30);
+    g.font = `400 18px ${SANS}`; g.fillStyle = '#cdbd9c';
+    const yy = b.sound ? wrap('sound: ' + b.sound, x, y + PH + 58, PW, 22) : y + PH + 58;
+    if (b.next) { g.fillStyle = '#a8977a'; wrap('→ ' + b.next, x, yy + 2, PW, 22); }
+  });
+  return bc;
+}
+window.renderBoard = renderBoard; window.drawPanel = drawPanel;
+// =====================================================================
+//  kit/score-head.js — live preview (click to hear), noise/impulse/WAV helpers, and the synth.
+//  buildScore() opens here; the piece's score body follows (src/score.js), then kit/score-tail.js closes it.
+//  Helpers inside buildScore: pluck, noiseHit, sub, sweep, riser, chime, bass, blip, pad, drone, out, osc, env.
+//  Set `to = 'm'` (music bus) or `to = 's'` (sfx bus) before calling them. Notes: nz('D4').
+// =====================================================================
+// live preview: rAF on the 24fps grid; click to hear the score (?t=1.5 freezes a frame)
+const QS = new URLSearchParams(location.search);
+const LIVE = { audio: null, t0: 0, start: performance.now() };
+if (!QS.has('export')) {
+  const cv = document.getElementById('c');
+  if (QS.has('t')) renderFrame(parseFloat(QS.get('t')));
+  else {
+    const tick = () => {
+      const sec = LIVE.audio ? LIVE.audio.currentTime - LIVE.t0 : (performance.now() - LIVE.start) / 1000;
+      const t = ((sec % LOOP_T) + LOOP_T) % LOOP_T;
+      renderFrame(Math.floor(t * FPS) / FPS);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  cv.addEventListener('click', async () => {
+    if (LIVE.audio || typeof buildScore !== 'function') return;
+    const ac = new AudioContext(), score = await buildScore(ac.sampleRate);
+    const buf = ac.createBuffer(2, score.left.length, score.sampleRate);
+    buf.copyToChannel(score.left, 0); buf.copyToChannel(score.right, 1);
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(ac.destination);
+    LIVE.t0 = ac.currentTime + 0.05; src.start(LIVE.t0); LIVE.audio = ac;
+  });
+}
+
+const HZ = {
+  A1: 55.0, D2: 73.42, F2: 87.31, A2: 110.0, D3: 146.83, F3: 174.61, A3: 220.0, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+  Fs4: 369.99, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, Fs5: 739.99, A5: 880.0, D6: 1174.66, A6: 1760.0,
+};
+function makeNoise(ac, sec) {
+  const b = ac.createBuffer(1, Math.floor(sec * ac.sampleRate), ac.sampleRate), d = b.getChannelData(0), R = RNG('noise');
+  for (let i = 0; i < d.length; i++) d[i] = R.f() * 2 - 1;
+  return b;
+}
+function makeImpulse(ac, sec, decay) {
+  const n = Math.floor(sec * ac.sampleRate), b = ac.createBuffer(2, n, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c), R = RNG('ir', c); for (let i = 0; i < n; i++) d[i] = (R.f() * 2 - 1) * Math.pow(1 - i / n, decay); }
+  return b;
+}
+function encodeWav(left, right, sr) {
+  const n = left.length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true);
+  ws(36, 'da' + 'ta'); v.setUint32(40, n * 4, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) { v.setInt16(o, Math.round(clamp(left[i], -1, 1) * 32767), true); v.setInt16(o + 2, Math.round(clamp(right[i], -1, 1) * 32767), true); o += 4; }
+  return new Uint8Array(buf);
+}
+
+
+const MIDI = (m) => 440 * 2 ** ((m - 69) / 12);
+const NOTE = { D2: 38, A2: 45, D3: 50, E3: 52, Fs3: 54, A3: 57, D4: 62, E4: 64, Fs4: 66, G4: 67, A4: 69, B4: 71, Cs5: 73, D5: 74, E5: 76, Fs5: 78, A5: 81, B5: 83, D6: 86, E6: 88, Fs6: 90, A6: 93 };
+// any note name: 'D4', 'Fs4' / 'F#4' (sharp), 'Bb3' (flat); the table above is the fast path
+function noteNum(n) {
+  if (NOTE[n] != null) return NOTE[n];
+  const m = /^([A-G])(s|#|b)?(-?\d)$/.exec(n); if (!m) throw new Error(`unknown note "${n}"`);
+  return 12 * (Number(m[3]) + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0);
+}
+const nz = (n) => MIDI(noteNum(n));
+async function buildScore(sampleRate = 48000, part = 'mix', normIn = null) {
+  const TAIL = 3.0, len = Math.ceil((LOOP_T + TAIL) * sampleRate);
+  const ac = new OfflineAudioContext(2, len, sampleRate);
+  const master = ac.createGain(); master.gain.value = 0.8;
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3.5; comp.attack.value = 0.004; comp.release.value = 0.2;
+  master.connect(comp); comp.connect(ac.destination);
+  const musicBus = ac.createGain(), sfxBus = ac.createGain();
+  musicBus.gain.value = part === 'sfx' ? 0 : 1; sfxBus.gain.value = part === 'music' ? 0 : 1;
+  musicBus.connect(master); sfxBus.connect(master);
+  // ducking + presence dip, driven by the narration (lines closer than 0.29s are merged)
+  const duck = ac.createGain(), dip = ac.createBiquadFilter();
+  dip.type = 'peaking'; dip.frequency.value = 2500; dip.Q.value = 1;
+  duck.connect(dip); dip.connect(musicBus);
+  const lines = [];
+  for (const n of TIMELINE.narration) { const L = lines[lines.length - 1]; if (L && n.t0 - L.t1 < 0.29) L.t1 = n.t1; else lines.push({ t0: n.t0, t1: n.t1 }); }
+  const DUCK = 10 ** (-3 / 20);
+  duck.gain.setValueAtTime(1, 0); dip.gain.setValueAtTime(0, 0);
+  for (const L of lines) {
+    duck.gain.setValueAtTime(1, Math.max(0, L.t0 - 0.1)); duck.gain.linearRampToValueAtTime(DUCK, L.t0);
+    duck.gain.setValueAtTime(DUCK, L.t1 + 0.03); duck.gain.linearRampToValueAtTime(1, L.t1 + 0.18);
+    dip.gain.setValueAtTime(0, Math.max(0, L.t0 - 0.1)); dip.gain.linearRampToValueAtTime(-6, L.t0);
+    dip.gain.setValueAtTime(-6, L.t1 + 0.03); dip.gain.linearRampToValueAtTime(0, L.t1 + 0.18);
+  }
+  const mkVerb = (dest, sec = 1.6, decay = 2.8, level = 0.3) => { const v = ac.createConvolver(); v.buffer = makeImpulse(ac, sec, decay); const g = ac.createGain(); g.gain.value = level; v.connect(g); g.connect(dest); return v; };
+  const verbs = { m: mkVerb(duck), s: mkVerb(sfxBus) }, shortVerb = verbs.m, longVerb = mkVerb(duck, 3.6, 1.6, 0.55);
+  const noise = makeNoise(ac, 3.0);
+  let to = 'm';   // which bus the helpers below write to
+
+  // the gain is silent until the envelope starts (a GainNode defaults to 1: a note whose oscillator starts first would click)
+  const env = (g, t, a, peak, d) => { g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const out = (node, pan = 0, send = 0) => {
+    const p = ac.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); node.connect(p); p.connect(to === 'm' ? duck : sfxBus);
+    if (send) { const s = ac.createGain(); s.gain.value = send; node.connect(s); s.connect(verbs[to]); }
+  };
+  const osc = (type, f, t, stop) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(stop); return o; };
+  function pluck(t, f, vel, pan = 0, dur = 0.32, bright = 3200, send = 0.25) {
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2.5;
+    lp.frequency.setValueAtTime(bright, t); lp.frequency.exponentialRampToValueAtTime(380, t + dur);
+    const g = ac.createGain(); env(g, t, 0.003, vel, dur);
+    const g2 = ac.createGain(); g2.gain.value = 0.3;
+    osc('triangle', f, t, t + dur + 0.05).connect(lp);
+    osc('sine', f * 2.004, t, t + dur + 0.05).connect(g2); g2.connect(lp);
+    lp.connect(g); out(g, pan, send);
+  }
+  function noiseHit(t, dur, type, freq, q, vel, pan = 0, send = 0, sweepTo = 0) {
+    const src = ac.createBufferSource(); src.buffer = noise;
+    const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t);
+    if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+    const g = ac.createGain(); env(g, t, Math.min(0.004, dur * 0.3), vel, dur);
+    src.connect(f); f.connect(g); out(g, pan, send);
+    src.start(t, (t * 7.31) % 2.0); src.stop(t + dur + 0.05);
+  }
+  function sub(t, vel) {
+    const o = osc('sine', 120, t, t + 0.8); o.frequency.exponentialRampToValueAtTime(36, t + 0.3);
+    const g = ac.createGain(); env(g, t, 0.004, vel, 0.6); o.connect(g); out(g);
+    noiseHit(t, 0.07, 'lowpass', 1100, 0.7, vel * 0.45);
+  }
+  function sweep(t0, t1, vel, f0, f1, pan = 0) {
+    const src = ac.createBufferSource(); src.buffer = noise; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t1);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vel, t1 - 0.03); g.gain.linearRampToValueAtTime(0.0001, t1 + 0.005);
+    src.connect(f); f.connect(g); out(g, pan, 0.2); src.start(t0, (t0 * 3.1) % 1.0); src.stop(t1 + 0.05);
+  }
+  function riser(t0, t1, vel) {
+    const o = osc('sawtooth', 110, t0, t1 + 0.02); o.frequency.exponentialRampToValueAtTime(1320, t1);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(300, t0); lp.frequency.exponentialRampToValueAtTime(5000, t1);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vel, t1 - 0.01); g.gain.linearRampToValueAtTime(0.0001, t1 + 0.01);
+    o.connect(lp); lp.connect(g); out(g, 0, 0.3);
+    sweep(t0, t1, vel * 0.9, 400, 7000);
+  }
+  function chime(t, freqs, vel, pan = 0) {
+    freqs.forEach((f, i) => { const g = ac.createGain(), ti = t + i * 0.012; env(g, ti, 0.002, vel / (1 + i * 0.4), 1.3); osc('sine', f, ti, ti + 1.5).connect(g); out(g, pan + (i - 1) * 0.25, 0.6); });
+  }
+  function bass(t, f, vel) { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; const g = ac.createGain(); env(g, t, 0.006, vel, 0.28); osc('triangle', f, t, t + 0.35).connect(lp); lp.connect(g); out(g); }
+  function blip(t, f0, f1, dur, vel, pan = 0) { const o = osc('sine', f0, t, t + dur + 0.05); o.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = ac.createGain(); env(g, t, 0.002, vel, dur); o.connect(g); out(g, pan, 0.2); }
+
+  // ---- v2 instruments built from the helpers above
+  function pad(t0, t1, notes, peak, o = {}) {
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.cut ?? 1200; lp.Q.value = 0.7;
+    const g = ac.createGain(), hold = o.swellTo ?? peak;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + (o.att ?? 0.4));
+    if (o.swellTo) g.gain.linearRampToValueAtTime(o.swellTo, o.swellAt);
+    g.gain.setValueAtTime(hold, t1 - (o.rel ?? 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t1);
+    notes.forEach((n, i) => { for (const det of [-7, 7]) { const oo = osc(o.type ?? 'sawtooth', nz(n), t0, t1 + 0.05); oo.detune.value = det + i; oo.connect(lp); } });
+    lp.connect(g); out(g, o.pan ?? 0, o.send ?? 0.4);
+  }
+  function drone(t0, t1, f, peak, o = {}) {
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + (o.att ?? 0.5));
+    g.gain.setValueAtTime(peak, t1 - (o.rel ?? 0.4)); g.gain.exponentialRampToValueAtTime(0.0001, t1);
+    osc('sine', f, t0, t1 + 0.05).connect(g); out(g, 0, 0);
+  }
+  const claudeMotif = (t, notes, vel) => notes.forEach(([n, dt], i) => pluck(t + dt, nz(n), vel, -0.15 + i * 0.1, 0.6, 1300, 0.35));
+  const childMotif = (t, notes, vel, bright = 5200, send = 0.3) => notes.forEach(([n, dt], i) => pluck(t + dt, nz(n), vel, 0.2 - i * 0.1, 0.32, bright, send));
+
+  // ---- Procedural Foley & Tactile Sound FX (Style-matched acoustic design)
+  function foleyPaper(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.6, pan = o.pan ?? 0;
+    if (o.type === 'snip') {
+      noiseHit(t, 0.045, 'bandpass', 3400, 3.2, vel * 0.9, pan);
+      noiseHit(t + 0.02, 0.035, 'highpass', 4800, 2.0, vel * 0.7, pan + 0.1);
+    } else if (o.type === 'thud') {
+      const o1 = osc('sine', 160, t, t + 0.22); o1.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+      const g = ac.createGain(); env(g, t, 0.003, vel * 0.85, 0.2); o1.connect(g); out(g, pan);
+      noiseHit(t, 0.06, 'lowpass', 650, 1.2, vel * 0.5, pan);
+    } else { // 'slide' default
+      sweep(t, t + (o.dur ?? 0.22), vel * 0.6, 900, 2400, pan);
+    }
+    to = prevTo;
+  }
+  function foleyPencil(t, o = {}) {
+    const prevTo = to; to = 's';
+    const dur = o.dur ?? 0.2, vel = o.vel ?? 0.55, pan = o.pan ?? 0;
+    const n = Math.floor(dur / 0.04);
+    for (let i = 0; i < n; i++) {
+      const ti = t + i * 0.038 + (Math.sin(i * 99) * 0.004);
+      noiseHit(ti, 0.028, 'bandpass', 2800 + (i % 3) * 600, 4.5, vel * (0.6 + 0.4 * Math.cos(i * 1.5)), pan);
+    }
+    to = prevTo;
+  }
+  function foleyInk(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.5, pan = o.pan ?? 0;
+    blip(t, 2200, 1400, 0.025, vel * 0.7, pan);
+    noiseHit(t + 0.015, 0.08, 'bandpass', 3200, 2.5, vel * 0.5, pan);
+    to = prevTo;
+  }
+  function foleyStamp(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.75, pan = o.pan ?? 0;
+    const o1 = osc('triangle', 180, t, t + 0.18); o1.frequency.exponentialRampToValueAtTime(55, t + 0.15);
+    const g = ac.createGain(); env(g, t, 0.002, vel * 0.8, 0.16); o1.connect(g); out(g, pan);
+    noiseHit(t, 0.04, 'bandpass', 1200, 1.8, vel * 0.9, pan);
+    to = prevTo;
+  }
+  function foleyBit(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.6, pan = o.pan ?? 0, type = o.type ?? 'coin';
+    if (type === 'coin') {
+      const o1 = osc('square', 987.77, t, t + 0.08); // B5
+      const o2 = osc('square', 1318.51, t + 0.08, t + 0.32); // E6
+      const g1 = ac.createGain(); env(g1, t, 0.002, vel * 0.6, 0.075); o1.connect(g1); out(g1, pan);
+      const g2 = ac.createGain(); env(g2, t + 0.08, 0.002, vel * 0.75, 0.22); o2.connect(g2); out(g2, pan);
+    } else if (type === 'laser') {
+      const o1 = osc('sawtooth', 1200, t, t + 0.14); o1.frequency.exponentialRampToValueAtTime(110, t + 0.13);
+      const g = ac.createGain(); env(g, t, 0.002, vel * 0.7, 0.12); o1.connect(g); out(g, pan);
+    } else { // 'hit'
+      const o1 = osc('triangle', 240, t, t + 0.15); o1.frequency.exponentialRampToValueAtTime(60, t + 0.12);
+      const g = ac.createGain(); env(g, t, 0.002, vel * 0.8, 0.14); o1.connect(g); out(g, pan);
+      noiseHit(t, 0.08, 'lowpass', 1800, 1.2, vel * 0.7, pan);
+    }
+    to = prevTo;
+  }
+  function foleyPing(t, o = {}) {
+    const prevTo = to; to = 's';
+    const f = o.f ?? 960, vel = o.vel ?? 0.5, pan = o.pan ?? 0, dur = o.dur ?? 0.6;
+    const o1 = osc('sine', f, t, t + dur + 0.05);
+    const g = ac.createGain(); env(g, t, 0.002, vel * 0.7, dur); o1.connect(g); out(g, pan, 0.4);
+    to = prevTo;
+  }
+  function foleyRelay(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.6, pan = o.pan ?? 0;
+    blip(t, 3800, 1900, 0.015, vel * 0.8, pan);
+    blip(t + 0.025, 2400, 800, 0.02, vel * 0.6, pan);
+    to = prevTo;
+  }
+  // Procedural score for Liberty Bell Metallurgical Documentary (120 BPM, 30.50s)
+  // Ambient historical cinematic pads
+  pad(0.00,  12.00, ['D2', 'A2', 'D3'], 0.038, { type: 'sawtooth', cut: 550, att: 1.0, rel: 1.0 });
+  pad(12.00, 22.75, ['G2', 'D3', 'F3'], 0.042, { type: 'sawtooth', cut: 680, att: 0.8, rel: 1.0 });
+  pad(22.75, 30.50, ['A2', 'E3', 'A3', 'C4'], 0.046, { type: 'sawtooth', cut: 820, att: 0.6, rel: 1.2 });
+
+  // Resonant Bronze Bell Chimes on Shot Cuts (C4, G4, C5 fundamental harmonics)
+  chime(0.10,  [nz('D4'), nz('A4'), nz('D5')], 0.22, 0.0);
+  chime(4.50,  [nz('D4'), nz('F#4'), nz('A4')], 0.24, 0.0);
+  chime(7.75,  [nz('G4'), nz('B4'), nz('D5')], 0.20, 0.0);
+  chime(12.00, [nz('A3'), nz('E4'), nz('A4')], 0.25, 0.0);
+
+  // Sub impact & stamp hit on "IT'S A REPAIR"
+  sub(12.00, 0.6);
+  foleyStamp(15.50, { vel: 0.85 });
+
+  // Foundry molten heat & acoustic dissonance hits
+  chime(22.75, [nz('F4'), nz('A4'), nz('C5')], 0.26, 0.0);
+  chime(26.50, [nz('D4'), nz('G4'), nz('C5')], 0.28, 0.0);
+  foleyPing(28.50, { f: 1100, vel: 0.65 });
+  // =====================================================================
+  //  kit/score-tail.js — render, fold the tail over the loop point, loudness stage
+  //  (RMS-normalise to -17 dBFS, look-ahead limiter at -1 dBFS; stems share the mix gain curve)
+  // =====================================================================
+  const buf = await ac.startRendering();
+  // fold the tail over the loop point so the loop is seamless
+  const N = Math.round(LOOP_T * sampleRate), L = new Float32Array(N), Rr = new Float32Array(N);
+  const c0 = buf.getChannelData(0), c1 = buf.getChannelData(1);
+  for (let i = 0; i < N; i++) { L[i] = c0[i] + (i + N < len ? c0[i + N] : 0); Rr[i] = c1[i] + (i + N < len ? c1[i + N] : 0); }
+  // loudness for a phone (subagents-short): RMS-normalise to -17 dBFS, then a look-ahead limiter at -1 dBFS.
+  // Stems reuse the mix's gain and gain curve, so they sum back to the mix.
+  let k = normIn?.k, g = normIn?.g;
+  if (!g) {
+    let sum = 0; for (let i = 0; i < N; i++) sum += (L[i] * L[i] + Rr[i] * Rr[i]) / 2;
+    k = 10 ** (-17 / 20) / Math.sqrt(sum / N || 1e-12);
+    const ceil = 0.89; g = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const p = Math.max(Math.abs(L[i]), Math.abs(Rr[i])) * k; g[i] = p > ceil ? ceil / p : 1; }
+    const att = Math.exp(-1 / (0.0015 * sampleRate)), rel = Math.exp(-1 / (0.09 * sampleRate));
+    for (let i = N - 2; i >= 0; i--) g[i] = Math.min(g[i], 1 - (1 - g[i + 1]) * att);
+    let r = 1; for (let i = 0; i < N; i++) { r = Math.min(g[i], 1 - (1 - r) * rel); g[i] = r; }
+  }
+  for (let i = 0; i < N; i++) { L[i] *= k * g[i]; Rr[i] *= k * g[i]; }
+  return { left: L, right: Rr, sampleRate, norm: { k, g } };
+}
+function wavB64(s) {
+  const bytes = encodeWav(s.left, s.right, s.sampleRate);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function renderAudioWav() { return wavB64(await buildScore(48000, 'mix')); }
+async function renderAudioStems() {
+  const mix = await buildScore(48000, 'mix');
+  const music = await buildScore(48000, 'music', mix.norm), sfx = await buildScore(48000, 'sfx', mix.norm);
+  return { music: wavB64(music), sfx: wavB64(sfx) };
+}
+window.renderAudioWav = renderAudioWav;
+window.renderAudioStems = renderAudioStems;
+</script>
+</body>
+</html>

@@ -54,7 +54,7 @@ for (const [i, L] of S.lines.entries()) {
     if (!scratch(L.text, file)) { console.error('scratch voice failed for', id); process.exit(1); }
   }
   const pcm = decode(file), dur = pcm.length / 2 / SR;
-  lines.push({ id, text: L.text, t0: +t.toFixed(3), t1: +(t + dur).toFixed(3), take: path.relative(ROOT, file).replace(/\\/g, '/') });
+  lines.push({ id, role: L.role || 'narrator', text: L.text, t0: +t.toFixed(3), t1: +(t + dur).toFixed(3), take: path.relative(ROOT, file).replace(/\\/g, '/') });
   parts.push([Math.round(t * SR), pcm]);
   t += dur + (L.after ?? 0.35);
 }

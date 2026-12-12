@@ -1,0 +1,96 @@
+{
+  "lead": 0.2,
+  "tail": 2.24,
+  "lines": [
+    {
+      "id": "l1",
+      "text": "She hung beehives on a wire all the way around a farm in Africa.",
+      "file": "l1.mp3",
+      "after": 0.597
+    },
+    {
+      "id": "l2",
+      "text": "And what happened next changed elephant conservation forever.",
+      "file": "l2.mp3",
+      "after": 0.601
+    },
+    {
+      "id": "l3",
+      "text": "Every night, hungry elephants would walk out of the park and raid the crops.",
+      "file": "l3.mp3",
+      "after": 0.974
+    },
+    {
+      "id": "l4",
+      "text": "Local farmers tried everything to stop them: firecrackers, bright lights, banging drums.",
+      "file": "l4.mp3",
+      "after": 0.458
+    },
+    {
+      "id": "l5",
+      "text": "Nothing worked. The elephants just ignored them.",
+      "file": "l5.mp3",
+      "after": 1.195
+    },
+    {
+      "id": "l6",
+      "text": "Until a scientist named Doctor Lucy King noticed something unusual.",
+      "file": "l6.mp3",
+      "after": 0.294
+    },
+    {
+      "id": "l7",
+      "text": "She noticed that elephants would run away from the sound of angry bees.",
+      "file": "l7.mp3",
+      "after": 0.637
+    },
+    {
+      "id": "l8",
+      "text": "So she built a simple fence using wooden posts and suspended beehives connected by a single wire.",
+      "file": "l8.mp3",
+      "after": 1.306
+    },
+    {
+      "id": "l9",
+      "text": "When an elephant walks into the wire...",
+      "file": "l9.mp3",
+      "after": 0.982
+    },
+    {
+      "id": "l10",
+      "text": "The hives swing...",
+      "file": "l10.mp3",
+      "after": 1.476
+    },
+    {
+      "id": "l11",
+      "text": "Disturbing thousands of bees inside.",
+      "file": "l11.mp3",
+      "after": 1.096
+    },
+    {
+      "id": "l12",
+      "text": "Elephants have super sensitive skin around their eyes and trunks, and they hate being stung.",
+      "file": "l12.mp3",
+      "after": 2.023
+    },
+    {
+      "id": "l13",
+      "text": "The result? Elephants turned around and ran away eighty percent of the time.",
+      "file": "l13.mp3",
+      "after": 1.302
+    },
+    {
+      "id": "l14",
+      "text": "The farmers' crops were completely protected.",
+      "file": "l14.mp3",
+      "after": 1.755
+    },
+    {
+      "id": "l15",
+      "text": "And the best part: the farmers collected the honey and sold it for extra income.",
+      "file": "l15.mp3",
+      "after": 0.5
+    }
+  ]
+}

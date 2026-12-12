@@ -85,6 +85,32 @@ export async function textCheck(page, o = {}) {
   }, { every: o.every || 6, safe: o.safe ?? null });
 }
 
+export function summarizeTextCheck(r, ignore = []) {
+  const allowed = (i) => ignore.find(([a, b]) => i.t0 >= a - 1e-6 && i.t1 <= b + 1e-6);
+  const ok = r.issues.filter(allowed), rest = r.issues.filter((i) => !allowed(i));
+  const bad = rest.filter((i) => i.kind !== 'under the phone UI (safe zone)');
+  const warn = rest.filter((i) => i.kind === 'under the phone UI (safe zone)');
+  const cutOff = bad.filter((i) => i.kind === 'cut off by the frame edge');
+  const overlap = bad.filter((i) => i.kind === 'overlaps other text');
+  return {
+    checked_at: new Date().toISOString(),
+    frames_sampled: r.frames,
+    pass: bad.length === 0,
+    cut_off_count: cutOff.length,
+    overlap_count: overlap.length,
+    safe_zone_warning_count: warn.length,
+    ignored_count: ok.length,
+    issues: [...bad, ...warn].map((i) => ({
+      severity: bad.includes(i) ? 'FAIL' : 'WARN',
+      kind: i.kind,
+      text: i.text,
+      t0: Number(i.t0.toFixed(2)),
+      t1: Number(i.t1.toFixed(2)),
+      frames: i.n,
+    })),
+  };
+}
+
 export function printTextCheck(r, ignore = []) {
   const allowed = (i) => ignore.find(([a, b]) => i.t0 >= a - 1e-6 && i.t1 <= b + 1e-6);
   const ok = r.issues.filter(allowed), rest = r.issues.filter((i) => !allowed(i));
@@ -103,14 +129,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const fmtI = args.indexOf('--format'), format = fmtI >= 0 ? args.splice(fmtI, 2)[1] : null;
   if (!args[0]) { console.error('usage: node tools/textcheck.mjs <piece dir> [--every 6]'); process.exit(2); }
   const file = args[0].endsWith('.html') ? args[0] : path.join(args[0], 'index.html');
+  const pieceDir = args[0].endsWith('.html') ? path.dirname(args[0]) : args[0];
   const browser = await chromium.launch(), page = await browser.newPage();
   page.on('pageerror', (e) => console.error('PAGE ERROR:', e.message));
   await page.goto(pathToFileURL(path.resolve(file)).href + '?export=1' + (format ? `&format=${encodeURIComponent(format)}` : ''));
   await page.waitForFunction(() => window.TIMELINE && window.renderFrame);
   const safe = await page.evaluate(() => (window.TIMELINE.height > window.TIMELINE.width ? window.TIMELINE.safe || { top: 240, bottom: 420, right: 140 } : null));
-  const pj = path.join(args[0].endsWith('.html') ? path.dirname(args[0]) : args[0], 'piece.json');
+  const pj = path.join(pieceDir, 'piece.json');
   const ignore = fs.existsSync(pj) ? JSON.parse(fs.readFileSync(pj, 'utf8')).review?.textIgnore || [] : [];
-  const ok = printTextCheck(await textCheck(page, { every, safe }), ignore);
+  const rawResult = await textCheck(page, { every, safe });
+  const ok = printTextCheck(rawResult, ignore);
+  const revDir = path.join(pieceDir, 'review');
+  fs.mkdirSync(revDir, { recursive: true });
+  fs.writeFileSync(path.join(revDir, 'textcheck.json'), JSON.stringify(summarizeTextCheck(rawResult, ignore), null, 2));
   await browser.close();
   process.exit(ok ? 0 : 1);
 }

@@ -54,8 +54,12 @@ async def main():
         text = line.get('text', '')
         if not text:
             continue
-        print(f"  generating {fname}...")
-        comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
+        l_voice = line.get('voice', S.get('voice', voice))
+        l_rate = line.get('rate', S.get('rate', rate))
+        l_pitch = line.get('pitch', S.get('pitch', pitch))
+        l_role = line.get('role', 'narrator')
+        print(f"  generating {fname} [{l_role}] (voice: {l_voice}, rate: {l_rate}, pitch: {l_pitch})...")
+        comm = edge_tts.Communicate(text, l_voice, rate=l_rate, pitch=l_pitch)
         await comm.save(fpath)
 
 asyncio.run(main())

@@ -1,0 +1,78 @@
+{
+  "lead": 0.8,
+  "tail": 1.5,
+  "lines": [
+    {
+      "id": "b1_narr",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "text": "In ancient Syracuse, the courtier Damocles envied the tyrant Dionysius.",
+      "after": 0.45
+    },
+    {
+      "id": "b1_damocles",
+      "role": "damocles",
+      "voice": "en-GB-RyanNeural",
+      "rate": "+3%",
+      "pitch": "+1Hz",
+      "text": "No mortal is more fortunate than you, my King! Your bliss is absolute!",
+      "after": 0.65
+    },
+    {
+      "id": "b2_dionysius",
+      "role": "dionysius",
+      "voice": "en-GB-ThomasNeural",
+      "rate": "-3%",
+      "pitch": "-1Hz",
+      "text": "Since my life delights you so, Damocles... take my throne. Taste this fortune yourself.",
+      "after": 0.55
+    },
+    {
+      "id": "b2_narr",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "text": "Dressed in royal purple, Damocles reclined amidst pure luxury.",
+      "after": 0.60
+    },
+    {
+      "id": "b3_narr",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-5%",
+      "pitch": "-2Hz",
+      "text": "Then he looked up. Above his head hung a glistening broadsword...",
+      "after": 0.40
+    },
+    {
+      "id": "b3_narr2",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-5%",
+      "pitch": "-2Hz",
+      "text": "...suspended from the ceiling by a single strand of horsehair.",
+      "after": 0.70
+    },
+    {
+      "id": "b4_damocles",
+      "role": "damocles",
+      "voice": "en-GB-RyanNeural",
+      "rate": "+5%",
+      "pitch": "+2Hz",
+      "text": "Release me! I no longer wish to be fortunate!",
+      "after": 0.50
+    },
+    {
+      "id": "b4_dionysius",
+      "role": "dionysius",
+      "voice": "en-GB-ThomasNeural",
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "text": "Such is the life of a king. There is no joy where mortal danger forever looms.",
+      "after": 1.20
+    }
+  ]
+}

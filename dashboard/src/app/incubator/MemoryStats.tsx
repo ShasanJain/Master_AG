@@ -1,18 +1,14 @@
-import { exec } from "child_process";
-import { promisify } from "util";
-import path from "path";
 import { purgeMemory } from "../actions/memory";
-
-const execAsync = promisify(exec);
+import { runPythonText } from "@/lib/python";
 
 export default async function MemoryStats() {
   let stats = null;
   let error = null;
 
   try {
-    // Determine path to python script (assuming dashboard is one level down from root)
-    const scriptPath = path.resolve(process.cwd(), "../execution/vector_memory.py");
-    const { stdout } = await execAsync(`python "${scriptPath}" stats`);
+    const { stdout } = await runPythonText("execution/vector_memory.py", ["stats"], {
+      timeoutMs: 15000,
+    });
     const match = stdout.match(/\{[\s\S]*\}/);
     if (match) {
       stats = JSON.parse(match[0]);

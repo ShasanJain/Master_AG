@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the iPhone Duo is Made</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #e8e8ed; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// =====================================================================
+//  HOW THE IPHONE DUO IS MADE — 9:16, 47.5s @ 120 BPM, 24fps (1,140 Frames).
+//  Style: Isometric line art (2:1 dimetric, constant hairlines, pure white faces).
+//  Build: node skills/animate/tools/build.mjs pieces/iphone_duo
+// =====================================================================
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 120, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;
+const DURATION = 47.5;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const CX = 540;
+
+// Scope invariant for headless Puppeteer execution
+if (typeof VOICE !== 'undefined') window.VOICE = VOICE;
+
+const ERA_LIST = [
+  [0.0, 12.5,  () => sceneDiffusionCNC()],
+  [12.5, 23.0, () => sceneDualHinge()],
+  [23.0, 34.75, () => sceneOledLamination()],
+  [34.75, 47.5, () => sceneMetrologyFold()],
+];
+const ERA_BG = ['#ffffff', '#ffffff', '#ffffff', '#ffffff'];
+
+const SHOTS = [
+  ['cnc',       0, 0.0,  12.5, 'Solid-State Diffusion & 5-Axis CNC Milling'],
+  ['hinge',     1, 12.5, 23.0, 'Micro-Laser Welding of the Dual Synchronized Hinge'],
+  ['laminate',  2, 23.0, 34.75, 'Dual A19 Silicon Seating & Tandem OLED Vacuum Lamination'],
+  ['metrology', 3, 34.75, 47.5, 'Automated Optical Metrology & Zero-Gap Articulation'],
+];
+
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'morph-chain',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [],
+  morphs: [12.5, 23.0, 34.75],
+  cues: {
+    billet: 0.2, spindle: 1.5, hog: 5.5, bevel: 10.5,
+    hingeIn: 12.8, gears: 13.5, laser: 17.5,
+    silicon: 23.4, roller: 28.5, oled: 31.0,
+    powerOn: 35.2, fold90: 38.0, fold0: 41.5, pass: 44.5
+  },
+  acts: [
+    { name: '1 Milling',   role: 'build',   t0: 0.0,  t1: 12.5 },
+    { name: '2 Hinge',     role: 'journey', t0: 12.5, t1: 23.0 },
+    { name: '3 Laminate',  role: 'peak',    t0: 23.0, t1: 34.75 },
+    { name: '4 Metrology', role: 'gift',    t0: 34.75, t1: 47.5 },
+  ],
+  board: [
+    { t: 6.0,  title: '5-Axis CNC Hogging',          sound: 'servo whine, diamond cutter hiss', next: 'micro-hinge assembly' },
+    { t: 17.5, title: 'Laser Welded Dual Hinge',     sound: 'stepper clicks, laser pulse',      next: 'tandem oled lamination' },
+    { t: 28.5, title: 'Tandem OLED Vacuum Roll',     sound: 'vacuum seal, optical chime',       next: 'final metrology fold' },
+    { t: 41.0, title: 'Zero-Gap Optical Metrology',   sound: 'articulation click, pass tone',    next: 'complete' },
+  ],
+  narration: [],
+};
+window.TIMELINE = TIMELINE;

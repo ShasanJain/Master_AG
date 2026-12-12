@@ -1,0 +1,8 @@
+{
+  "name": "explainer_2d-demo",
+  "title": "2D Explainer Demo",
+  "format": { "width": 1080, "height": 1920, "fps": 24, "bpm": 120, "duration": 6.0, "frames": 144 },
+  "storyFormat": "explainer 2d (2 eras, 1 cut)",
+  "style": "explainer_2d",
+  "review": { "safe": { "top": 240, "bottom": 420, "right": 140 }, "refs": {} }
+}

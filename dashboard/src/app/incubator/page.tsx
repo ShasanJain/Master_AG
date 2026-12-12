@@ -43,6 +43,11 @@ export default function IncubatorPage() {
   const [activeMissions, setActiveMissions] = useState<DraftMission[]>([]);
   const [deletedDrafts, setDeletedDrafts] = useState<DraftMission[]>([]);
   const [prompt, setPrompt] = useState('');
+  const [clockIso, setClockIso] = useState('--');
+
+  useEffect(() => {
+    setClockIso(new Date().toISOString());
+  }, []);
   const [isProcessing, setIsProcessing] = useState(false);
   const [councilResults, setCouncilResults] = useState<Record<string, CouncilResult>>({});
   const [isCounciling, setIsCounciling] = useState<Record<string, boolean>>({});
@@ -220,7 +225,7 @@ export default function IncubatorPage() {
             <p className="text-xs font-bold text-[var(--foreground)]/30 uppercase tracking-[0.5em]">Staging area for sovereign heuristics & neural growth.</p>
           </div>
           <div className="text-right hidden md:block">
-            <p className="text-[10px] font-mono text-[var(--foreground)]/40 uppercase tracking-widest leading-relaxed">System Clock: {new Date().toISOString()}<br/>Status: Beta Stress Test</p>
+            <p className="text-[10px] font-mono text-[var(--foreground)]/40 uppercase tracking-widest leading-relaxed">System Clock: {clockIso}<br/>Status: Beta Stress Test</p>
           </div>
         </section>
 

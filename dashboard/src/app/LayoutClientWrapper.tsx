@@ -108,14 +108,14 @@ export default function LayoutClientWrapper({ children }: LayoutClientWrapperPro
                 className="w-10 h-10 rounded-full border border-[var(--border)] bg-[var(--surface)] flex items-center justify-center text-[var(--foreground)] overflow-hidden relative group cursor-pointer hover:border-[var(--primary)] transition-all"
               >
                 <div className="absolute inset-0 bg-[var(--primary-glow)] opacity-0 group-hover:opacity-100 transition-all" />
-                <span className="text-xs font-bold font-mono">SJ</span>
+                <span className="text-xs font-bold font-mono">OP</span>
               </div>
 
               {showProfileMenu && (
                 <div className="absolute right-0 mt-3 w-64 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.15)] z-50 p-4 space-y-4 text-slate-900 dark:text-slate-100">
                   <div className="border-b border-slate-200 dark:border-slate-800 pb-2">
                     <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">User Session</span>
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Swayam Jain</span>
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Local Operator</span>
                   </div>
 
                   <div className="space-y-1">

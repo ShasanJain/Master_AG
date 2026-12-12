@@ -1,0 +1,78 @@
+{
+  "lead": 0.8,
+  "tail": 0.5,
+  "lines": [
+    {
+      "id": "b1_diffusion",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-4%",
+      "pitch": "-1Hz",
+      "text": "Grade 5 titanium is thermally bonded to an aluminum core through solid-state diffusion.",
+      "after": 0.3
+    },
+    {
+      "id": "b1_milling",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-3%",
+      "pitch": "-1Hz",
+      "text": "High-speed 5-axis CNC cutters hog out 85 percent of the block, carving the twin chassis.",
+      "after": 0.7
+    },
+    {
+      "id": "b2_gears",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-4%",
+      "pitch": "-1Hz",
+      "text": "At the spine, four liquid-metal micro-gears synchronize the dual chassis halves.",
+      "after": 0.4
+    },
+    {
+      "id": "b2_laser",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-3%",
+      "pitch": "-1Hz",
+      "text": "A high-energy fiber laser welds the structural hinge pins with zero-play tolerance.",
+      "after": 0.8
+    },
+    {
+      "id": "b3_silicon",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-4%",
+      "pitch": "-1Hz",
+      "text": "Twin A19 Pro silicon dies seat over dual vapor chambers for split thermal dissipation.",
+      "after": 0.4
+    },
+    {
+      "id": "b3_laminate",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-3%",
+      "pitch": "-1Hz",
+      "text": "Automated vacuum rollers press a seamless Tandem OLED display into place without a crease.",
+      "after": 0.7
+    },
+    {
+      "id": "b4_fold",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-4%",
+      "pitch": "-1Hz",
+      "text": "Robotic actuators articulate the completed iPhone Duo through 180 degrees to a flat book fold.",
+      "after": 0.3
+    },
+    {
+      "id": "b4_metrology",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-3%",
+      "pitch": "-1Hz",
+      "text": "Telecentric laser interferometry verifies a zero-gap closure within five microns.",
+      "after": 0.5
+    }
+  ]
+}

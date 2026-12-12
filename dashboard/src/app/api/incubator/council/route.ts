@@ -1,36 +1,24 @@
 import { NextResponse } from 'next/server';
-import { exec } from 'child_process';
-import path from 'path';
+import { runPythonJson } from '@/lib/python';
 
 export async function POST(req: Request) {
   try {
     const { title, desc } = await req.json();
-    if (!title || !desc) {
+    if (!title || !desc || typeof title !== 'string' || typeof desc !== 'string') {
       return NextResponse.json({ error: 'Missing title or desc' }, { status: 400 });
     }
 
-    return new Promise<Response>((resolve) => {
-      const scriptPath = path.resolve(process.cwd(), '../execution/council_engine.py');
-      const safeTitle = title.replace(/"/g, '\\"');
-      const safeDesc = desc.replace(/"/g, '\\"');
-      
-      exec(`python "${scriptPath}" --council-title "${safeTitle}" --council-desc "${safeDesc}"`, { maxBuffer: 1024 * 1024 * 10 }, (error, stdout, stderr) => {
-        if (error) {
-          console.error("Council Engine Error:", error);
-          resolve(NextResponse.json({ error: "Failed to run council" }, { status: 500 }));
-          return;
-        }
-        
-        try {
-          const councilData = JSON.parse(stdout);
-          resolve(NextResponse.json(councilData));
-        } catch (parseErr) {
-          console.error("Council parse error:", parseErr, stdout);
-          resolve(NextResponse.json({ error: "Failed to parse council data" }, { status: 500 }));
-        }
-      });
-    });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    const councilData = await runPythonJson<Record<string, unknown>>(
+      'council_engine.py',
+      ['--council-title', title.slice(0, 300), '--council-desc', desc.slice(0, 4000)],
+      { timeoutMs: 90000, maxBufferBytes: 1024 * 1024 * 10 }
+    );
+    return NextResponse.json(councilData);
+  } catch (err) {
+    console.error('Council Engine Error:', err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to run council' },
+      { status: 500 }
+    );
   }
 }

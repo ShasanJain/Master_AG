@@ -1,0 +1,94 @@
+{
+  "piece": "iphone_duo",
+  "title": "How the iPhone Duo is Made",
+  "style": "isometric",
+  "reviewed_at": "2026-12-12T07:31:37.307Z",
+  "execution_id": "exec_52f42b3a9012",
+  "format": "1080x1920",
+  "video_resolution": "1080x1920",
+  "frames_decoded": 1140,
+  "fps": 24,
+  "bpm": 120,
+  "overall_pass": true,
+  "checks": {
+    "cuts": {
+      "pass": true,
+      "total": 0,
+      "on_grid_count": 0,
+      "max_err_frames": 0,
+      "items": []
+    },
+    "pacing": {
+      "hard_cuts": 0,
+      "cuts_last_5s": 0,
+      "mean_segment_s": 47.5,
+      "shortest_segment_s": 47.5,
+      "montage_steps": 0
+    },
+    "text": {
+      "checked_at": "2026-12-12T07:31:37.304Z",
+      "frames_sampled": 176,
+      "pass": true,
+      "cut_off_count": 0,
+      "overlap_count": 0,
+      "safe_zone_warning_count": 0,
+      "ignored_count": 0,
+      "issues": []
+    },
+    "flat_frames": {
+      "pass": true,
+      "count": 0,
+      "frames": []
+    },
+    "frame_consistency": {
+      "loop_diff": 3.77,
+      "typical_opening_diff": 0.28
+    },
+    "dead_beats": {
+      "status": "PASS",
+      "pass": true,
+      "median_diff": 1.11,
+      "threshold": 0.8,
+      "dead_max_s": 3,
+      "stretches": []
+    },
+    "sound": {
+      "loudest_window_t": 44.5,
+      "loudest_window_dbfs": -9.3,
+      "silence_before_payoff_s": 0,
+      "lufs_integrated": -14.4,
+      "loudness_range_lu": 2.5,
+      "true_peak_dbfs": -1.5,
+      "source_wav": "renders/audio-score.wav"
+    },
+    "story_arc": {
+      "pass": true,
+      "rules_passed": 3,
+      "rules_total": 3,
+      "rules": [
+        {
+          "pass": true,
+          "detail": "gift is the loudest act (p90 -10.6 vs next -19.9)"
+        },
+        {
+          "pass": true,
+          "detail": "gift p90 >= peak p90 + 1 dB (-10.6 vs -19.9): the busiest moment is not the loudest"
+        },
+        {
+          "pass": true,
+          "detail": "gift is held: <= 0.5 cuts/s (0.00)"
+        }
+      ]
+    }
+  },
+  "render_performance": {
+    "ms_per_frame": 16.8,
+    "export_duration_s": 65.12,
+    "frames_duration_s": 19.16,
+    "gpu_requested": true
+  },
+  "artifacts": {
+    "video": "/pieces/iphone_duo/final.mp4",
+    "phone_sheet": "/pieces/iphone_duo/phone.jpg"
+  }
+}

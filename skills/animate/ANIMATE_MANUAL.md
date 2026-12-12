@@ -15,6 +15,173 @@ Full video rendering proceeds **only after** user confirmation of the plan, scri
 
 ---
 
+## 🏃 Multi-Frame Kinematic Locomotion Standards
+
+Never animate living subjects or mechanical vehicles as static sliding graphics with simple translation:
+1. **Kinematic Locomotion Cycles ($N \ge 4$)**:
+   - Animals (horses, dogs, beasts) and humans must be animated through cyclic kinematic phase state machines:
+     $$\text{frame} = \lfloor ((t \times \text{strideRate}) \bmod 1.0) \times N \rfloor$$
+   - A horse gallop cycle must represent all 4 true anatomical phases: *Contact/Impact*, *Drive/Push-off*, *Full Airborne Suspension*, and *Landing Reach*.
+2. **Dynamic Gait Absorption & Waves**:
+   - Riders and vehicles must absorb movement rhythmically ($\Delta y = \sin(\text{phase} \times 2\pi) \times A$).
+   - Cloth, cloaks, and hair must propagate multi-point wave physics ($\Delta y = \sin(k \cdot x + \omega t) \times A$).
+3. **Organic Micro-Physics**:
+   - Resting figures must breathe with ribcage scale dilation ($\Delta h = \sin(\omega t) \times \text{px}$).
+   - Hanging lanterns/signs must oscillate on pendulum arcs ($\theta = \sin(\omega t) \times \text{rad}$).
+   - Smoke and fire must use multi-octave turbulence and flame-tongue frame cycles.
+
+---
+
+## 🎭 Multi-Role Character Voice Casting System
+
+Monotone single-narrator reads diminish narrative drama:
+1. **Distinct Character Casts in `voice/script.json`**:
+   - Assign dedicated neural voice actors per dramatic role:
+     - `narrator`: Resonant, antique chronicler (e.g. `en-US-ChristopherNeural` at $-4\%$ rate, $-2\text{Hz}$ pitch).
+     - `servant / protagonist`: Breathless, hurried, anxious (e.g. `en-GB-RyanNeural` at $+4\%$ rate).
+     - `master / authority`: Booming, dignified, commanding (e.g. `en-GB-ThomasNeural`).
+     - `antagonist / supernatural`: Eerie, quiet, cold whisper (e.g. `en-GB-SoniaNeural` at $-6\%$ rate).
+2. **Per-Line TTS Schema**:
+   ```json
+   {
+     "id": "line_id",
+     "role": "death",
+     "voice": "en-GB-SoniaNeural",
+     "rate": "-6%",
+     "pitch": "-2Hz",
+     "text": "Dialogue text...",
+     "after": 0.45
+   }
+   ```
+
+---
+
+## ⏱️ Punctuation-Clause Synchronized Live Subtitles (Zero-Spoiler Protocol)
+
+1. **Strict Clause Boundaries**:
+   - Subtitle chunks must NEVER break on arbitrary word counts. Chunks must break strictly on **punctuation clause boundaries** (commas, periods, ellipses, quotes, question marks) or audible speech pauses ($>250\text{ms}$).
+2. **Zero-Spoiler Guarantee**:
+   - Never render full-scene static text cards that reveal narrative surprises ahead of spoken dialogue.
+   - Live subtitles appear on screen strictly while the clause is being spoken ($t_0$ to $t_1$) and disappear during dramatic silences. Climax revelations (e.g. *"in Samarra"*) must pop up at their exact audio millisecond.
+
+---
+
+## 🏛️ Scene Identity & Illustrated Setting Invariant
+
+Every scene must immediately establish its setting through a fully illustrated, self-explanatory background on visual merit alone:
+1. **Self-Explanatory Illustrated Worlds**:
+   - The background must never be a flat solid-color card or wall with a few isolated floating objects.
+   - If a scene is a King's Court, draw the full royal palace: stone vaulted arches, receding perspective colonnades, royal wall frescoes, mosaic floors with royal runners, and standing guards. If a market, draw the market stalls, awnings, and hanging wares.
+2. **Architectural & Environmental Depth**:
+   - Every scene must feature multi-layer static environment art: distant skies/vistas through colonnades or arched windows, structural architecture (fluted columns, coffered ceilings, archways, painted friezes), and textured flooring (mosaic tiles, stone flags, wood grain).
+3. **Contextual Set Dressing & Secondary Figures**:
+   - Populate the environment with location-specific props and bystanders before foreground characters act:
+     - Palaces: gilded furniture, tripod braziers with glowing embers, amphoras, urns, fruit bowls, draperies, wall sconces, standing guards with spears.
+     - Street/Bazaar: market stalls, woven baskets, hanging goods, awnings, pottery, cobblestone details.
+4. **Contact Sheet Identifiability**:
+   - An art director scanning the contact sheet must be able to tell what each shot is without reading the labels. If two scenes share the same plain background, the composition fails review.
+
+---
+
+## 💬 Character-Anchored Speech Bubble System vs. Subtitles
+
+When dialogue is present in a script, provide the user with the option during intake:
+1. **Dialogue Style Selection**:
+   - **Speech Bubble Dialogue:** Tactile, cut-paper speech bubbles with directional tails pointing directly to the speaker's mouth/silhouette.
+   - **Synchronized Subtitle Scroll Banner:** Clean cream-parchment cards placed at the lower third ($y \approx 1400–1420\text{px}$).
+2. **Character-Specific Bubble Palettes**:
+   - Assign distinct paper cards, borders, and typography per character (e.g. courtier: warm gold card `#f7edd0` with dark ink `#1a140a`; ruler: Tyrian purple card `#3a1030` with gold border `#d4af37` and white text `#ffffff`).
+3. **Emotional Micro-Jitter (Terror / Shouting / Shock)**:
+   - Apply high-frequency coordinate jitter ($\pm 4\text{ to }6\text{px}$) to the card and pointer tail during moments of panic or high tension.
+4. **Dynamic Word-Wrapping**:
+   - Measure string width dynamically with `ctx.measureText(testLine).width > maxWidth` and break clauses across multiple lines so speech cards never clip beyond canvas bounds or phone UI safe zones.
+
+---
+
+## ✨ Specular Details, Glistening, Sparks & Secondary Moving Props
+
+Never leave hero props as inert, flat shapes:
+1. **Secondary Moving Props**:
+   - Animate continuous environmental movement: swaying ceiling chandeliers, swinging chain rigs, oscillating hanging signs, flickering torch fire with rising smoke particles, steaming food dishes, tumbling chalices, and flying wine droplets.
+2. **Specular Accents & Blade Glistening**:
+   - Weapons and metallic surfaces (broadswords, daggers, armor cuirasses, golden crowns, chalices) must feature traveling metallic sheens/shimmers catching ambient light.
+3. **Starburst Twinkle Sparks**:
+   - Gems, jewelry, gold coins, and sharp blades must emit 4-point starburst twinkle sparks that pulse periodically.
+4. **Gaze Tracking & Eye Speculars**:
+   - Characters must feature animated pupils and white corneal specular highlights that shift toward the active point of focus (e.g. looking up in terror at a suspended sword).
+
+---
+
+## 🎥 Cinematic Camera Choreography & Interactive Motion Grammar
+
+A locked-off camera makes animated videos look like static slideshows. The camera in `animate` operates as a virtual 2D director with zoom, panning, screen shake, and handheld breathing:
+
+1. **Camera Helper Primitives (`kit/morph.js`)**:
+   - **Smooth Panning (`pan(t, a, b, p0, p1, z, to)`):** Sweeps the viewpoint from world coordinates `p0` to `p1` over `[a, b]`, ideal for following moving characters or tracking across expansive palace architecture.
+   - **Continuous Zoom (`zoom(t, a, b, z0, z1, p, to)` / `push(t, a, b, cam, oa, ob)`):** Pushes in ($1.25–1.4\times$) on emotional character beats or focal props (swords, faces) and pulls back to re-establish the environment.
+   - **Impact & Panic Trauma Shake (`shake(t, t0, d, amt, decay)`):** Generates high-frequency decaying screen shake on narrative impacts (shouts, crashes, sword drops).
+   - **Organic Handheld Drift (`drift(t, amt, speed)`):** Injects subtle continuous handheld float ($\pm 4\text{ to }6\text{px}$) during dialogue so held shots feel alive and cinematic.
+   - **Beat Bumps (`bump(t, t0, p, amt, every)`):** Rhythmic zoom pulses synchronized to musical downbeats or footsteps.
+   - **Composite Camera (`camAdd(baseCam, ...modifiers)`):** Combines a base camera position with shake, drift, and zooms into a single transform.
+
+2. **`pieceCam(era, t)` Implementation Recipe**:
+   ```javascript
+   function pieceCam(era, t) {
+     // Act 1: Subtle handheld drift while introducing Syracuse Court
+     if (era === 0) {
+       return camAdd(CAM0, drift(t, 4, 0.8));
+     }
+     // Act 2: Smooth pan tracking Damocles walking to banquet throne
+     if (era === 1) {
+       const base = pan(t, 11.2, 17.5, [300, 960], [540, 960], 1.15);
+       return camAdd(base, drift(t, 3, 1.0));
+     }
+     // Act 3: Dramatic push-in on the suspended razor sword
+     if (era === 2) {
+       return zoom(t, 22.2, 28.0, 1.0, 1.38, [540, 520], [540, 750]);
+     }
+     // Act 4: Terrified panic screen shake on climax scream
+     if (era === 3) {
+       const shk = shake(t, 31.11, 0.65, 28, 7);
+       return camAdd(camOf({ z: 1.2, p: [540, 900], to: [540, 850] }), shk, drift(t, 6, 1.4));
+     }
+     return CAM0;
+   }
+   ```
+
+3. **Camera Return Invariant**:
+   - `pieceCam` must **ALWAYS** return an object with `{ z, tx, ty }` (produced by `camOf`, `push`, `pan`, `zoom`, `bump`, or `camAdd`). Returning raw `{ z, p }` produces `NaN`s in `camPts` and crashes geometry helpers.
+
+---
+
+## ⚙️ Engine Invariants & Headless Browser Safety
+
+1. **`window.VOICE` Puppeteer Scope**:
+   - `build.mjs` generates an inline `<script>` containing `const VOICE = { ... };`. In ES6/modern browser script scopes, `const` at top level does NOT attach to `window`.
+   - **Invariant:** Always explicitly assign `if (typeof VOICE !== 'undefined') window.VOICE = VOICE;` in `head.html`, and in scene code resolve via:
+     ```javascript
+     const V = (typeof VOICE !== 'undefined') ? VOICE : (typeof window !== 'undefined' ? window.VOICE : null);
+     ```
+2. **Camera Return Signature (`camOf` vs Raw Objects)**:
+   - In `kit/morph.js`, `camPts(P, cam)` performs `[c.z * x + c.tx, c.z * y + c.ty]`.
+   - If a scene defines a custom `pieceCam(era, t)` returning `{ z, p }`, `tx` and `ty` are undefined, creating `NaN`s and crashing `byAngle()`.
+   - **Invariant:** Every custom camera function must return `{ z, tx, ty }` wrapped in `camOf({ z, p, to })`.
+3. **Mobile 9:16 UI Safe Zone Margins**:
+   - Platform overlays cover the top 240px and bottom 420px. Keep subtitle cards centered at $y \approx 1400–1420\text{px}$ so the lower margin remains $\le 1480\text{px}$.
+4. **Dedicated Score Ducking & Mix Balance**:
+   - Dedicated score tracks in `piece.json` (`"music": { "file": "audio/track.wav", ... }`) must duck by $-14\text{ to }-16\text{dB}$ under voiceover and normalize to $-16\text{ to }-14\text{ LUFS}$ integrated and $\le -1.0\text{ dBFS}$ true peak.
+5. **Dashboard Live Mirroring**:
+   - Automatically copy `renders/final.mp4` to `dashboard/public/pieces/<name>/` immediately upon export.
+6. **Dynamic Text Container Auto-Padding Invariant**:
+   - Never render text inside a fixed-width bounding box or badge. Calculate container width dynamically:
+     ```javascript
+     const textW = ctx.measureText(str).width;
+     const bW = textW + padX * 2; // padX >= 24px
+     ```
+   - This guarantees text will mathematically never overflow or clip the container borders.
+
+---
+
 ## 🏛️ Core Architectural Paradigm
 
 Unlike standard DOM-based presentation tools (e.g., GSAP/HTML slide decks) or heavy timeline video editors, `animate` operates on **pure algorithmic canvas graphics** combined with **procedural WebAudio sound synthesis**.

@@ -53,6 +53,34 @@ if (!fs.existsSync(pieceJsonPath)) {
 
 const pieceMeta = JSON.parse(fs.readFileSync(pieceJsonPath, 'utf8'));
 const tStart = Date.now();
+const pyBin = process.env.JACK_PYTHON_BIN || process.env.PYTHON_BIN || 'python';
+const logMgrPath = path.join(ROOT_DIR, 'execution', 'log_manager.py');
+let execId = null;
+try {
+  if (fs.existsSync(logMgrPath)) {
+    const createRes = spawnSync(pyBin, [
+      logMgrPath, '--mode', 'write', '--payload', JSON.stringify({
+        mission_name: `Produce Piece: ${pieceMeta.title || pieceName}`,
+        user_command: `node tools/produce.mjs pieces/${pieceName}`,
+        agent_name: 'AnimateProducer',
+        skill_name: 'animate',
+        status: 'RUNNING',
+        validation_status: 'PENDING',
+        metadata: { style: pieceMeta.style || null, piece: pieceName },
+      }),
+    ], { encoding: 'utf8' });
+    if (createRes.status === 0 && createRes.stdout) {
+      execId = JSON.parse(createRes.stdout).execution_id || null;
+    }
+  }
+} catch {}
+
+const updateExec = (patch) => {
+  if (!execId || !fs.existsSync(logMgrPath)) return;
+  try {
+    spawnSync(pyBin, [logMgrPath, '--mode', 'update', '--payload', JSON.stringify({ execution_id: execId, ...patch })], { encoding: 'utf8' });
+  } catch {}
+};
 
 // 2. Voice & Whisper Timings
 const scriptJsonPath = path.join(piecePath, 'voice', 'script.json');
@@ -104,12 +132,23 @@ await page.waitForFunction(() => typeof window.renderFrame === 'function' && win
 
 const safe = await page.evaluate(() => (window.TIMELINE.height > window.TIMELINE.width ? window.TIMELINE.safe || { top: 240, bottom: 420, right: 140 } : null));
 const ignore = pieceMeta.review?.textIgnore || [];
-const tcData = await textCheck(page, { safe });
+const rawTextResult = await textCheck(page, { safe });
 await browser.close();
 
-const passed = printTextCheck(tcData, ignore);
+const { summarizeTextCheck } = await import('./textcheck.mjs');
+const passed = printTextCheck(rawTextResult, ignore);
+const tcSummary = summarizeTextCheck(rawTextResult, ignore);
+fs.mkdirSync(path.join(piecePath, 'review'), { recursive: true });
+fs.writeFileSync(path.join(piecePath, 'review', 'textcheck.json'), JSON.stringify(tcSummary, null, 2));
 
 if (!passed) {
+  updateExec({
+    status: 'COMPLETED',
+    duration_ms: Date.now() - tStart,
+    validation_status: 'FAIL',
+    error_message: `textcheck gate failed (${tcSummary.cut_off_count} cut-off, ${tcSummary.overlap_count} overlap)`,
+    event_type: 'VALIDATION_FAILED',
+  });
   console.error(`\n[STRICT QUALITY GATE REJECTED] Found layout collisions/overflows. Aborting render.`);
   process.exit(1);
 }
@@ -123,9 +162,31 @@ if (flag('skip-frames')) exportArgs.push('--skip-frames');
 
 const exportRes = spawnSync(process.execPath, exportArgs, { stdio: 'inherit' });
 if (exportRes.status !== 0) {
+  updateExec({
+    status: 'FAILED',
+    duration_ms: Date.now() - tStart,
+    validation_status: 'FAIL',
+    error_message: 'export.mjs failed during GPU/FFmpeg render',
+    event_type: 'EXECUTION_FAILED',
+  });
   console.error('[Error] Export failed.');
   process.exit(exportRes.status || 1);
 }
+
+// Mark execution COMPLETED before final QA review validates the output
+updateExec({
+  status: 'COMPLETED',
+  duration_ms: Date.now() - tStart,
+  output_location: `pieces/${pieceName}/renders/final.mp4`,
+  validation_status: 'PENDING',
+  event_type: 'EXECUTION_COMPLETED',
+});
+
+// Run review.mjs to generate structured report.json and record VALIDATION_PASSED / VALIDATION_FAILED
+const reviewTool = path.join(TOOLS_DIR, 'review.mjs');
+const reviewArgs = [reviewTool, piecePath];
+if (execId) reviewArgs.push('--execution-id', execId);
+spawnSync(process.execPath, reviewArgs, { stdio: 'inherit' });
 
 // 6. Automated Key Stills Extraction
 console.log(`\n[Stage 5/6] Extracting Key Stills...`);

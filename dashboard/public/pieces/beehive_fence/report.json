@@ -1,0 +1,239 @@
+{
+  "piece": "beehive_fence",
+  "title": "The Elephant Beehive Fence",
+  "style": "explainer_2d",
+  "reviewed_at": "2026-12-12T07:17:22.479Z",
+  "execution_id": "exec_fded8f446f06",
+  "format": "1080x1920",
+  "video_resolution": "1080x1920",
+  "frames_decoded": 1434,
+  "fps": 24,
+  "bpm": 120,
+  "overall_pass": true,
+  "checks": {
+    "cuts": {
+      "pass": true,
+      "total": 14,
+      "on_grid_count": 14,
+      "max_err_frames": 0,
+      "items": [
+        {
+          "index": 1,
+          "cut_t": 3.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 25.46,
+          "peak_note": "f84 ok",
+          "shot_change": "shot 1 -> 2",
+          "pass": true
+        },
+        {
+          "index": 2,
+          "cut_t": 6.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 35.53,
+          "peak_note": "f156 ok",
+          "shot_change": "shot 2 -> 3",
+          "pass": true
+        },
+        {
+          "index": 3,
+          "cut_t": 10.75,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 27.28,
+          "peak_note": "f258 ok",
+          "shot_change": "shot 3 -> 4",
+          "pass": true
+        },
+        {
+          "index": 4,
+          "cut_t": 15.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 24.79,
+          "peak_note": "f372 ok",
+          "shot_change": "shot 4 -> 5",
+          "pass": true
+        },
+        {
+          "index": 5,
+          "cut_t": 19.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 83.07,
+          "peak_note": "f468 ok",
+          "shot_change": "shot 5 -> 6",
+          "pass": true
+        },
+        {
+          "index": 6,
+          "cut_t": 22.75,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 42.07,
+          "peak_note": "f546 ok",
+          "shot_change": "shot 6 -> 7",
+          "pass": true
+        },
+        {
+          "index": 7,
+          "cut_t": 26.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 17.47,
+          "peak_note": "f630 ok",
+          "shot_change": "shot 7 -> 8",
+          "pass": true
+        },
+        {
+          "index": 8,
+          "cut_t": 32,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 13.3,
+          "peak_note": "f768 ok",
+          "shot_change": "shot 8 -> 9",
+          "pass": true
+        },
+        {
+          "index": 9,
+          "cut_t": 34.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 116.57,
+          "peak_note": "f828 ok",
+          "shot_change": "shot 9 -> 10",
+          "pass": true
+        },
+        {
+          "index": 10,
+          "cut_t": 36.75,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 8.59,
+          "peak_note": "f882 ok",
+          "shot_change": "shot 10 -> 11",
+          "pass": true
+        },
+        {
+          "index": 11,
+          "cut_t": 39.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 34.44,
+          "peak_note": "f948 ok",
+          "shot_change": "shot 11 -> 12",
+          "pass": true
+        },
+        {
+          "index": 12,
+          "cut_t": 45.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 81.86,
+          "peak_note": "f1086 ok",
+          "shot_change": "shot 12 -> 13",
+          "pass": true
+        },
+        {
+          "index": 13,
+          "cut_t": 50.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 36.34,
+          "peak_note": "f1212 ok",
+          "shot_change": "shot 13 -> 14",
+          "pass": true
+        },
+        {
+          "index": 14,
+          "cut_t": 54,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 48.07,
+          "peak_note": "f1296 ok",
+          "shot_change": "shot 14 -> 15",
+          "pass": true
+        }
+      ]
+    },
+    "pacing": {
+      "hard_cuts": 14,
+      "cuts_last_5s": 0,
+      "mean_segment_s": 3.98,
+      "shortest_segment_s": 2.25,
+      "montage_steps": 0
+    },
+    "text": {
+      "checked_at": "2026-12-12T07:17:22.474Z",
+      "frames_sampled": 254,
+      "pass": true,
+      "cut_off_count": 0,
+      "overlap_count": 0,
+      "safe_zone_warning_count": 0,
+      "ignored_count": 0,
+      "issues": []
+    },
+    "flat_frames": {
+      "pass": true,
+      "count": 0,
+      "frames": []
+    },
+    "frame_consistency": {
+      "loop_diff": 24.44,
+      "typical_opening_diff": 0.79
+    },
+    "dead_beats": {
+      "status": "PASS",
+      "pass": true,
+      "median_diff": 8.94,
+      "threshold": 2.24,
+      "dead_max_s": 3,
+      "stretches": []
+    },
+    "sound": {
+      "loudest_window_t": 48.6,
+      "loudest_window_dbfs": -8.3,
+      "silence_before_payoff_s": 0,
+      "lufs_integrated": -14.1,
+      "loudness_range_lu": 3.7,
+      "true_peak_dbfs": -1.5,
+      "source_wav": "renders/audio-score.wav"
+    },
+    "story_arc": {
+      "pass": true,
+      "rules_passed": 4,
+      "rules_total": 4,
+      "rules": [
+        {
+          "pass": true,
+          "detail": "gift is the loudest act (p90 -9.6 vs next -23.2)"
+        },
+        {
+          "pass": true,
+          "detail": "gift p90 >= peak p90 + 1 dB (-9.6 vs -24.6): the busiest moment is not the loudest"
+        },
+        {
+          "pass": true,
+          "detail": "peak has the highest cut rate (0.30/s)"
+        },
+        {
+          "pass": true,
+          "detail": "gift is held: <= 0.5 cuts/s (0.21)"
+        }
+      ]
+    }
+  },
+  "render_performance": {
+    "ms_per_frame": null,
+    "export_duration_s": 66.37,
+    "frames_duration_s": null,
+    "gpu_requested": true
+  },
+  "artifacts": {
+    "video": "/pieces/beehive_fence/final.mp4",
+    "phone_sheet": "/pieces/beehive_fence/phone.jpg"
+  }
+}

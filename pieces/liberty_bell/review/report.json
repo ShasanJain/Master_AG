@@ -1,0 +1,137 @@
+{
+  "piece": "liberty_bell",
+  "title": "Why Did Craftsmen Widen the Crack in the Liberty Bell?",
+  "style": "tech_cad_3d",
+  "reviewed_at": "2026-12-10T08:03:52.465Z",
+  "execution_id": null,
+  "format": "1080x1920",
+  "video_resolution": "1080x1920",
+  "frames_decoded": 732,
+  "fps": 24,
+  "bpm": 120,
+  "overall_pass": true,
+  "checks": {
+    "cuts": {
+      "pass": true,
+      "total": 6,
+      "on_grid_count": 6,
+      "max_err_frames": 0,
+      "items": [
+        {
+          "index": 1,
+          "cut_t": 4.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 24.39,
+          "peak_note": "f108 ok",
+          "shot_change": "shot 1 -> 2",
+          "pass": true
+        },
+        {
+          "index": 2,
+          "cut_t": 7.75,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 124.2,
+          "peak_note": "f186 ok",
+          "shot_change": "shot 2 -> 3",
+          "pass": true
+        },
+        {
+          "index": 3,
+          "cut_t": 12,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 105.29,
+          "peak_note": "f288 ok",
+          "shot_change": "shot 3 -> 4",
+          "pass": true
+        },
+        {
+          "index": 4,
+          "cut_t": 17.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 113.3,
+          "peak_note": "f414 ok",
+          "shot_change": "shot 4 -> 5",
+          "pass": true
+        },
+        {
+          "index": 5,
+          "cut_t": 22.75,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 102.86,
+          "peak_note": "f546 ok",
+          "shot_change": "shot 5 -> 6",
+          "pass": true
+        },
+        {
+          "index": 6,
+          "cut_t": 26.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 29.81,
+          "peak_note": "f636 ok",
+          "shot_change": "shot 6 -> 7",
+          "pass": true
+        }
+      ]
+    },
+    "pacing": {
+      "hard_cuts": 6,
+      "cuts_last_5s": 1,
+      "mean_segment_s": 4.36,
+      "shortest_segment_s": 3.25,
+      "montage_steps": 0
+    },
+    "text": {
+      "checked_at": "2026-12-10T08:03:52.463Z",
+      "frames_sampled": 129,
+      "pass": true,
+      "cut_off_count": 0,
+      "overlap_count": 0,
+      "safe_zone_warning_count": 0,
+      "ignored_count": 0,
+      "issues": []
+    },
+    "flat_frames": {
+      "pass": true,
+      "count": 0,
+      "frames": []
+    },
+    "frame_consistency": {
+      "loop_diff": 33.88,
+      "typical_opening_diff": 0.37
+    },
+    "dead_beats": {
+      "status": "PASS",
+      "pass": true,
+      "median_diff": 6.53,
+      "threshold": 1.63,
+      "dead_max_s": 3,
+      "stretches": []
+    },
+    "sound": {
+      "loudest_window_t": 12,
+      "loudest_window_dbfs": -8.5,
+      "silence_before_payoff_s": 0.6,
+      "lufs_integrated": -14.1,
+      "loudness_range_lu": 1.3,
+      "true_peak_dbfs": -1.8,
+      "source_wav": "renders/audio-score.wav"
+    },
+    "story_arc": {
+      "pass": true,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rules": []
+    }
+  },
+  "render_performance": null,
+  "artifacts": {
+    "video": "/pieces/liberty_bell/final.mp4",
+    "phone_sheet": "/pieces/liberty_bell/phone.jpg"
+  }
+}

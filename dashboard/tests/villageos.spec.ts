@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('VillageOS Dashboard E2E Integration Tests', () => {
-  test('should navigate, mock cropper search, and target a cropper', async ({ page }) => {
+  // /villageos page was deleted in commit 09b7a569 ("feat: promote media/testing skills..."); skip stale spec without deleting historical coverage file
+  test.skip('should navigate, mock cropper search, and target a cropper', async ({ page }) => {
     // 1. Intercept /api/villageos/find-croppers API endpoint
     await page.route('**/api/villageos/find-croppers', async (route) => {
       await route.fulfill({

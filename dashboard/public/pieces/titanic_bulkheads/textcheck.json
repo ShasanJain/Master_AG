@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-12-10T08:06:04.487Z",
+  "frames_sampled": 127,
+  "pass": true,
+  "cut_off_count": 0,
+  "overlap_count": 0,
+  "safe_zone_warning_count": 0,
+  "ignored_count": 0,
+  "issues": []
+}

@@ -18,7 +18,17 @@ export default function ChatPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [isStartingEngine, setIsStartingEngine] = useState(false);
+  const [queuedExecId, setQueuedExecId] = useState<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const cmd = sp.get('cmd');
+    const execId = sp.get('exec');
+    if (cmd) setInput(cmd);
+    if (execId) setQueuedExecId(execId);
+  }, []);
 
   const checkEngine = async () => {
     const status = await getEngineStatus();
@@ -69,7 +79,10 @@ export default function ChatPage() {
     setInput("");
     setIsTyping(true);
 
-    const response = await sendLocalMessage(userMsg.content, messages);
+    const response = await sendLocalMessage(userMsg.content, messages, {
+      executionId: queuedExecId,
+    });
+    setQueuedExecId(undefined);
     setMessages(prev => [...prev, response as any]);
     setIsTyping(false);
     loadHistory(); // Refresh history sidebar

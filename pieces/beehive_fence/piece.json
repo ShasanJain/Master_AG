@@ -1,0 +1,9 @@
+{
+  "name": "beehive_fence",
+  "title": "The Elephant Beehive Fence",
+  "format": { "width": 1080, "height": 1920, "fps": 24, "bpm": 120, "duration": 59.75, "frames": 1434 },
+  "storyFormat": "explainer 2d (5 acts, 22 shots)",
+  "style": "explainer_2d",
+  "voice": { "file": "voice/voice.wav", "music": -40 },
+  "review": { "safe": { "top": 240, "bottom": 420, "right": 140 }, "refs": {} }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "abraham_explainer",
+  "title": "How One Family Became Three Religions",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "bpm": 120,
+    "duration": 20.0,
+    "frames": 480
+  },
+  "storyFormat": "beat-cut (4 shots)",
+  "style": "explainer_2d",
+  "voice": {
+    "file": "voice/voice.wav",
+    "music": -14
+  },
+  "review": {
+    "safe": {
+      "top": 240,
+      "bottom": 420,
+      "right": 140
+    },
+    "refs": {}
+  }
+}

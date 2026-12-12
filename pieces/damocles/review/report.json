@@ -1,0 +1,81 @@
+{
+  "piece": "damocles",
+  "title": "The Sword of Damocles",
+  "style": "cut-paper",
+  "reviewed_at": "2026-12-12T07:12:55.853Z",
+  "execution_id": "exec_39276d0666f8",
+  "format": "1080x1920",
+  "video_resolution": "1080x1920",
+  "frames_decoded": 1008,
+  "fps": 24,
+  "bpm": 96,
+  "overall_pass": true,
+  "checks": {
+    "cuts": {
+      "pass": true,
+      "total": 0,
+      "on_grid_count": 0,
+      "max_err_frames": 0,
+      "items": []
+    },
+    "pacing": {
+      "hard_cuts": 0,
+      "cuts_last_5s": 0,
+      "mean_segment_s": 42,
+      "shortest_segment_s": 42,
+      "montage_steps": 0
+    },
+    "text": {
+      "checked_at": "2026-12-12T07:12:55.850Z",
+      "frames_sampled": 154,
+      "pass": true,
+      "cut_off_count": 0,
+      "overlap_count": 0,
+      "safe_zone_warning_count": 0,
+      "ignored_count": 0,
+      "issues": []
+    },
+    "flat_frames": {
+      "pass": true,
+      "count": 0,
+      "frames": []
+    },
+    "frame_consistency": {
+      "loop_diff": 53.06,
+      "typical_opening_diff": 0.85
+    },
+    "dead_beats": {
+      "status": "PASS",
+      "pass": true,
+      "median_diff": 3.29,
+      "threshold": 0.82,
+      "dead_max_s": 3,
+      "stretches": []
+    },
+    "sound": {
+      "loudest_window_t": 5,
+      "loudest_window_dbfs": -12.7,
+      "silence_before_payoff_s": 0,
+      "lufs_integrated": -14.2,
+      "loudness_range_lu": 3.9,
+      "true_peak_dbfs": -1.5,
+      "source_wav": "renders/audio-score.wav"
+    },
+    "story_arc": {
+      "pass": true,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rules": []
+    }
+  },
+  "render_performance": {
+    "ms_per_frame": 89.5,
+    "export_duration_s": 185.9,
+    "frames_duration_s": 90.2,
+    "gpu_requested": true
+  },
+  "artifacts": {
+    "video": "/pieces/damocles/final.mp4",
+    "phone_sheet": "/pieces/damocles/phone.jpg"
+  }
+}

@@ -14,7 +14,7 @@ All paths below are relative to this skill's base directory. Pieces live in the 
 
 ## Non-negotiables
 
-1. **No animating before the storyboard is approved.** The check-ins exist because a wrong story or look costs a full build.
+1. **Pre-Production Sign-off Gate (Mandatory):** Never animate or export full video before the user approves: (1) Fact-checked Research & Production Plan, (2) Voice script with line timings, and (3) Rendered style keyframe stills. Always present all three upfront so the user confirms before spending GPU and compute resources on full renders.
 2. **Look at references before drawing anything** — the user's, or the style's `sample.png` and demo. Then check every key frame against [grammar/FRAME.md](grammar/FRAME.md) and the style's own checklist in its `STYLE.md`.
 3. **Every factual claim on screen is checked with a web search** and listed with its source in the brief. Never claim "first" without a source.
 4. **Single file, all code:** one `index.html`; everything is drawn and synthesized in code — no image/audio/video files, no `data:` URIs, no URLs, no web fonts in the code. `tools/build.mjs` enforces it. Two opt-in exceptions, both the user's own: **assets** (screenshots and logos in `<piece>/assets/`, embedded by the build) and **a music track** (joined at export). See Assets and Music below.
@@ -22,6 +22,28 @@ All paths below are relative to this skill's base directory. Pieces live in the 
 6. **Reference media stays local.** Never commit it, copy its code, or name its artist in published output unless the user asks to credit them.
 7. **"Done" is measured:** `tools/review.mjs` passes and you have looked at the contact sheets. Report the numbers, not "looks good".
 8. **Ask with options.** Use AskUserQuestion with a recommended default first, so the user can answer in one click.
+9. **Kinematic Locomotion & Multi-Frame Animation Invariant:** Never render a moving subject (running animal, walking character, vehicle, mechanism) as a single static pose. Always author multi-frame kinematic state machines (`const phase = (TT * rate) % 1; const frame = Math.floor(phase * N);` where $N \ge 4$). Characters must have heaving breathing cycles (`scaleY` dilation), pendulum harmonic physics for hanging props, and fluid multi-octave particle motion for smoke/fire/dust.
+10. **Multi-Role Character Voice Casting:** When a script contains character dialogue, do NOT synthesize all lines in a single monotone voice. Cast distinctive neural voices per role in `voice/script.json` (e.g. `narrator`, `servant/protagonist`, `master`, `antagonist/death`) with tailored pitch and rate.
+11. **Punctuation-Clause Synchronized Live Subtitles (Zero-Spoiler Protocol):** Subtitle chunks MUST break on punctuation clause boundaries (`.`, `,`, `?`, `!`, `...`, `—`, quotes) and audible pauses ($>250\text{ms}$), rather than arbitrary word counts. Never display static full-sentence scene cards that reveal plot twists before spoken. Text appears on screen strictly while the clause is spoken (`t0` to `t1`), and disappears during dramatic silences to let the artwork and audio breathe.
+12. **Scene Identity & Illustrated Setting Invariant:** Every scene must establish its setting through a fully illustrated, self-explanatory background before characters act. Never use flat single-color cards or isolated floating props. If a scene is a King's Court, draw the full royal palace: stone vaulted arches, receding perspective colonnades, royal wall frescoes, mosaic floors with royal runners, and standing guards. If a market, draw the market stalls, awnings, and hanging wares. The location must be immediately recognizable on visual merit alone without reading a label.
+13. **Character-Anchored Speech Bubble System vs. Subtitles:** When dialogue is present, prompt the user during intake whether they prefer character-anchored cut-paper speech bubbles or clean lower-third synchronized subtitle cards. When speech bubbles are selected:
+    - Author distinct card colors and borders per character (e.g. gold parchment with dark ink for a courtier; royal Tyrian purple with gold border for a king; parchment scroll for narrator).
+    - Anchor directional triangular tails pointing to the speaker's mouth or silhouette.
+    - Apply emotion/panic micro-jitter ($\pm 4\text{ to }6\text{px}$) to the bubble and pointer tail during terror, rage, or shouting lines.
+    - Word-wrap clauses dynamically with `ctx.measureText` to prevent frame and safe-zone clipping.
+14. **Specular Details, Glistening, Sparks & Moving Secondary Props:** Never render inert, flat hero objects or sterile sets. Every scene must incorporate living secondary props and specular lighting details:
+    - **Moving Secondary Props:** Swaying ceiling chandeliers, oscillating hanging signs, flickering torch fire with rising smoke wisps, steaming banquet platters, tumbling chalices with flying wine droplets, and rustling curtains.
+    - **Specular Accents & Glistening:** Hero objects of interest (swords, crowns, chalices, eyes, magical or high-tech devices) must feature dynamic glints, traveling blade sheen/shimmer across metallic edges, 4-point starburst twinkle sparks on jewelry/gems, and eye specular highlights.
+15. **Cinematic Camera Choreography (Zoom, Pan, Shake, Drift & Bump):** Static, locked-off cameras across an entire piece read as lifeless slides. Every piece must choreograph active camera motion through `pieceCam(era, t)`:
+    - **Dramatic Push-Ins & Pull-Backs:** Use `push(t, a, b, cam, oa, ob)` or `zoom(t, a, b, z0, z1, p, to)` to push into key focal details (e.g. zooming in $1.25–1.4\times$ onto a speaker's face or suspended sword) and pull back to reveal broad environmental changes.
+    - **Horizontal & Vertical Panning:** Use `pan(t, a, b, p0, p1, z, to)` to sweep across wide architecture, track moving characters, or shift visual focus between dialogue partners.
+    - **Impact & Panic Screen Shake:** Apply `shake(t, t0, d, amt, decay)` via `camAdd(cam, shake(...))` on high-tension narrative beats (sword reveals, crashes, shouting, slamming doors).
+    - **Organic Handheld Drift:** Combine `drift(t, amt, speed)` via `camAdd(cam, drift(...))` during held dialogue shots to simulate natural handheld camera breathing ($\pm 4\text{ to }6\text{px}$) instead of rigid mechanical stills.
+    - **Beat Bumps:** Use `bump(t, t0, p, amt)` to pulse zoom on musical downbeats or footsteps.
+    - **Camera Return Invariant:** Always return `{ z, tx, ty }` wrapped in `camOf({ z, p, to })` or `camAdd` to prevent `NaN` coordinates and geometry clipping.
+16. **Dynamic Text Container Auto-Padding Invariant:** Never render text inside a hardcoded fixed-width box, button, inspection stamp, tag, or speech bubble card. Container dimensions must ALWAYS be computed dynamically from the active measured text string:
+    `const textW = ctx.measureText(str).width; const bW = textW + padX * 2;`
+    Hardcoded container widths cause text to overflow or overlap container borders. Enforce symmetric padding ($\ge 24\text{px}$ horizontally, $\ge 12\text{px}$ vertically) around all text drawn inside bounding shapes.
 
 ## The flow
 
@@ -47,12 +69,12 @@ Draw 2–4 of the most different beats as full-size frames. Each must pass FRAME
 Draw every beat in the approved look. Fill `TIMELINE.board` with one key time per beat (`{ t, title, sound, next }`) and render the board. Ask for **thumbs up/down by panel number** and notes; redraw what's down; repeat. The panels are the video's own scene functions, so nothing is redrawn later.
 
 ### 4. Build
-1. Write `pieces/<name>/brief.md` (spec, style, beats, bridges, sound plan, claims + sources). Keep a `LOG.md`.
-2. Animate the scenes: timed actions with `TT`, `ev(t, d)`, `popS(t)`, write-ons (see [craft.md](craft.md) → Motion). Wire eras, cameras and bridges in `src/bridges.js` (morph-joined formats) or leave `BRIDGES = []` for hard cuts.
-3. `node tools/build.mjs pieces/<name>` → `index.html` (the style's kit is pulled in from `piece.json` `"style"`).
+1. Write `pieces/<name>/brief.md` (spec, style, beats, bridges, sound plan, claims + sources). Keep a `LOG.md`. Or scaffold automatically with `node tools/new.mjs pieces/<name> --style cut-paper --duration 45 --title "Piece Title"`.
+2. Animate the scenes: timed actions with `TT`, `ev(t, d)`, `popS(t)`, write-ons (see [craft.md](craft.md) → Motion). Wire eras, cameras and bridges in `src/bridges.js` (morph-joined formats) or leave `BRIDGES = []` for hard cuts. **Camera Return Invariant:** Every custom camera function must return `{ z, tx, ty }` wrapped in `camOf({ z, p, to })`; returning raw `{ z, p }` leaves `tx`/`ty` undefined, creating `NaN`s in `camPts` and crashing `byAngle()`. Safe bounds for 9:16: top $y \ge 240$, bottom $y \le 1480$, right $x \le 940$. Keep focal geometry elevated ($y \approx 750–1050$) and center subtitle/dialogue scrolls at $y \approx 1400–1420$ so the lower safe zone ($y > 1480$) is clear.
+3. `node tools/build.mjs pieces/<name>` → `index.html` (the style's kit is pulled in from `piece.json` `"style"`). **`window.VOICE` Scope Invariant:** In `src/head.html`, always assign `if (typeof VOICE !== 'undefined') window.VOICE = VOICE;` and resolve in scenes via `const V = (typeof VOICE !== 'undefined') ? VOICE : window.VOICE;` (top-level `const VOICE` injected by `build.mjs` is lexically scoped and does not automatically attach to `window` in headless Puppeteer).
 4. Test tiles while building: `node tools/tile.mjs pieces/<name> tile.png <frames...>` — look at them; tile across every morph and cut.
-5. Score in `src/score.js` (see craft.md → Sound).
-6. `node tools/export.mjs pieces/<name> --share` → frames, `audio.wav`, stems, `renders/final.mp4`, `renders/share.mp4` (`--formats 9:16,1:1,16:9` for every format; `--blur 4` for motion blur on 1s styles). Iterate the mix with `--only-audio` (re-renders the score and remuxes it, ~4× faster).
+5. Score in `src/score.js` (see craft.md → Sound) or generate neural narration with `node tools/tts.mjs pieces/<name> --voice en-US-ChristopherNeural`. When a dedicated score is requested, synthesize/place `audio/track.wav` and register in `piece.json` with dynamic ducking (`-14` to `-16` dB).
+6. `node tools/export.mjs pieces/<name> --gpu` → hardware D3D11 rasterized frames (~45ms/frame), `audio.wav`, stems, `renders/final.mp4` (clean broadcast), and `renders/final-captions.mp4` (single-line kinetic karaoke subtitles with active word highlight). Pass `--skip-frames` to rapidly re-mix audio, score, or captions without re-rendering video frames. Automatically sync `renders/final.mp4` to `dashboard/public/pieces/<name>/` for local preview on `http://localhost:3000/pieces/<name>/`.
 7. `node tools/review.mjs pieces/<name>` → contact sheets per shot, cut grid, morph grid, story arc, anchor, **text** (cut off / overlapping / under the phone UI) and **sound** (the loudest moment, the silence before it, LUFS). Fix until it passes, view the sheets, write a per-shot PASS table in `LOG.md`. Trust the text check over your eye: a cropped label looks fine on a contact sheet.
 
 ### 5. Deliver
@@ -127,7 +149,7 @@ A 45–60s piece has 10–15 scenes; split the drawing across agents once the st
 | `kit/board.js` | the storyboard renderer | steps 2–3 |
 | `kit/score-*.js` | synth (pluck, pad, drone, bass, sub, noiseHit, sweep, riser, chime, blip), loudness stage | scoring |
 | [templates/](templates/) | `piece/` (an 8s cut-paper morph), `beat-cut/` (a 6s hard-cut piece with a 16th rush), `style/` (a blank style kit for new looks) | step 2 |
-| `tools/` | build, tile, still, storyboard, export, review, textcheck, compare (reference vs frame), gallery, framehash (pixel-identity check), beats (a supplied track's beat map), capture (screenshots of the user's site), voice (a voice-over's lines and word times); `measure/` for references (`refs.mjs` for stills, `shotlog.py` for video) | throughout |
+| `tools/` | build, tile, still, storyboard, export (`--gpu`, `--skip-frames`, kinetic ASS subtitles), review, textcheck, new (1-command piece scaffolding), tts (Edge-TTS neural synthesis), voice_words (Whisper word alignment), compare, gallery, framehash, beats, capture, voice; `measure/` for references | throughout |
 | [examples/history-of-ai/](examples/history-of-ai/) | a full 60s worked example (cut paper) | when unsure how something fits |
 
 ## Honesty about what's proven

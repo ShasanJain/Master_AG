@@ -1,0 +1,12 @@
+{
+  "piece": "damocles",
+  "exported_at": "2026-12-12T07:12:00.440Z",
+  "frames": 1008,
+  "fps": 24,
+  "width": 1080,
+  "height": 1920,
+  "gpu_requested": true,
+  "frames_duration_s": 90.2,
+  "ms_per_frame": 89.5,
+  "export_duration_s": 185.9
+}

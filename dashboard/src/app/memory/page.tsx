@@ -1,16 +1,11 @@
 export const dynamic = 'force-dynamic';
 
 import MemoryStats from "../incubator/MemoryStats";
-import { exec } from "child_process";
-import { promisify } from "util";
-import path from "path";
 import { purgeMemory } from "../actions/memory";
 import { getConfig } from "../actions/config";
 import { Suspense } from "react";
 import { SyncButton, ConfirmForm } from "./MemoryActions";
 import MemoryMatrix from "./MemoryMatrix";
-
-const execAsync = promisify(exec);
 
 // MemoryList removed, replaced by MemoryMatrix Client Component
 

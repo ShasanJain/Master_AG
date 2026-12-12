@@ -1,0 +1,98 @@
+{
+  "piece": "samarra",
+  "title": "Appointment in Samarra",
+  "style": "crosshatch",
+  "reviewed_at": "2026-12-12T07:29:16.423Z",
+  "execution_id": "exec_131da35b9ebc",
+  "format": "1080x1920",
+  "video_resolution": "1080x1920",
+  "frames_decoded": 1200,
+  "fps": 24,
+  "bpm": 108,
+  "overall_pass": true,
+  "checks": {
+    "cuts": {
+      "pass": true,
+      "total": 0,
+      "on_grid_count": 0,
+      "max_err_frames": 0,
+      "items": []
+    },
+    "pacing": {
+      "hard_cuts": 0,
+      "cuts_last_5s": 0,
+      "mean_segment_s": 50,
+      "shortest_segment_s": 50,
+      "montage_steps": 0
+    },
+    "text": {
+      "checked_at": "2026-12-12T07:29:16.421Z",
+      "frames_sampled": 189,
+      "pass": true,
+      "cut_off_count": 0,
+      "overlap_count": 0,
+      "safe_zone_warning_count": 0,
+      "ignored_count": 0,
+      "issues": []
+    },
+    "flat_frames": {
+      "pass": true,
+      "count": 0,
+      "frames": []
+    },
+    "frame_consistency": {
+      "loop_diff": 176.58,
+      "typical_opening_diff": 1.05
+    },
+    "dead_beats": {
+      "status": "PASS",
+      "pass": true,
+      "median_diff": 2.47,
+      "threshold": 0.8,
+      "dead_max_s": 3,
+      "stretches": []
+    },
+    "sound": {
+      "loudest_window_t": 41.5,
+      "loudest_window_dbfs": -8.4,
+      "silence_before_payoff_s": 0,
+      "lufs_integrated": -14.2,
+      "loudness_range_lu": 2.6,
+      "true_peak_dbfs": -1.5,
+      "source_wav": "renders/audio-score.wav"
+    },
+    "story_arc": {
+      "pass": true,
+      "rules_passed": 4,
+      "rules_total": 4,
+      "rules": [
+        {
+          "pass": true,
+          "detail": "gift is the loudest act (p90 -12.6 vs next -16.0)"
+        },
+        {
+          "pass": true,
+          "detail": "gift p90 >= peak p90 + 1 dB (-12.6 vs -16.6): the busiest moment is not the loudest"
+        },
+        {
+          "pass": true,
+          "detail": "journey music stays present under the voice: median >= gift - 8 dB (-19.7 vs -16.2)"
+        },
+        {
+          "pass": true,
+          "detail": "gift is held: <= 0.5 cuts/s (0.00)"
+        }
+      ]
+    }
+  },
+  "render_performance": {
+    "ms_per_frame": null,
+    "export_duration_s": 168.85,
+    "frames_duration_s": null,
+    "gpu_requested": true
+  },
+  "artifacts": {
+    "video": "/pieces/samarra/final.mp4",
+    "phone_sheet": "/pieces/samarra/phone.jpg"
+  }
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Elephant Beehive Fence</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1a24; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// =====================================================================
+//  THE ELEPHANT BEEHIVE FENCE — 9:16, 59.75s @ 120 BPM, 24fps (1,434 Frames)
+//  Style: 2D Explainer Puppet Animation (styles/explainer_2d)
+//  Build: node skills/animate/tools/build.mjs pieces/beehive_fence
+// =====================================================================
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 120, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;
+const DURATION = 59.75;
+const NFRAMES = 1434;
+const LOOP_T = DURATION;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const CX = 540;
+
+// Scope invariant for headless Puppeteer execution
+if (typeof VOICE !== 'undefined') window.VOICE = VOICE;
+
+const SHOTS = [
+  ['intro_fence',     0,  0.0,   3.5,  'Dr. Lucy King & Farmer at Perimeter Fence'],
+  ['intro_explain',   1,  3.5,   6.5,  'Conservation Changed Forever'],
+  ['night_trample',   2,  6.5,  10.75, 'Hungry Elephants Raiding Crops at Night'],
+  ['night_conflict',  3, 10.75, 15.5,  'Farmers Try Firecrackers, Drums and Lights'],
+  ['elephants_ignore', 4, 15.5,  19.5,  'Elephants Completely Ignore Farmers'],
+  ['lucy_observes',   5, 19.5,  22.75, 'Dr. Lucy King Studies Elephant Behavior'],
+  ['bee_fear',        6, 22.75, 26.25, 'Elephants Flee the Buzz of Angry Bees'],
+  ['fence_build',     7, 26.25, 32.0,  'Building Posts, Wire & Suspended Beehives'],
+  ['wire_approach',   8, 32.0,  34.5,  'Elephant Approaches the Boundary Wire'],
+  ['wire_impact',     9, 34.5,  36.75, 'Chest Hits Wire, Hives Swing Violently'],
+  ['swarm_burst',    10, 36.75, 39.5,  'Swarm of Thousands of Bees Bursts Out'],
+  ['stung_distress', 11, 39.5,  45.25, 'Sensitive Eyes and Trunk Stung in Distress'],
+  ['elephant_retreat', 12, 45.25, 50.5, 'Elephants Flee: 80% Success Rate'],
+  ['crops_saved',    13, 50.5,  54.0,  'Lush Crops Completely Protected'],
+  ['honey_harvest',  14, 54.0,  59.75, 'Elephant-Friendly Honey Harvest & Income']
+];
+
+const CUES = {
+  hook: 0.0,
+  change: 3.5,
+  night: 6.5,
+  conflict: 10.75,
+  ignore: 15.5,
+  scientist: 19.5,
+  fear: 22.75,
+  fence: 26.25,
+  approach: 32.0,
+  impact: 34.5,
+  swarm: 36.75,
+  sting: 39.5,
+  retreat: 45.25,
+  protected: 50.5,
+  honey: 54.0
+};
+
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'explainer-2d',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [3.5, 6.5, 10.75, 15.5, 19.5, 22.75, 26.25, 32.0, 34.5, 36.75, 39.5, 45.25, 50.5, 54.0],
+  morphs: [],
+  cues: CUES,
+  acts: [
+    { name: '1 Hook', role: 'build', t0: 0.0, t1: 6.5 },
+    { name: '2 Conflict', role: 'journey', t0: 6.5, t1: 19.5 },
+    { name: '3 Discovery', role: 'build', t0: 19.5, t1: 32.0 },
+    { name: '4 Midnight Test', role: 'peak', t0: 32.0, t1: 45.25 },
+    { name: '5 Triumph & Honey', role: 'gift', t0: 45.25, t1: 59.75 }
+  ],
+  board: [
+    { t: 1.8, title: 'Shot 1: Lucy & Farmer at Fence', sound: 'Voiceover + Ambient Birds', next: 'Cut on beat' },
+    { t: 5.0, title: 'Shot 2: Conservation Changed', sound: 'Voiceover', next: 'Cut on beat' },
+    { t: 8.5, title: 'Shot 3: Night Elephant Crop Raid', sound: 'Footstep Thuds + Night Crickets', next: 'Cut on beat' },
+    { t: 13.0, title: 'Shot 4: Firecrackers & Drums', sound: 'Drum Bangs + Shouts', next: 'Cut on beat' },
+    { t: 17.5, title: 'Shot 5: Elephants Ignore Farmers', sound: 'Chewing Munch + Snort', next: 'Cut on beat' },
+    { t: 21.0, title: 'Shot 6: Dr. Lucy King Studies', sound: 'Voiceover + Eureka chime', next: 'Cut on beat' },
+    { t: 24.5, title: 'Shot 7: Bees Scare Elephants', sound: 'Bee Buzz + Elephant Grunt', next: 'Cut on beat' },
+    { t: 29.0, title: 'Shot 8: Fence Construction', sound: 'Hammer hits + Wire stretch', next: 'Cut on beat' },
+    { t: 33.2, title: 'Shot 9: Elephant Approaches Wire', sound: 'Low tension bass drone', next: 'Cut on beat' },
+    { t: 35.6, title: 'Shot 10: Wire Impact & Hive Swing', sound: 'Wire twang + Wood creak', next: 'Cut on beat' },
+    { t: 38.0, title: 'Shot 11: Swarm Eruption', sound: 'Loud Bee Swarm Buzz', next: 'Cut on beat' },
+    { t: 42.0, title: 'Shot 12: Stung Distress', sound: 'Trumpet roar + Pain shake', next: 'Cut on beat' },
+    { t: 48.0, title: 'Shot 13: 80% Retreat', sound: 'Galloping footsteps', next: 'Cut on beat' },
+    { t: 52.0, title: 'Shot 14: Protected Crops', sound: 'Gentle breeze + Birds', next: 'Cut on beat' },
+    { t: 57.0, title: 'Shot 15: Honey Harvest Finale', sound: 'Warm acoustic chime + Celebration', next: 'Outro hold' }
+  ],
+  narration: []
+};
+
+window.TIMELINE = TIMELINE;

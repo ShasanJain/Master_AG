@@ -22,12 +22,24 @@ BASE_DIR  = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LOCK_PATH = os.path.join(BASE_DIR, "skills-lock.json")
 
 SKILL_SEARCH_ROOTS = [
+    BASE_DIR,
     os.path.join(os.environ.get("USERPROFILE", ""), ".claude", "skills"),
     os.path.join(os.environ.get("USERPROFILE", ""), ".gemini", "skills"),
     os.path.join(BASE_DIR, ".claude", "skills"),
     os.path.join(BASE_DIR, "skills"),
     os.path.join(BASE_DIR, ".agent", "skills"),
 ]
+
+
+def _build_folder_index() -> dict[str, list[tuple[str, list[str]]]]:
+    """Walk skill roots once and index directories by basename."""
+    index: dict[str, list[tuple[str, list[str]]]] = {}
+    for root in SKILL_SEARCH_ROOTS:
+        if not root or root == BASE_DIR or not os.path.exists(root):
+            continue
+        for dirpath, _, filenames in os.walk(root):
+            index.setdefault(os.path.basename(dirpath), []).append((dirpath, filenames))
+    return index
 
 
 def compute_hash(filepath: str) -> str:
@@ -38,31 +50,35 @@ def compute_hash(filepath: str) -> str:
     return h.hexdigest()
 
 
-def find_skill_file(skill_name: str, skill_path_hint: str = None) -> str | None:
+def find_skill_file(
+    skill_name: str,
+    skill_path_hint: str = None,
+    folder_index: dict[str, list[tuple[str, list[str]]]] = None,
+) -> str | None:
     """Search for a skill's SKILL.md file on disk."""
-    # If the lock has a skillPath, try that first relative to each root
     if skill_path_hint:
         for root in SKILL_SEARCH_ROOTS:
-            if not os.path.exists(root):
+            if not root or not os.path.exists(root):
                 continue
             candidate = os.path.join(root, skill_path_hint)
-            if os.path.exists(candidate):
+            if os.path.isfile(candidate):
                 return candidate
-            # Try matching end portion of path hint recursively
-            base_hint = os.path.basename(skill_path_hint)
-            for dirpath, _, filenames in os.walk(root):
+
+    idx = folder_index if folder_index is not None else _build_folder_index()
+    base_hint = os.path.basename(skill_path_hint) if skill_path_hint else None
+
+    for dirpath, filenames in idx.get(skill_name, []):
+        if base_hint and base_hint in filenames:
+            return os.path.join(dirpath, base_hint)
+        for fname in ("SKILL.md", f"{skill_name}_skill.md"):
+            if fname in filenames:
+                return os.path.join(dirpath, fname)
+
+    if base_hint:
+        for entries in idx.values():
+            for dirpath, filenames in entries:
                 if skill_name in dirpath and base_hint in filenames:
                     return os.path.join(dirpath, base_hint)
-
-    # Generic search: look for folder named after the skill recursively
-    for root in SKILL_SEARCH_ROOTS:
-        if not os.path.exists(root):
-            continue
-        for dirpath, _, filenames in os.walk(root):
-            if os.path.basename(dirpath) == skill_name:
-                for fname in ["SKILL.md", f"{skill_name}_skill.md"]:
-                    if fname in filenames:
-                        return os.path.join(dirpath, fname)
 
     return None
 
@@ -77,11 +93,12 @@ def verify_all(approve_skill: str = None) -> list[dict]:
 
     skills = lock_data.get("skills", {})
     results = []
+    folder_index = _build_folder_index()
 
     for skill_name, entry in skills.items():
         locked_hash = entry.get("computedHash", "")
         skill_path  = entry.get("skillPath", "")
-        filepath    = find_skill_file(skill_name, skill_path)
+        filepath    = find_skill_file(skill_name, skill_path, folder_index=folder_index)
 
         if not filepath:
             results.append({"skill": skill_name, "status": "NOT_FOUND",

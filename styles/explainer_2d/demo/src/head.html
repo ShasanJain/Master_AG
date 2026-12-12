@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D Explainer Demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1a24; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 120, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;
+const DURATION = 6.0;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const CX = 540;
+
+const ERA_LIST = [
+  [0.0, 3.0, () => drawDemoDay(TT)],
+  [3.0, 6.0, () => drawDemoNight(TT)]
+];
+const ERA_BG = ['#7ec0ee', '#0a1128'];
+
+const SHOTS = [
+  ['day_fence', 0, 0.0, 3.0, 'Daylight fence with Lucy King'],
+  ['night_elephant', 1, 3.0, 6.0, 'Night elephant feasting on maize']
+];
+
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'explainer-2d',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [3.0],
+  morphs: [],
+  cues: { start: 0.0, night: 3.0 },
+  acts: [
+    { name: '1 Daylight Discovery', role: 'build', t0: 0.0, t1: 3.0 },
+    { name: '2 Night Raid', role: 'peak', t0: 3.0, t1: 6.0 }
+  ],
+  board: [
+    { t: 1.5, title: 'Daylight Fence Staging', sound: 'Voiceover + Birds', next: 'Cut at 3s' },
+    { t: 4.5, title: 'Night Elephant Feasting', sound: 'Munch + Night crickets', next: 'Loop' }
+  ],
+  narration: []
+};
+window.TIMELINE = TIMELINE;

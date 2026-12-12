@@ -259,15 +259,20 @@ function cubeBot(x, y, z, s, o = {}) {
 //  captions and tags (DEFER: drawn after the camera, at screen size)
 // ---------------------------------------------------------------------
 function isoCaptionNow(str, y, o = {}) {
-  const a = spring(TT, E0 + (o.at ?? 0.45), { k: 120, damp: 0.8 }), sz = o.size ?? 46;
+  const a = spring(TT, E0 + (o.at ?? 0.45), { k: 120, damp: 0.8 }), sz = o.size ?? 36;
   if (a <= 0.001) return;
   ctx.save(); ctx.globalAlpha = clamp(a);
   ctx.font = `400 ${sz}px ${SANS}`; ctx.fillStyle = PAL.text; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText(str, CX, y + (1 - a) * 18);
-  const w = ctx.measureText(str).width;
-  polyPath([[CX - 22, y - sz * 1.25], [CX + 22, y - sz * 1.25]], false); hair(PAL.edge); ctx.stroke();   // a short rule above
+  const lines = Array.isArray(str) ? str : String(str).split('\n');
+  const lh = sz * 1.35;
+  const startY = y - ((lines.length - 1) * lh) / 2;
+  lines.forEach((line, i) => {
+    ctx.fillText(line, CX, startY + i * lh + (1 - a) * 18);
+  });
+  const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width));
+  polyPath([[CX - 28, startY - sz * 1.1], [CX + 28, startY - sz * 1.1]], false); hair(PAL.edge); ctx.stroke();   // a short rule above
   ctx.restore();
-  return w;
+  return maxW;
 }
 function isoTagNow(num, label) {
   const a = clamp(spring(TT, E0 + 0.15, { k: 140, damp: 0.85 }));

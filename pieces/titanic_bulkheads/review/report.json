@@ -1,0 +1,137 @@
+{
+  "piece": "titanic_bulkheads",
+  "title": "The Fatal Flaw Inside Titanic's 'Unsinkable' Bulkheads",
+  "style": "tech_cad_3d",
+  "reviewed_at": "2026-12-10T08:06:04.500Z",
+  "execution_id": null,
+  "format": "1080x1920",
+  "video_resolution": "1080x1920",
+  "frames_decoded": 720,
+  "fps": 24,
+  "bpm": 120,
+  "overall_pass": true,
+  "checks": {
+    "cuts": {
+      "pass": true,
+      "total": 6,
+      "on_grid_count": 6,
+      "max_err_frames": 0,
+      "items": [
+        {
+          "index": 1,
+          "cut_t": 4.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 23.92,
+          "peak_note": "f108 ok",
+          "shot_change": "shot 1 -> 2",
+          "pass": true
+        },
+        {
+          "index": 2,
+          "cut_t": 8.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 9.74,
+          "peak_note": "f198 ok",
+          "shot_change": "shot 2 -> 3",
+          "pass": true
+        },
+        {
+          "index": 3,
+          "cut_t": 12.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 40.51,
+          "peak_note": "f300 ok",
+          "shot_change": "shot 3 -> 4",
+          "pass": true
+        },
+        {
+          "index": 4,
+          "cut_t": 17.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 8.95,
+          "peak_note": "f420 ok",
+          "shot_change": "shot 4 -> 5",
+          "pass": true
+        },
+        {
+          "index": 5,
+          "cut_t": 22,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 41.23,
+          "peak_note": "f528 ok",
+          "shot_change": "shot 5 -> 6",
+          "pass": true
+        },
+        {
+          "index": 6,
+          "cut_t": 26.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 9.32,
+          "peak_note": "f636 ok",
+          "shot_change": "shot 6 -> 7",
+          "pass": true
+        }
+      ]
+    },
+    "pacing": {
+      "hard_cuts": 6,
+      "cuts_last_5s": 1,
+      "mean_segment_s": 4.29,
+      "shortest_segment_s": 3.5,
+      "montage_steps": 0
+    },
+    "text": {
+      "checked_at": "2026-12-10T08:06:04.487Z",
+      "frames_sampled": 127,
+      "pass": true,
+      "cut_off_count": 0,
+      "overlap_count": 0,
+      "safe_zone_warning_count": 0,
+      "ignored_count": 0,
+      "issues": []
+    },
+    "flat_frames": {
+      "pass": true,
+      "count": 0,
+      "frames": []
+    },
+    "frame_consistency": {
+      "loop_diff": 20.16,
+      "typical_opening_diff": 0.16
+    },
+    "dead_beats": {
+      "status": "PASS",
+      "pass": true,
+      "median_diff": 1.78,
+      "threshold": 0.8,
+      "dead_max_s": 3,
+      "stretches": []
+    },
+    "sound": {
+      "loudest_window_t": 0,
+      "loudest_window_dbfs": -120,
+      "silence_before_payoff_s": 0,
+      "lufs_integrated": -14.1,
+      "loudness_range_lu": 4.1,
+      "true_peak_dbfs": -1.5,
+      "source_wav": "renders/audio-score.wav"
+    },
+    "story_arc": {
+      "pass": true,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rules": []
+    }
+  },
+  "render_performance": null,
+  "artifacts": {
+    "video": "/pieces/titanic_bulkheads/final.mp4",
+    "phone_sheet": "/pieces/titanic_bulkheads/phone.jpg"
+  }
+}

@@ -29,7 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { GPU_ARGS, gpuReport } from './gpu.mjs';
-import { textCheck, printTextCheck } from './textcheck.mjs';
+import { textCheck, printTextCheck, summarizeTextCheck } from './textcheck.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = (() => { try { return require('playwright'); } catch { return require(path.join(execSync('npm root -g').toString().trim(), 'playwright')); } })();
@@ -38,6 +38,7 @@ const REPO = process.cwd();   // reference images resolve from where you run the
 if (!process.argv[2]) { console.error('usage: node tools/review.mjs pieces/<name>'); process.exit(2); }
 const ROOT = path.resolve(process.argv[2]);
 const FORMAT = process.argv.includes('--format') ? process.argv[process.argv.indexOf('--format') + 1] : null;
+const EXEC_ID = process.argv.includes('--execution-id') ? process.argv[process.argv.indexOf('--execution-id') + 1] : (process.env.JACK_EXECUTION_ID || null);
 let REVIEW = path.join(ROOT, 'review');
 let VIDEO = path.join(ROOT, 'renders', 'final.mp4');
 
@@ -157,6 +158,7 @@ const gridFor = (c) => (T.fastFrom != null && c >= T.fastFrom - 1e-6 && (T.fastT
 console.log(`\nCUTS vs beat grid @ ${T.bpm || 100} BPM, ${T.fps}fps (8ths = ${+E8.toFixed(4)}s${T.fastFrom != null ? `; 16ths = ${+E16.toFixed(4)}s allowed from ${T.fastFrom}s${T.fastTo != null ? ` to ${T.fastTo}s` : ''}` : ''})`);
 console.log(' #   cut t     grid  grid#   nominal f  cut f   cut f t     err(f)  Δ@cut  peak(±2f)          shot change           result');
 let allPass = true;
+const cutItems = [];
 T.cuts.forEach((c, i) => {
   const fc = info.cutFrames[i], nominal = c * T.fps, err = fc - nominal, g = gridFor(c), gi = (c - OFF) / g;
   let peak = fc, best = -1;
@@ -165,10 +167,12 @@ T.cuts.forEach((c, i) => {
   const shotChange = fc > 0 && info.shotOf[fc] !== info.shotOf[fc - 1] ? `shot ${info.shotOf[fc - 1]} -> ${info.shotOf[fc]}` : 'in-shot cut';
   const pass = Math.abs(err) <= 1 && Math.abs(gi - Math.round(gi)) * g * T.fps <= 0.5 + 1e-6;   // on the grid within half a frame
   allPass = allPass && pass;
+  cutItems.push({ index: i + 1, cut_t: c, grid: g === E16 ? '16th' : '8th', err_frames: Number(err.toFixed(2)), delta_at_cut: Number(diff[fc].toFixed(2)), peak_note: peakNote, shot_change: shotChange, pass });
   console.log(`${String(i + 1).padStart(2)}  ${c.toFixed(3).padStart(7)}s  ${g === E16 ? '16th' : ' 8th'}  ${Math.round(gi).toString().padStart(4)}   ${nominal.toFixed(1).padStart(8)}  ${String(fc).padStart(5)}   ${(fc / T.fps).toFixed(4)}s  ${(err >= 0 ? '+' : '') + err.toFixed(1)}   ${diff[fc].toFixed(1).padStart(5)}  ${peakNote.padEnd(18)} ${shotChange.padEnd(20)}  ${pass ? 'PASS' : 'FAIL'}`);
 });
 console.log(`all cuts on grid within 1 frame: ${allPass ? 'PASS' : 'FAIL'}`);
-if (T.morphs?.length) { const ok = T.morphs.every((m) => Math.abs((m - OFF) / E8 - Math.round((m - OFF) / E8)) * E8 * T.fps <= 0.5 + 1e-6); console.log(`MORPHS: ${T.morphs.length} shape-morph bridges at ${T.morphs.join(', ')}s, ${ok ? 'all' : 'NOT all'} centred on the 8th grid: ${ok ? 'PASS' : 'FAIL'}`); }
+let morphsPass = true;
+if (T.morphs?.length) { morphsPass = T.morphs.every((m) => Math.abs((m - OFF) / E8 - Math.round((m - OFF) / E8)) * E8 * T.fps <= 0.5 + 1e-6); console.log(`MORPHS: ${T.morphs.length} shape-morph bridges at ${T.morphs.join(', ')}s, ${morphsPass ? 'all' : 'NOT all'} centred on the 8th grid: ${morphsPass ? 'PASS' : 'FAIL'}`); }
 
 // ---- pacing
 const loopT = T.loop || T.frames / T.fps;
@@ -223,6 +227,7 @@ if (T.narration && T.narration.length) {
   console.log(`narration: ${totalWords} words, density ${densityOk ? 'PASS' : 'FAIL'} (<= 3.5 words/s, no overlaps), word hits ${hitsOk ? 'PASS' : 'FAIL'} (<= 2 frames from a cut)`);
 }
 
+let qaStoryArc = null;
 // ---- story arc: does the picture pace and the sound follow the acts?
 if (T.acts && T.acts.length) {
   const SR = 8000, WIN = SR / 10; // 100ms loudness windows
@@ -269,17 +274,22 @@ if (T.acts && T.acts.length) {
   if (goodbye && gift && mix) rule(goodbye.med <= gift.med - 6, `goodbye decays: median <= gift median - 6 dB (${goodbye.med.toFixed(1)} vs ${gift.med.toFixed(1)})`);
   for (const [ok, text] of rules) console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${text}`);
   console.log(`story arc: ${rules.every(([ok]) => ok) ? 'PASS' : 'FAIL'} (${rules.filter(([ok]) => ok).length}/${rules.length} rules)`);
+  qaStoryArc = { pass: rules.every(([ok]) => ok), rules_passed: rules.filter(([ok]) => ok).length, rules_total: rules.length, rules: rules.map(([ok, text]) => ({ pass: ok, detail: text })) };
 }
 
+let qaAnchor = null;
 // ---- anchor: the protagonist holds its screen spot while the world changes around it
 if (info.anchor) {
   const A = T.anchor, tol = A.tolerance ?? 40;
   const offs = info.anchor.map((p) => (p ? Math.hypot(p[0] - A.x, p[1] - A.y) : null));
   const present = offs.filter((d) => d != null), within = present.filter((d) => d <= tol).length;
   const share = within / offs.length;
+  const passAnchor = share >= (A.minShare ?? 0.95);
   console.log(`\nANCHOR (${A.t0}-${A.t1}s, target ${A.x},${A.y} +-${tol}px): ${within}/${offs.length} frames on the spot (${(share * 100).toFixed(0)}%), ${offs.length - present.length} frames absent, max offset ${present.length ? Math.max(...present).toFixed(0) : '-'}px`);
-  console.log(`anchor: ${share >= (A.minShare ?? 0.95) ? 'PASS' : 'FAIL'} (needs >= ${((A.minShare ?? 0.95) * 100).toFixed(0)}%)`);
+  console.log(`anchor: ${passAnchor ? 'PASS' : 'FAIL'} (needs >= ${((A.minShare ?? 0.95) * 100).toFixed(0)}%)`);
+  qaAnchor = { pass: passAnchor, share: Number(share.toFixed(3)) };
 }
+let qaFormat = null;
 // ---- format checks (grammar/FORMATS.md): the provable checks on the format's card
 if (T.format === 'F4') {
   const SR = 8000, WIN = SR / 10;
@@ -303,6 +313,7 @@ if (T.format === 'F4') {
   console.log('\nFORMAT F4 (mission) checks, grammar/FORMATS.md');
   for (const [ok, text] of fc) console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${text}`);
   console.log(`format F4: ${fc.every(([ok]) => ok) ? 'PASS' : 'FAIL'} (${fc.filter(([ok]) => ok).length}/${fc.length})`);
+  qaFormat = { format: 'F4', pass: fc.every(([ok]) => ok), rules_passed: fc.filter(([ok]) => ok).length, rules_total: fc.length, rules: fc.map(([ok, text]) => ({ pass: ok, detail: text })) };
 }
 if (T.format === 'F2') {
   const SR = 8000, WIN = SR / 10;
@@ -337,11 +348,13 @@ if (T.format === 'F2') {
   console.log('\nFORMAT F2 (fixed-stage chronology) checks, grammar/FORMATS.md');
   for (const [ok, text] of fc) console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${text}`);
   console.log(`format F2: ${fc.every(([ok]) => ok) ? 'PASS' : 'FAIL'} (${fc.filter(([ok]) => ok).length}/${fc.length})`);
+  qaFormat = { format: 'F2', pass: fc.every(([ok]) => ok), rules_passed: fc.filter(([ok]) => ok).length, rules_total: fc.length, rules: fc.map(([ok, text]) => ({ pass: ok, detail: text })) };
 }
 // ---- text: cut off, overlapping, under the phone UI (every string drawn, traced to screen)
 printTextCheck(TXT, PIECE.review?.textIgnore || []);
 
-// ---- sound: the payoff numbers every piece reports (craft.md -> Sound), whatever the format
+// ---- structured QA telemetry summary + JSON emission
+const qaSound = {};
 const WAV = path.join(ROOT, 'renders', 'audio.wav');
 if (fs.existsSync(WAV)) {
   const SR = 8000, WIN = SR / 10;
@@ -355,12 +368,20 @@ if (fs.existsSync(WAV)) {
   const num = (re) => { const m = eb.match(re); return m ? Number(m[1]) : null; };
   const I = num(/Integrated loudness:[\s\S]*?I:\s+(-?[\d.]+) LUFS/), LRA = num(/Loudness range:[\s\S]*?LRA:\s+(-?[\d.]+) LU/), TP = num(/True peak:[\s\S]*?Peak:\s+(-?[\d.]+) dBFS/);
   const gift = (T.acts || []).find((a) => a.role === 'gift');
+  qaSound.loudest_window_t = Number((L / 10).toFixed(1));
+  qaSound.loudest_window_dbfs = Number(db[L].toFixed(1));
+  qaSound.silence_before_payoff_s = Number((best / 10).toFixed(1));
+  qaSound.lufs_integrated = I != null ? Number(I.toFixed(1)) : null;
+  qaSound.loudness_range_lu = LRA != null ? Number(LRA.toFixed(1)) : null;
+  qaSound.true_peak_dbfs = TP != null ? Number(TP.toFixed(1)) : null;
+  qaSound.source_wav = path.relative(ROOT, SOUND_WAV).replace(/\\/g, '/');
   console.log(SOUND_WAV === SCORE_WAV ? '\nSOUND (the payoff window on the score without the voice: renders/audio-score.wav; loudness on the mix)' : '\nSOUND (mix: renders/audio.wav)');
   console.log(`  loudest 100ms window: ${(L / 10).toFixed(1)}s (${db[L].toFixed(1)} dBFS)${gift ? ` - ${L / 10 >= gift.t0 && L / 10 < gift.t1 ? 'in' : 'NOT in'} the payoff act ${gift.t0}-${gift.t1}s` : ''}`);
   console.log(`  silence before it: ${(best / 10).toFixed(1)}s at <= -40 dBFS${best ? ` ending ${((bestEnd + 1) / 10).toFixed(1)}s` : ''} in the 2s before (craft.md wants 0.5-4s when the story has a turn)`);
   console.log(`  loudness: ${I != null ? I.toFixed(1) + ' LUFS integrated' : 'n/a'}, range ${LRA != null ? LRA.toFixed(1) + ' LU' : 'n/a'}, true peak ${TP != null ? TP.toFixed(1) + ' dBFS' : 'n/a'} (phone target about -16 to -14 LUFS, peak <= -1)`);
 }
 // ---- dead beats: something new should happen every 2-4s; flag stretches where the picture barely changes
+let qaDeadBeats = {};
 {
   const step = Math.max(1, Math.round(T.fps / 4)), lag = Math.round(T.fps / 2), pts = [];
   for (let f = lag; f < nFrames; f += step) pts.push([f, frameDiff(f, f - lag)]);
@@ -372,6 +393,14 @@ if (fs.existsSync(WAV)) {
     const t = f / T.fps, still = d < thr && !held.some((a) => t >= a.t0 && t < a.t1);
     if (still && r0 == null) r0 = t; else if (!still && r0 != null) { if (t - r0 >= deadMax) runs.push([r0, t]); r0 = null; }
   }
+  qaDeadBeats = {
+    status: runs.length ? 'WARN' : 'PASS',
+    pass: runs.length === 0,
+    median_diff: Number(med.toFixed(2)),
+    threshold: Number(thr.toFixed(2)),
+    dead_max_s: deadMax,
+    stretches: runs.map(([a, b]) => ({ t0: Number(a.toFixed(2)), t1: Number(b.toFixed(2)), duration_s: Number((b - a).toFixed(2)) })),
+  };
   console.log(`\nDEAD BEATS (the picture's change over 0.5s, every ${(step / T.fps).toFixed(2)}s; median ${med.toFixed(2)}, "still" below ${thr.toFixed(2)}; silence acts are exempt)`);
   for (const [a, b] of runs) console.log(`  WARN  ${a.toFixed(2)}-${b.toFixed(2)}s: ${(b - a).toFixed(1)}s with nothing new on screen (deadMax ${deadMax}s) — add a move, a reveal or a cut`);
   console.log(`dead beats: ${runs.length ? 'WARN' : 'PASS'} (${runs.length} stretch${runs.length === 1 ? '' : 'es'} over ${deadMax}s)`);
@@ -383,3 +412,107 @@ if (fs.existsSync(WAV)) {
   console.log(r.status === 0 ? `PHONE SHEET: ${path.relative(ROOT, out)} (one frame a second at 360px wide — read every caption at this size)` : 'phone sheet failed');
 }
 console.log(`\nvideo: ${FW}x${FH}, ${nFrames} frames decoded`);
+
+// ---- write structured QA JSON + sync + ingest into canonical ledger
+const textSummary = summarizeTextCheck(TXT, PIECE.review?.textIgnore || []);
+fs.writeFileSync(path.join(REVIEW, 'textcheck.json'), JSON.stringify(textSummary, null, 2));
+
+const exportMetaPath = path.join(ROOT, 'renders', 'export-meta.json');
+const exportMeta = fs.existsSync(exportMetaPath) ? JSON.parse(fs.readFileSync(exportMetaPath, 'utf8')) : null;
+const loopDiffVal = Number(frameDiff(nFrames - 1, 0).toFixed(2));
+const typicalDiffVal = Number(avg(diff.slice(1, Math.min(40, nFrames))).toFixed(2));
+const pieceName = path.basename(ROOT);
+const maxCutErr = cutItems.length ? Math.max(...cutItems.map((c) => Math.abs(c.err_frames))) : 0;
+
+const reportObj = {
+  piece: pieceName,
+  title: PIECE.title || pieceName,
+  style: PIECE.style || null,
+  reviewed_at: new Date().toISOString(),
+  execution_id: EXEC_ID,
+  format: FORMAT || (PIECE.formats || [])[0] || `${FW}x${FH}`,
+  video_resolution: `${FW}x${FH}`,
+  frames_decoded: nFrames,
+  fps: T.fps,
+  bpm: T.bpm || 100,
+  overall_pass: Boolean(
+    allPass &&
+    morphsPass &&
+    textSummary.pass &&
+    blank.length === 0 &&
+    (!qaStoryArc || qaStoryArc.pass) &&
+    (!qaAnchor || qaAnchor.pass) &&
+    (!qaFormat || qaFormat.pass)
+  ),
+  checks: {
+    cuts: {
+      pass: allPass && morphsPass,
+      total: cutItems.length,
+      on_grid_count: cutItems.filter((c) => c.pass).length,
+      max_err_frames: maxCutErr,
+      items: cutItems,
+    },
+    pacing: {
+      hard_cuts: T.cuts.length,
+      cuts_last_5s: last5,
+      mean_segment_s: Number(avg(shotLens).toFixed(2)),
+      shortest_segment_s: Number(Math.min(...shotLens).toFixed(2)),
+      montage_steps: steps,
+    },
+    text: textSummary,
+    flat_frames: {
+      pass: blank.length === 0,
+      count: blank.length,
+      frames: blank,
+    },
+    frame_consistency: {
+      loop_diff: loopDiffVal,
+      typical_opening_diff: typicalDiffVal,
+    },
+    dead_beats: qaDeadBeats,
+    sound: qaSound,
+    ...(qaStoryArc ? { story_arc: qaStoryArc } : {}),
+    ...(qaAnchor ? { anchor: qaAnchor } : {}),
+    ...(qaFormat ? { format: qaFormat } : {}),
+  },
+  render_performance: exportMeta ? {
+    ms_per_frame: exportMeta.ms_per_frame,
+    export_duration_s: exportMeta.export_duration_s,
+    frames_duration_s: exportMeta.frames_duration_s,
+    gpu_requested: exportMeta.gpu_requested,
+  } : null,
+  artifacts: {
+    video: `/pieces/${pieceName}/final.mp4`,
+    phone_sheet: `/pieces/${pieceName}/phone.jpg`,
+  },
+};
+const reportPath = path.join(REVIEW, 'report.json');
+fs.writeFileSync(reportPath, JSON.stringify(reportObj, null, 2));
+console.log(`QA REPORT: ${path.relative(ROOT, reportPath)} (overall ${reportObj.overall_pass ? 'PASS' : 'FAIL'})`);
+
+// Sync review report + phone sheet to dashboard/public/pieces/<piece>
+try {
+  const pubDir = path.resolve(ROOT, '..', '..', 'dashboard', 'public', 'pieces', pieceName);
+  if (fs.existsSync(path.resolve(ROOT, '..', '..', 'dashboard', 'public'))) {
+    fs.mkdirSync(pubDir, { recursive: true });
+    for (const fname of ['phone.jpg', 'report.json', 'textcheck.json']) {
+      const s = path.join(REVIEW, fname);
+      if (fs.existsSync(s)) fs.copyFileSync(s, path.join(pubDir, fname));
+    }
+    const vidSrc = path.join(ROOT, 'renders', 'final.mp4');
+    if (fs.existsSync(vidSrc) && !fs.existsSync(path.join(pubDir, 'final.mp4'))) {
+      fs.copyFileSync(vidSrc, path.join(pubDir, 'final.mp4'));
+    }
+  }
+} catch {}
+
+// Persist into canonical execution/qa ledger via execution/qa_ingest.py
+try {
+  const ingestScript = path.resolve(REPO, 'execution', 'qa_ingest.py');
+  if (fs.existsSync(ingestScript)) {
+    const pyArgs = [ingestScript, '--report', reportPath];
+    if (EXEC_ID) pyArgs.push('--execution-id', EXEC_ID);
+    const pyBin = process.env.JACK_PYTHON_BIN || process.env.PYTHON_BIN || 'python';
+    spawnSync(pyBin, pyArgs, { encoding: 'utf8' });
+  }
+} catch {}

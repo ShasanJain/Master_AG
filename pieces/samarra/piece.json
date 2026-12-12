@@ -1,0 +1,16 @@
+{
+  "name": "samarra",
+  "title": "Appointment in Samarra",
+  "format": { "width": 1080, "height": 1920, "fps": 24, "bpm": 108, "duration": 50.0, "frames": 1200 },
+  "storyFormat": "morph-chain (4 eras, 3 shape morphs)",
+  "style": "crosshatch",
+  "voice": {
+    "file": "voice/voice.wav",
+    "music": -14,
+    "gain": 0
+  },
+  "review": {
+    "safe": { "top": 240, "bottom": 420, "right": 140 },
+    "refs": {}
+  }
+}

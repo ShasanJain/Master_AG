@@ -1,24 +1,17 @@
 import { NextResponse } from 'next/server';
-import { exec } from 'child_process';
-import path from 'path';
+import { runPythonJson } from '@/lib/python';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  return new Promise<Response>((resolve) => {
-    const scriptPath = path.resolve(process.cwd(), '../execution/log_manager.py');
-    exec(`python "${scriptPath}" --mode terminal`, { maxBuffer: 1024 * 1024 * 10 }, (error, stdout, stderr) => {
-      if (error) {
-        console.error("Terminal Manager Error:", error);
-        resolve(NextResponse.json({ output: `Error executing Python terminal manager: ${error.message}` }));
-        return;
-      }
-      try {
-        const result = JSON.parse(stdout);
-        resolve(NextResponse.json(result));
-      } catch (parseErr) {
-        resolve(NextResponse.json({ output: `Error parsing terminal output: ${parseErr}\n\nRaw: ${stdout}` }));
-      }
+  try {
+    const result = await runPythonJson<{ output: string }>('log_manager.py', ['--mode', 'terminal'], {
+      timeoutMs: 10000,
     });
-  });
+    return NextResponse.json(result);
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error('Terminal Manager Error:', msg);
+    return NextResponse.json({ error: msg }, { status: 500 });
+  }
 }

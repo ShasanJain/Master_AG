@@ -1,95 +1,126 @@
-import os
-import json
-import time
 import argparse
-import random
+import json
+import sys
 
-BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-LOGS_PATH = os.path.join(BASE_DIR, "data", "mission_logs.json")
+from execution_ledger import (
+    create_execution,
+    query_executions,
+    record_event,
+    update_execution,
+)
 
-def get_logs():
-    if not os.path.exists(LOGS_PATH):
-        return []
-    try:
-        with open(LOGS_PATH, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    except Exception:
-        return []
-
-def write_log(payload_str):
-    try:
-        new_log = json.loads(payload_str)
-        logs = get_logs()
-        
-        # Generate ID and timestamp if not provided
-        log_entry = {
-            "id": new_log.get("id", f"0x{hex(random.randint(0, 65535))[2:].upper().zfill(4)}"),
-            "timestamp": new_log.get("timestamp", time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime())),
-            **new_log
-        }
-        
-        logs.append(log_entry)
-        
-        os.makedirs(os.path.dirname(LOGS_PATH), exist_ok=True)
-        with open(LOGS_PATH, 'w', encoding='utf-8') as f:
-            json.dump(logs, f, indent=2)
-            
-        return log_entry
-    except Exception as e:
-        return {"error": str(e)}
 
 def format_terminal():
-    logs = get_logs()
-    
-    # Simulate raw terminal trace from JSON data
-    terminal_output = "Jack-Prime OS v2.0.4 [Terminal Emulation]\n==============================================\n"
-    
-    # Show first 15 logs (oldest first or newest first depending on how you slice it)
-    # The Next.js API sliced 0-15 and displayed them
-    for log in logs[:15]:
+    res = query_executions(range_key="all", limit=20)
+    logs = list(reversed(res["records"][:15]))
+    terminal_output = "Jack-Prime Execution Ledger [Canonical Stream]\n================================================\n"
+
+    if not logs:
+        terminal_output += "[No execution records recorded yet]\n"
+        return {"output": terminal_output}
+
+    for log in logs:
         timestamp = log.get("timestamp", "")
-        agent = log.get("agent", "SYSTEM")
-        skill = log.get("skill", "UNKNOWN")
-        status = log.get("status", "OK")
-        
-        terminal_output += f"[{timestamp}] [{agent}] EXEC {skill} -> {status}\n"
-        
-        details = log.get("details", "")
-        if details:
-            try:
-                # Try to parse details if it's a JSON string
-                det = json.loads(details)
-                if isinstance(det, dict):
-                    for k, v in det.items():
-                        terminal_output += f"  ├─ {k}: {v}\n"
-                else:
-                    terminal_output += f"  ├─ {details}\n"
-            except:
-                terminal_output += f"  ├─ {details}\n"
-                
+        agent = log.get("agent") or "SYSTEM"
+        skill = log.get("skill") or "UNKNOWN"
+        status = log.get("status") or "UNRECORDED"
+        val = log.get("validation_status") or "UNVERIFIED"
+        eid = log.get("execution_id")
+
+        terminal_output += f"[{timestamp}] [{eid}] [{agent}] {skill} -> EXEC:{status} VAL:{val}\n"
+        if log.get("error_message"):
+            terminal_output += f"  ├─ error: {log['error_message']}\n"
+        elif log.get("duration_ms") is not None:
+            terminal_output += f"  ├─ duration_ms: {log['duration_ms']}\n"
+
     terminal_output += "\n[Awaiting next instruction...]\n"
     return {"output": terminal_output}
 
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["read", "write", "terminal"], required=True, help="Mode of operation")
-    parser.add_argument("--payload", type=str, help="JSON payload for write mode")
-    
+    parser = argparse.ArgumentParser(description="Jack Canonical Mission & Execution Log Manager")
+    parser.add_argument("--mode", choices=["read", "write", "update", "event", "terminal"], required=True)
+    parser.add_argument("--payload", type=str, help="JSON payload for write/update/event")
+    parser.add_argument("--range", default="all", choices=["24h", "7d", "30d", "all"])
+    parser.add_argument("--status", default=None)
+    parser.add_argument("--agent", default=None)
+    parser.add_argument("--skill", default=None)
+    parser.add_argument("--search", default=None)
+    parser.add_argument("--limit", type=int, default=200)
     args = parser.parse_args()
-    
+
     if args.mode == "read":
-        # The Next.js API reversed the logs (newest first)
-        logs = get_logs()
-        logs.reverse()
-        print(json.dumps(logs))
-        
+        data = query_executions(
+            range_key=args.range,
+            status=args.status,
+            agent=args.agent,
+            skill=args.skill,
+            search=args.search,
+            limit=args.limit,
+        )
+        print(json.dumps(data["records"]))
+
     elif args.mode == "write":
         if not args.payload:
             print(json.dumps({"error": "Missing payload"}))
-        else:
-            res = write_log(args.payload)
-            print(json.dumps(res))
-            
+            sys.exit(1)
+        payload = json.loads(args.payload)
+        created = create_execution(
+            mission_name=payload.get("mission_name") or payload.get("mission"),
+            user_command=payload.get("user_command") or payload.get("command"),
+            agent_name=payload.get("agent_name") or payload.get("agent"),
+            skill_name=payload.get("skill_name") or payload.get("skill"),
+            model=payload.get("model"),
+            provider=payload.get("provider"),
+            status=payload.get("status") or "QUEUED",
+            parent_execution_id=payload.get("parent_execution_id"),
+            attempt_number=int(payload.get("attempt_number") or 1),
+            retry_count=int(payload.get("retry_count") or 0),
+            validation_status=payload.get("validation_status") or "UNVERIFIED",
+            metadata=payload.get("metadata"),
+            execution_id=payload.get("execution_id") or payload.get("id"),
+        )
+        print(json.dumps(created))
+
+    elif args.mode == "update":
+        if not args.payload:
+            print(json.dumps({"error": "Missing payload"}))
+            sys.exit(1)
+        payload = json.loads(args.payload)
+        eid = payload.get("execution_id") or payload.get("id")
+        if not eid:
+            print(json.dumps({"error": "Missing execution_id"}))
+            sys.exit(1)
+        updated = update_execution(
+            execution_id=eid,
+            status=payload.get("status"),
+            end_time=payload.get("end_time"),
+            duration_ms=payload.get("duration_ms"),
+            prompt_tokens=payload.get("prompt_tokens"),
+            completion_tokens=payload.get("completion_tokens"),
+            model=payload.get("model"),
+            provider=payload.get("provider"),
+            error_message=payload.get("error_message"),
+            output_location=payload.get("output_location"),
+            validation_status=payload.get("validation_status"),
+            retry_count=payload.get("retry_count"),
+            metadata=payload.get("metadata"),
+            event_type=payload.get("event_type"),
+        )
+        print(json.dumps(updated or {"error": "Execution not found"}))
+
+    elif args.mode == "event":
+        if not args.payload:
+            print(json.dumps({"error": "Missing payload"}))
+            sys.exit(1)
+        payload = json.loads(args.payload)
+        record_event(
+            execution_id=payload["execution_id"],
+            event_type=payload["event_type"],
+            actor=payload.get("actor"),
+            details=payload.get("details"),
+        )
+        print(json.dumps({"ok": True}))
+
     elif args.mode == "terminal":
-        res = format_terminal()
-        print(json.dumps(res))
+        print(json.dumps(format_terminal()))

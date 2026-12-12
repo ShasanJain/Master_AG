@@ -1,0 +1,42 @@
+{
+  "name": "damocles",
+  "title": "The Sword of Damocles",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "bpm": 96,
+    "duration": 42,
+    "frames": 1008
+  },
+  "voice": {
+    "file": "voice/voice.wav",
+    "music": -16
+  },
+  "music": {
+    "file": "audio/track.wav",
+    "start": 0.0,
+    "gain": 0,
+    "fade": 1.0
+  },
+  "storyFormat": "morph chain (4 acts)",
+  "style": "cut-paper",
+  "review": {
+    "safe": {
+      "top": 240,
+      "bottom": 420,
+      "right": 140
+    },
+    "refs": {}
+  },
+  "narration": [
+    { "t0": 0.8, "t1": 5.47, "text": "In ancient Syracuse, the courtier Damocles envied the tyrant Dionysius." },
+    { "t0": 5.92, "t1": 10.79, "text": "No mortal is more fortunate than you, my King! Your bliss is absolute!" },
+    { "t0": 11.45, "t1": 17.52, "text": "Since my life delights you so, Damocles... take my throne. Taste this fortune yourself." },
+    { "t0": 18.07, "t1": 21.98, "text": "Dressed in royal purple, Damocles reclined amidst pure luxury." },
+    { "t0": 22.58, "t1": 26.95, "text": "Then he looked up. Above his head hung a glistening broadsword..." },
+    { "t0": 27.35, "t1": 30.41, "text": "...suspended from the ceiling by a single strand of horsehair." },
+    { "t0": 31.11, "t1": 34.45, "text": "Release me! I no longer wish to be fortunate!" },
+    { "t0": 34.95, "t1": 40.37, "text": "Such is the life of a king. There is no joy where mortal danger forever looms." }
+  ]
+}

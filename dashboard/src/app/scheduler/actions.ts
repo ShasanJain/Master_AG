@@ -2,10 +2,8 @@
 
 import fs from 'fs';
 import path from 'path';
-import { exec, spawn } from 'child_process';
-import { promisify } from 'util';
-
-const execAsync = promisify(exec);
+import { execFile } from 'child_process';
+import { resolvePythonBin } from '@/lib/python';
 
 const BASE_DIR = path.resolve(process.cwd(), '..');
 const CONFIG_FILE = path.join(BASE_DIR, 'config', 'schedule.json');
@@ -73,8 +71,36 @@ export async function triggerTaskImmediately(taskId: string): Promise<{ success:
       return { success: false, message: 'Task not found.' };
     }
 
-    // Run asynchronously
-    exec(task.command, { cwd: BASE_DIR }, (err, stdout, stderr) => {
+    // Explicit execution policy: only allowlisted python/node invocations without shell metacharacters
+    const raw = (task.command || '').trim();
+    if (!raw || /[;&|><`$()]/.test(raw)) {
+      return { success: false, message: 'Blocked scheduled command violating execution policy.' };
+    }
+    const parts = raw.split(/\s+/);
+    const runner = parts[0].toLowerCase();
+    const scriptArg = parts[1];
+    if (!scriptArg) {
+      return { success: false, message: 'Scheduled command missing script target.' };
+    }
+    const isPython = runner === 'python' || runner === 'python3' || runner === 'py';
+    const isNode = runner === 'node';
+    if (!isPython && !isNode) {
+      return { success: false, message: `Disallowed runner '${parts[0]}' in scheduled task.` };
+    }
+    const resolvedTarget = path.resolve(BASE_DIR, scriptArg);
+    const relTarget = path.relative(BASE_DIR, resolvedTarget);
+    const topDir = relTarget.split(path.sep)[0];
+    if (
+      relTarget.startsWith('..') ||
+      path.isAbsolute(relTarget) ||
+      !['execution', 'ops', 'skills', 'scripts'].includes(topDir) ||
+      !fs.existsSync(resolvedTarget)
+    ) {
+      return { success: false, message: 'Scheduled script must exist inside execution/, ops/, skills/, or scripts/.' };
+    }
+
+    const bin = isPython ? resolvePythonBin() : 'node';
+    execFile(bin, [resolvedTarget, ...parts.slice(2)], { cwd: BASE_DIR, timeout: 120000, windowsHide: true }, (err, _stdout, stderr) => {
       const now = new Date().toISOString();
       const statusLog = err 
         ? `[ERROR] Manual trigger of task [${taskId}] failed: ${stderr || err.message}` 
@@ -88,8 +114,8 @@ export async function triggerTaskImmediately(taskId: string): Promise<{ success:
     });
 
     return { success: true, message: `Task [${taskId}] triggered in background.` };
-  } catch (error: any) {
-    return { success: false, message: error.message };
+  } catch (error) {
+    return { success: false, message: error instanceof Error ? error.message : 'Trigger failed' };
   }
 }
 
@@ -103,6 +129,11 @@ export async function startRalphLoop(config: RalphConfig): Promise<{ success: bo
   try {
     if (!fs.existsSync(RALPH_DIR)) {
       fs.mkdirSync(RALPH_DIR, { recursive: true });
+    }
+
+    const safeIterations = Math.max(1, Math.min(20, Math.floor(Number(config.maxIterations) || 1)));
+    if (!/^[\w./-]{1,128}$/.test(config.branchName || '')) {
+      return { success: false, message: 'Invalid branch name for Ralph loop.' };
     }
 
     // Write prd.json
@@ -120,20 +151,21 @@ export async function startRalphLoop(config: RalphConfig): Promise<{ success: bo
     // Write starting log
     fs.writeFileSync(RALPH_LOG, `[${new Date().toISOString()}] Started Ralph Autonomous Loop. Target branch: ${config.branchName}\n`, 'utf8');
 
-    // Run the ralph loop script in background
-    const command = `powershell.exe -ExecutionPolicy Bypass -Command "
-      for ($i = 1; $i -le ${config.maxIterations}; $i++) {
-        Add-Content '${RALPH_LOG}' '==================================================='
-        Add-Content '${RALPH_LOG}' '  Ralph Iteration $i of ${config.maxIterations}'
-        Add-Content '${RALPH_LOG}' '==================================================='
-        # Execute run (can use claude, gemini, etc.)
-        # For simulation/actual execution
+    const psScript = `
+      for ($i = 1; $i -le ${safeIterations}; $i++) {
+        Add-Content '${RALPH_LOG.replace(/'/g, "''")}' '==================================================='
+        Add-Content '${RALPH_LOG.replace(/'/g, "''")}' "  Ralph Iteration $i of ${safeIterations}"
+        Add-Content '${RALPH_LOG.replace(/'/g, "''")}' '==================================================='
         Start-Sleep -Seconds 3
-        Add-Content '${RALPH_LOG}' 'Finished Iteration $i successfully.'
+        Add-Content '${RALPH_LOG.replace(/'/g, "''")}' "Finished Iteration $i successfully."
       }
-    "`;
+    `;
 
-    exec(command, { cwd: BASE_DIR });
+    execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', psScript], {
+      cwd: BASE_DIR,
+      timeout: 120000,
+      windowsHide: true,
+    });
 
     return { success: true, message: 'Ralph Autonomous Agent Loop started in background.' };
   } catch (error: any) {

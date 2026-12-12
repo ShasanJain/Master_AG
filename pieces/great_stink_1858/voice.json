@@ -1,0 +1,257 @@
+{
+  "duration": 20.0,
+  "lines": [
+    {
+      "start": 0.0,
+      "end": 3.92,
+      "text": "In the scorching summer of 1858, London had a deadly problem:"
+    },
+    {
+      "start": 4.26,
+      "end": 6.04,
+      "text": "The River Thames was cooking in sewage."
+    },
+    {
+      "start": 7.0,
+      "end": 10.82,
+      "text": "The stench panicked Parliament into passing a sewer bill in just 18 days."
+    },
+    {
+      "start": 11.62,
+      "end": 14.8,
+      "text": "Engineer Joseph Bazalgette built 1,100 miles of brick tunnels\u2014"
+    },
+    {
+      "start": 14.8,
+      "end": 16.5,
+      "text": "And saved the city."
+    }
+  ],
+  "words": [
+    {
+      "word": "In",
+      "start": 0.0,
+      "end": 0.36
+    },
+    {
+      "word": "the",
+      "start": 0.36,
+      "end": 0.54
+    },
+    {
+      "word": "scorching",
+      "start": 0.54,
+      "end": 0.92
+    },
+    {
+      "word": "summer",
+      "start": 0.92,
+      "end": 1.2
+    },
+    {
+      "word": "of",
+      "start": 1.2,
+      "end": 1.48
+    },
+    {
+      "word": "1858",
+      "start": 1.48,
+      "end": 2.4
+    },
+    {
+      "word": "London",
+      "start": 2.4,
+      "end": 2.88
+    },
+    {
+      "word": "had",
+      "start": 2.88,
+      "end": 3.12
+    },
+    {
+      "word": "a",
+      "start": 3.12,
+      "end": 3.28
+    },
+    {
+      "word": "deadly",
+      "start": 3.28,
+      "end": 3.48
+    },
+    {
+      "word": "problem,",
+      "start": 3.48,
+      "end": 3.92
+    },
+    {
+      "word": "the",
+      "start": 4.26,
+      "end": 4.4
+    },
+    {
+      "word": "river",
+      "start": 4.4,
+      "end": 4.6
+    },
+    {
+      "word": "Thames",
+      "start": 4.6,
+      "end": 4.84
+    },
+    {
+      "word": "was",
+      "start": 4.84,
+      "end": 5.14
+    },
+    {
+      "word": "cooking",
+      "start": 5.14,
+      "end": 5.32
+    },
+    {
+      "word": "in",
+      "start": 5.32,
+      "end": 5.62
+    },
+    {
+      "word": "sewage.",
+      "start": 5.62,
+      "end": 6.04
+    },
+    {
+      "word": "The",
+      "start": 7.0,
+      "end": 7.06
+    },
+    {
+      "word": "stench",
+      "start": 7.06,
+      "end": 7.34
+    },
+    {
+      "word": "panicked",
+      "start": 7.34,
+      "end": 7.7
+    },
+    {
+      "word": "parliament",
+      "start": 7.7,
+      "end": 8.04
+    },
+    {
+      "word": "into",
+      "start": 8.04,
+      "end": 8.36
+    },
+    {
+      "word": "passing",
+      "start": 8.36,
+      "end": 8.62
+    },
+    {
+      "word": "a",
+      "start": 8.62,
+      "end": 8.9
+    },
+    {
+      "word": "sewer",
+      "start": 8.9,
+      "end": 9.1
+    },
+    {
+      "word": "bill",
+      "start": 9.1,
+      "end": 9.32
+    },
+    {
+      "word": "in",
+      "start": 9.32,
+      "end": 9.52
+    },
+    {
+      "word": "just",
+      "start": 9.52,
+      "end": 9.72
+    },
+    {
+      "word": "18",
+      "start": 9.72,
+      "end": 10.06
+    },
+    {
+      "word": "days.",
+      "start": 10.06,
+      "end": 10.82
+    },
+    {
+      "word": "Engineer",
+      "start": 11.62,
+      "end": 11.84
+    },
+    {
+      "word": "Joseph",
+      "start": 11.84,
+      "end": 12.3
+    },
+    {
+      "word": "Basil",
+      "start": 12.3,
+      "end": 12.56
+    },
+    {
+      "word": "get",
+      "start": 12.56,
+      "end": 12.86
+    },
+    {
+      "word": "built",
+      "start": 12.86,
+      "end": 13.12
+    },
+    {
+      "word": "1100",
+      "start": 13.12,
+      "end": 13.62
+    },
+    {
+      "word": "miles",
+      "start": 13.62,
+      "end": 14.02
+    },
+    {
+      "word": "of",
+      "start": 14.02,
+      "end": 14.28
+    },
+    {
+      "word": "brick",
+      "start": 14.28,
+      "end": 14.5
+    },
+    {
+      "word": "tunnels",
+      "start": 14.5,
+      "end": 14.8
+    },
+    {
+      "word": "and",
+      "start": 14.8,
+      "end": 15.44
+    },
+    {
+      "word": "save",
+      "start": 15.44,
+      "end": 15.68
+    },
+    {
+      "word": "the",
+      "start": 15.68,
+      "end": 15.92
+    },
+    {
+      "word": "city.",
+      "start": 15.92,
+      "end": 16.12
+    }
+  ]
+}

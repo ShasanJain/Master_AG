@@ -1,0 +1,12 @@
+{
+  "piece": "iphone_duo",
+  "exported_at": "2026-12-12T07:30:48.666Z",
+  "frames": 1140,
+  "fps": 24,
+  "width": 1080,
+  "height": 1920,
+  "gpu_requested": true,
+  "frames_duration_s": 19.16,
+  "ms_per_frame": 16.8,
+  "export_duration_s": 65.12
+}

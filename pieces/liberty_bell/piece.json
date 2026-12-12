@@ -1,0 +1,26 @@
+{
+  "name": "liberty_bell",
+  "title": "Why Did Craftsmen Widen the Crack in the Liberty Bell?",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "bpm": 120,
+    "duration": 30.5,
+    "frames": 732
+  },
+  "storyFormat": "beat-cut (7 shots)",
+  "style": "tech_cad_3d",
+  "voice": {
+    "file": "voice/voice.wav",
+    "music": -14
+  },
+  "review": {
+    "safe": {
+      "top": 240,
+      "bottom": 420,
+      "right": 140
+    },
+    "refs": {}
+  }
+}

@@ -1,66 +1,58 @@
-import { NextResponse } from 'next/server';
-import { exec } from 'child_process';
-import path from 'path';
+import { NextRequest, NextResponse } from 'next/server';
+import { runPythonJson } from '@/lib/python';
 
-let cachedLogs: any = null;
+let cachedLogs: unknown = null;
 let lastFetchedLogsTime = 0;
-const CACHE_LOGS_TTL_MS = 3000;
-const PYTHON_BIN = 'C:\\Users\\swaya\\AppData\\Local\\Programs\\Python\\Python312\\python.exe';
+let cachedKey = '';
+const CACHE_LOGS_TTL_MS = 2000;
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const sp = req.nextUrl.searchParams;
+  const range = sp.get('range') || 'all';
+  const status = sp.get('status')?.trim();
+  const agent = sp.get('agent')?.trim();
+  const skill = sp.get('skill')?.trim();
+  const search = sp.get('search')?.trim();
+  const cacheKey = `${range}|${status || ''}|${agent || ''}|${skill || ''}|${search || ''}`;
+
   const now = Date.now();
-  if (cachedLogs && (now - lastFetchedLogsTime < CACHE_LOGS_TTL_MS)) {
+  if (cachedLogs && cachedKey === cacheKey && now - lastFetchedLogsTime < CACHE_LOGS_TTL_MS) {
     return NextResponse.json(cachedLogs);
   }
 
-  return new Promise<Response>((resolve) => {
-    const scriptPath = path.resolve(process.cwd(), '../execution/log_manager.py');
-    exec(`"${PYTHON_BIN}" "${scriptPath}" --mode read`, { maxBuffer: 1024 * 1024 * 10 }, (error, stdout, stderr) => {
-      if (error) {
-        console.error("Log Manager Read Error:", error);
-        resolve(NextResponse.json({ error: 'Failed to read logs via Python' }, { status: 500 }));
-        return;
-      }
-      try {
-        const logs = JSON.parse(stdout);
-        cachedLogs = logs;
-        lastFetchedLogsTime = now;
-        resolve(NextResponse.json(logs));
-      } catch (parseErr) {
-        resolve(NextResponse.json({ error: 'Failed to parse python logs' }, { status: 500 }));
-      }
-    });
-  });
+  const args = ['--mode', 'read', '--range', ['24h', '7d', '30d', 'all'].includes(range) ? range : 'all'];
+  if (status) args.push('--status', status);
+  if (agent) args.push('--agent', agent);
+  if (skill) args.push('--skill', skill);
+  if (search) args.push('--search', search);
+
+  try {
+    const logs = await runPythonJson('log_manager.py', args, { timeoutMs: 10000 });
+    cachedLogs = logs;
+    cachedKey = cacheKey;
+    lastFetchedLogsTime = now;
+    return NextResponse.json(logs);
+  } catch (error) {
+    console.error('Log Manager Read Error:', error);
+    return NextResponse.json({ error: 'Failed to read logs via Python' }, { status: 500 });
+  }
 }
 
 export async function POST(request: Request) {
   try {
     const newLog = await request.json();
-    return new Promise<Response>((resolve) => {
-      const scriptPath = path.resolve(process.cwd(), '../execution/log_manager.py');
-      const safePayload = JSON.stringify(newLog).replace(/"/g, '\\"');
-      
-      exec(`"${PYTHON_BIN}" "${scriptPath}" --mode write --payload "${safePayload}"`, { maxBuffer: 1024 * 1024 * 10 }, (error, stdout, stderr) => {
-        if (error) {
-          console.error("Log Manager Write Error:", error);
-          resolve(NextResponse.json({ error: 'Failed to write log via Python' }, { status: 500 }));
-          return;
-        }
-        try {
-          const logEntry = JSON.parse(stdout);
-          if (logEntry.error) {
-            resolve(NextResponse.json({ error: logEntry.error }, { status: 500 }));
-          } else {
-            // Invalidate read cache
-            cachedLogs = null;
-            resolve(NextResponse.json(logEntry));
-          }
-        } catch (parseErr) {
-          resolve(NextResponse.json({ error: 'Failed to parse write response' }, { status: 500 }));
-        }
-      });
-    });
+    const logEntry = await runPythonJson<{ error?: string }>(
+      'log_manager.py',
+      ['--mode', 'write', '--payload', JSON.stringify(newLog)],
+      { timeoutMs: 10000 }
+    );
+    if (logEntry.error) {
+      return NextResponse.json({ error: logEntry.error }, { status: 500 });
+    }
+    cachedLogs = null;
+    return NextResponse.json(logEntry);
   } catch (error) {
+    console.error('Log Manager Write Error:', error);
     return NextResponse.json({ error: 'Failed to process request' }, { status: 500 });
   }
 }

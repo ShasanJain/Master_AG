@@ -1,0 +1,217 @@
+{
+  "piece": "galveston_lift",
+  "title": "Galveston Grade Raising",
+  "style": "explainer_2d",
+  "reviewed_at": "2026-12-10T15:37:03.276Z",
+  "execution_id": null,
+  "format": "1080x1920",
+  "video_resolution": "1080x1920",
+  "frames_decoded": 754,
+  "fps": 24,
+  "bpm": 120,
+  "overall_pass": true,
+  "checks": {
+    "cuts": {
+      "pass": true,
+      "total": 14,
+      "on_grid_count": 14,
+      "max_err_frames": 0,
+      "items": [
+        {
+          "index": 1,
+          "cut_t": 2.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 77.16,
+          "peak_note": "f60 ok",
+          "shot_change": "shot 1 -> 2",
+          "pass": true
+        },
+        {
+          "index": 2,
+          "cut_t": 4,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 99.36,
+          "peak_note": "f96 ok",
+          "shot_change": "shot 2 -> 3",
+          "pass": true
+        },
+        {
+          "index": 3,
+          "cut_t": 6,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 108.48,
+          "peak_note": "f144 ok",
+          "shot_change": "shot 3 -> 4",
+          "pass": true
+        },
+        {
+          "index": 4,
+          "cut_t": 8.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 96.48,
+          "peak_note": "f198 ok",
+          "shot_change": "shot 4 -> 5",
+          "pass": true
+        },
+        {
+          "index": 5,
+          "cut_t": 10.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 157.03,
+          "peak_note": "f246 ok",
+          "shot_change": "shot 5 -> 6",
+          "pass": true
+        },
+        {
+          "index": 6,
+          "cut_t": 12,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 38.46,
+          "peak_note": "f288 ok",
+          "shot_change": "shot 6 -> 7",
+          "pass": true
+        },
+        {
+          "index": 7,
+          "cut_t": 14.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 183.44,
+          "peak_note": "f342 ok",
+          "shot_change": "shot 7 -> 8",
+          "pass": true
+        },
+        {
+          "index": 8,
+          "cut_t": 16,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 119.92,
+          "peak_note": "f384 ok",
+          "shot_change": "shot 8 -> 9",
+          "pass": true
+        },
+        {
+          "index": 9,
+          "cut_t": 18.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 116.75,
+          "peak_note": "f444 ok",
+          "shot_change": "shot 9 -> 10",
+          "pass": true
+        },
+        {
+          "index": 10,
+          "cut_t": 20.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 100.03,
+          "peak_note": "f492 ok",
+          "shot_change": "shot 10 -> 11",
+          "pass": true
+        },
+        {
+          "index": 11,
+          "cut_t": 22.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 45.72,
+          "peak_note": "f534 ok",
+          "shot_change": "shot 11 -> 12",
+          "pass": true
+        },
+        {
+          "index": 12,
+          "cut_t": 24.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 69.67,
+          "peak_note": "f582 ok",
+          "shot_change": "shot 12 -> 13",
+          "pass": true
+        },
+        {
+          "index": 13,
+          "cut_t": 26.25,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 71.32,
+          "peak_note": "f630 ok",
+          "shot_change": "shot 13 -> 14",
+          "pass": true
+        },
+        {
+          "index": 14,
+          "cut_t": 28.5,
+          "grid": "8th",
+          "err_frames": 0,
+          "delta_at_cut": 72.45,
+          "peak_note": "f684 ok",
+          "shot_change": "shot 14 -> 15",
+          "pass": true
+        }
+      ]
+    },
+    "pacing": {
+      "hard_cuts": 14,
+      "cuts_last_5s": 1,
+      "mean_segment_s": 2.09,
+      "shortest_segment_s": 1.5,
+      "montage_steps": 0
+    },
+    "text": {
+      "checked_at": "2026-12-10T15:37:03.274Z",
+      "frames_sampled": 141,
+      "pass": true,
+      "cut_off_count": 0,
+      "overlap_count": 0,
+      "safe_zone_warning_count": 0,
+      "ignored_count": 0,
+      "issues": []
+    },
+    "flat_frames": {
+      "pass": true,
+      "count": 0,
+      "frames": []
+    },
+    "frame_consistency": {
+      "loop_diff": 32.23,
+      "typical_opening_diff": 1.41
+    },
+    "dead_beats": {
+      "status": "PASS",
+      "pass": true,
+      "median_diff": 9.74,
+      "threshold": 2.43,
+      "dead_max_s": 3,
+      "stretches": []
+    },
+    "sound": {
+      "loudest_window_t": 28.5,
+      "loudest_window_dbfs": -8.5,
+      "silence_before_payoff_s": 0,
+      "lufs_integrated": -14.9,
+      "loudness_range_lu": 2.5,
+      "true_peak_dbfs": -3.8,
+      "source_wav": "renders/audio-score.wav"
+    },
+    "story_arc": {
+      "pass": true,
+      "rules_passed": 0,
+      "rules_total": 0,
+      "rules": []
+    }
+  },
+  "render_performance": null,
+  "artifacts": {
+    "video": "/pieces/galveston_lift/final.mp4",
+    "phone_sheet": "/pieces/galveston_lift/phone.jpg"
+  }
+}

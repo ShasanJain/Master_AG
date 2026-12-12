@@ -1,45 +1,38 @@
 import { NextResponse } from 'next/server';
-import { exec } from 'child_process';
-import path from 'path';
+import { isSafeExternalHttpUrl, runPythonText } from '@/lib/python';
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { url } = body;
 
-    if (!url) {
+    if (!url || typeof url !== 'string') {
       return NextResponse.json({ error: 'URL is required' }, { status: 400 });
     }
+    if (!isSafeExternalHttpUrl(url)) {
+      return NextResponse.json(
+        { error: 'URL must be a public http:// or https:// address' },
+        { status: 400 }
+      );
+    }
 
-    const cwd = path.join(process.cwd(), '..');
-    
-    return new Promise<Response>((resolve) => {
-      exec(`python execution/seo_analyzer.py --url "${url}"`, { cwd }, (error, stdout, stderr) => {
-        if (error) {
-          console.error(`SEO Analyzer Error: ${error.message}`);
-          
-          try {
-            const errorJson = JSON.parse(stdout);
-            if (errorJson.error) {
-               return resolve(NextResponse.json({ error: errorJson.error }, { status: 500 }));
-            }
-          } catch(e) {}
-          
-          resolve(NextResponse.json({ error: error.message, details: stderr }, { status: 500 }));
-          return;
-        }
-
-        try {
-          const result = JSON.parse(stdout);
-          resolve(NextResponse.json({ success: true, result }));
-        } catch (parseError) {
-          console.error('JSON Parse Error:', parseError, stdout);
-          resolve(NextResponse.json({ error: 'Invalid response from execution engine', details: stdout }, { status: 500 }));
-        }
-      });
+    const { stdout } = await runPythonText('execution/seo_analyzer.py', ['--url', url], {
+      timeoutMs: 60000,
     });
 
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    try {
+      const result = JSON.parse(stdout);
+      return NextResponse.json({ success: true, result });
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid response from execution engine', details: stdout },
+        { status: 500 }
+      );
+    }
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'SEO analysis failed' },
+      { status: 500 }
+    );
   }
 }

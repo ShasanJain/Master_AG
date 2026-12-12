@@ -30,6 +30,43 @@ const camMix = (a, b, u) => ({ z: lerp(a.z, b.z, u), tx: lerp(a.tx, b.tx, u), ty
 function push(t, a, b, cam, oa, ob) { let u = EZ.io(seg(t, a, b)); if (oa != null) u *= 1 - EZ.io(seg(t, oa, ob)); return u > 0 ? camMix(CAM0, camOf(cam), u) : null; }
 // a zoom bump on every beat from t0, centred on point p (the hero keeps its screen spot)
 function bump(t, t0, p, amt = 0.3, every = 0.5) { return camOf({ z: 1 + amt * Math.exp(-mod(t - t0, every) * 7), p, to: p }); }
+// smooth camera pan from world point p0 to p1 over [a, b]
+function pan(t, a, b, p0, p1, z = 1, to = [W / 2, H / 2]) {
+  const u = EZ.io(seg(t, a, b));
+  return camOf({ z: typeof z === 'number' ? z : lerp(z[0], z[1], u), p: [lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u)], to });
+}
+// smooth continuous zoom in / out centered on point p
+function zoom(t, a, b, z0, z1, p = [W / 2, H / 2], to = [W / 2, H / 2]) {
+  const u = EZ.io(seg(t, a, b));
+  return camOf({ z: lerp(z0, z1, u), p, to });
+}
+// decaying trauma / screen shake for impacts, shouts, explosions
+function shake(t, t0, d = 0.5, amt = 25, decay = 6) {
+  if (t < t0 || t > t0 + d) return null;
+  const mag = amt * Math.exp(-(t - t0) * decay);
+  const rng = RNG(Math.floor(t * FPS), 'cshake');
+  return { dx: rng.n(mag), dy: rng.n(mag) };
+}
+// organic handheld camera drift / breathing
+function drift(t, amt = 5, speed = 1.0) {
+  return {
+    dx: Math.sin(t * speed * 1.3) * amt,
+    dy: Math.cos(t * speed * 0.9) * amt,
+    dz: 1 + Math.sin(t * speed * 0.7) * 0.015,
+  };
+}
+// combines a base camera { z, tx, ty } with modifier offsets (shake, drift, custom dx/dy)
+function camAdd(cam, ...mods) {
+  const base = cam || CAM0;
+  const c = { z: base.z, tx: base.tx, ty: base.ty };
+  for (const m of mods) {
+    if (!m) continue;
+    if (m.dz) c.z *= m.dz;
+    if (m.dx) c.tx += m.dx;
+    if (m.dy) c.ty += m.dy;
+  }
+  return c;
+}
 function camAt(era, t) { return (typeof pieceCam === 'function' && pieceCam(era, t)) || CAM0; }
 const camPts = (P, c) => P.map(([x, y]) => [c.z * x + c.tx, c.z * y + c.ty]);
 // ---- bridge shapes

@@ -1,0 +1,694 @@
+{
+ "duration": 49.821,
+ "lead": 0.8,
+ "tail": 1.6,
+ "lines": [
+  {
+   "id": "bazaar_narr",
+   "role": "narrator",
+   "text": "In the crowded Baghdad bazaar, a merchant's servant rushed home, trembling with terror.",
+   "t0": 0.8,
+   "t1": 5.759,
+   "take": "voice/bazaar_narr.mp3",
+   "words": [
+    {
+     "w": "In",
+     "t0": 0.8,
+     "t1": 0.98,
+     "est": true
+    },
+    {
+     "w": "the",
+     "t0": 0.98,
+     "t1": 1.2
+    },
+    {
+     "w": "crowded",
+     "t0": 1.2,
+     "t1": 1.56
+    },
+    {
+     "w": "Baghdad",
+     "t0": 1.56,
+     "t1": 2.06
+    },
+    {
+     "w": "bazaar,",
+     "t0": 2.06,
+     "t1": 2.58
+    },
+    {
+     "w": "a",
+     "t0": 3,
+     "t1": 3.08
+    },
+    {
+     "w": "merchant's",
+     "t0": 3.08,
+     "t1": 3.36,
+     "est": true
+    },
+    {
+     "w": "servant",
+     "t0": 3.36,
+     "t1": 3.86
+    },
+    {
+     "w": "rushed",
+     "t0": 3.86,
+     "t1": 4.14
+    },
+    {
+     "w": "home,",
+     "t0": 4.14,
+     "t1": 4.76
+    },
+    {
+     "w": "trembling",
+     "t0": 4.98,
+     "t1": 5.1
+    },
+    {
+     "w": "with",
+     "t0": 5.1,
+     "t1": 5.56
+    },
+    {
+     "w": "terror.",
+     "t0": 5.56,
+     "t1": 5.86
+    }
+   ]
+  },
+  {
+   "id": "servant_plea",
+   "role": "servant",
+   "text": "'Master!' he gasped. 'In the marketplace, I bumped into Death herself... and she stared at me with a dark, threatening gesture!'",
+   "t0": 6.209,
+   "t1": 14.217,
+   "take": "voice/servant_plea.mp3",
+   "words": [
+    {
+     "w": "'Master!'",
+     "t0": 6.36,
+     "t1": 6.68
+    },
+    {
+     "w": "he",
+     "t0": 6.94,
+     "t1": 7.18
+    },
+    {
+     "w": "gasped.",
+     "t0": 7.18,
+     "t1": 7.62
+    },
+    {
+     "w": "'In",
+     "t0": 8.62,
+     "t1": 8.7
+    },
+    {
+     "w": "the",
+     "t0": 8.7,
+     "t1": 8.96
+    },
+    {
+     "w": "marketplace,",
+     "t0": 8.96,
+     "t1": 9.3
+    },
+    {
+     "w": "I",
+     "t0": 9.68,
+     "t1": 9.92
+    },
+    {
+     "w": "bumped",
+     "t0": 9.92,
+     "t1": 10.1
+    },
+    {
+     "w": "into",
+     "t0": 10.1,
+     "t1": 10.44
+    },
+    {
+     "w": "Death",
+     "t0": 10.44,
+     "t1": 10.7
+    },
+    {
+     "w": "herself...",
+     "t0": 10.7,
+     "t1": 11.24
+    },
+    {
+     "w": "and",
+     "t0": 11.34,
+     "t1": 11.58
+    },
+    {
+     "w": "she",
+     "t0": 11.58,
+     "t1": 11.82
+    },
+    {
+     "w": "stared",
+     "t0": 11.82,
+     "t1": 12.04
+    },
+    {
+     "w": "at",
+     "t0": 12.04,
+     "t1": 12.18
+    },
+    {
+     "w": "me",
+     "t0": 12.18,
+     "t1": 12.34
+    },
+    {
+     "w": "with",
+     "t0": 12.34,
+     "t1": 12.54
+    },
+    {
+     "w": "a",
+     "t0": 12.54,
+     "t1": 12.74
+    },
+    {
+     "w": "dark,",
+     "t0": 12.74,
+     "t1": 13.04
+    },
+    {
+     "w": "threatening",
+     "t0": 13.64,
+     "t1": 13.64
+    },
+    {
+     "w": "gesture!'",
+     "t0": 13.64,
+     "t1": 14.3
+    }
+   ]
+  },
+  {
+   "id": "desert_narr",
+   "role": "narrator",
+   "text": "Terrified, the servant begged for his master's swiftest horse. He fled into the desert night... gallop after gallop, racing seventy miles north to Samarra... desperate to outrun his fate.",
+   "t0": 14.867,
+   "t1": 26.567,
+   "take": "voice/desert_narr.mp3",
+   "words": [
+    {
+     "w": "Terrified,",
+     "t0": 14.96,
+     "t1": 15.52
+    },
+    {
+     "w": "the",
+     "t0": 15.84,
+     "t1": 16.02
+    },
+    {
+     "w": "servant",
+     "t0": 16.02,
+     "t1": 16.34
+    },
+    {
+     "w": "begged",
+     "t0": 16.34,
+     "t1": 16.66
+    },
+    {
+     "w": "for",
+     "t0": 16.66,
+     "t1": 16.86
+    },
+    {
+     "w": "his",
+     "t0": 16.86,
+     "t1": 17.1
+    },
+    {
+     "w": "master's",
+     "t0": 17.1,
+     "t1": 17.74
+    },
+    {
+     "w": "swiftest",
+     "t0": 17.74,
+     "t1": 18.06
+    },
+    {
+     "w": "horse.",
+     "t0": 18.06,
+     "t1": 18.48
+    },
+    {
+     "w": "He",
+     "t0": 19.46,
+     "t1": 19.7
+    },
+    {
+     "w": "fled",
+     "t0": 19.7,
+     "t1": 19.92
+    },
+    {
+     "w": "into",
+     "t0": 19.92,
+     "t1": 20.18
+    },
+    {
+     "w": "the",
+     "t0": 20.18,
+     "t1": 20.46
+    },
+    {
+     "w": "desert",
+     "t0": 20.46,
+     "t1": 20.58
+    },
+    {
+     "w": "night...",
+     "t0": 20.58,
+     "t1": 21.08
+    },
+    {
+     "w": "gallop",
+     "t0": 21.28,
+     "t1": 21.66
+    },
+    {
+     "w": "after",
+     "t0": 21.66,
+     "t1": 21.94
+    },
+    {
+     "w": "gallop,",
+     "t0": 21.94,
+     "t1": 22.44
+    },
+    {
+     "w": "racing",
+     "t0": 22.86,
+     "t1": 22.96
+    },
+    {
+     "w": "seventy",
+     "t0": 22.96,
+     "t1": 23.48,
+     "est": true
+    },
+    {
+     "w": "miles",
+     "t0": 23.48,
+     "t1": 23.84
+    },
+    {
+     "w": "north",
+     "t0": 23.84,
+     "t1": 24.24
+    },
+    {
+     "w": "to",
+     "t0": 24.24,
+     "t1": 24.5
+    },
+    {
+     "w": "Samarra...",
+     "t0": 24.5,
+     "t1": 25.32,
+     "est": true
+    },
+    {
+     "w": "desperate",
+     "t0": 25.32,
+     "t1": 25.44
+    },
+    {
+     "w": "to",
+     "t0": 25.44,
+     "t1": 25.72
+    },
+    {
+     "w": "outrun",
+     "t0": 25.72,
+     "t1": 26.08
+    },
+    {
+     "w": "his",
+     "t0": 26.08,
+     "t1": 26.34
+    },
+    {
+     "w": "fate.",
+     "t0": 26.34,
+     "t1": 26.72
+    }
+   ]
+  },
+  {
+   "id": "merchant_walk",
+   "role": "narrator",
+   "text": "Troubled, the merchant walked down to the bazaar and found the shadowy figure.",
+   "t0": 27.167,
+   "t1": 31.219,
+   "take": "voice/merchant_walk.mp3",
+   "words": [
+    {
+     "w": "Troubled,",
+     "t0": 26.72,
+     "t1": 27.64
+    },
+    {
+     "w": "the",
+     "t0": 27.86,
+     "t1": 28.04
+    },
+    {
+     "w": "merchant",
+     "t0": 28.04,
+     "t1": 28.36
+    },
+    {
+     "w": "walked",
+     "t0": 28.36,
+     "t1": 28.7
+    },
+    {
+     "w": "down",
+     "t0": 28.7,
+     "t1": 29.04
+    },
+    {
+     "w": "to",
+     "t0": 29.04,
+     "t1": 29.2
+    },
+    {
+     "w": "the",
+     "t0": 29.2,
+     "t1": 29.36
+    },
+    {
+     "w": "bazaar",
+     "t0": 29.36,
+     "t1": 29.68
+    },
+    {
+     "w": "and",
+     "t0": 29.68,
+     "t1": 30
+    },
+    {
+     "w": "found",
+     "t0": 30,
+     "t1": 30.24
+    },
+    {
+     "w": "the",
+     "t0": 30.24,
+     "t1": 30.8
+    },
+    {
+     "w": "shadowy",
+     "t0": 30.8,
+     "t1": 30.84
+    },
+    {
+     "w": "figure.",
+     "t0": 30.84,
+     "t1": 31.28
+    }
+   ]
+  },
+  {
+   "id": "merchant_demand",
+   "role": "merchant",
+   "text": "'Why did you threaten my servant?' the master demanded.",
+   "t0": 31.569,
+   "t1": 34.363,
+   "take": "voice/merchant_demand.mp3",
+   "words": [
+    {
+     "w": "'Why",
+     "t0": 31.64,
+     "t1": 31.88
+    },
+    {
+     "w": "did",
+     "t0": 31.88,
+     "t1": 32.04
+    },
+    {
+     "w": "you",
+     "t0": 32.04,
+     "t1": 32.22
+    },
+    {
+     "w": "threaten",
+     "t0": 32.22,
+     "t1": 32.44
+    },
+    {
+     "w": "my",
+     "t0": 32.44,
+     "t1": 32.84
+    },
+    {
+     "w": "servant?'",
+     "t0": 32.84,
+     "t1": 33.12
+    },
+    {
+     "w": "the",
+     "t0": 33.38,
+     "t1": 33.58
+    },
+    {
+     "w": "master",
+     "t0": 33.58,
+     "t1": 33.86
+    },
+    {
+     "w": "demanded.",
+     "t0": 33.86,
+     "t1": 34.28
+    }
+   ]
+  },
+  {
+   "id": "death_intro",
+   "role": "narrator",
+   "text": "Death turned, and spoke in a soft, chilling whisper:",
+   "t0": 34.913,
+   "t1": 38.159,
+   "take": "voice/death_intro.mp3",
+   "words": [
+    {
+     "w": "Death",
+     "t0": 34.94,
+     "t1": 35.3
+    },
+    {
+     "w": "turned,",
+     "t0": 35.3,
+     "t1": 35.74
+    },
+    {
+     "w": "and",
+     "t0": 35.98,
+     "t1": 36.18
+    },
+    {
+     "w": "spoke",
+     "t0": 36.18,
+     "t1": 36.32,
+     "est": true
+    },
+    {
+     "w": "in",
+     "t0": 36.32,
+     "t1": 36.46,
+     "est": true
+    },
+    {
+     "w": "a",
+     "t0": 36.46,
+     "t1": 36.82
+    },
+    {
+     "w": "soft,",
+     "t0": 36.82,
+     "t1": 37.18
+    },
+    {
+     "w": "chilling",
+     "t0": 37.48,
+     "t1": 37.74
+    },
+    {
+     "w": "whisper:",
+     "t0": 37.74,
+     "t1": 38.14
+    }
+   ]
+  },
+  {
+   "id": "death_revelation",
+   "role": "death",
+   "text": "'That was not a threat... That was surprise. For I was astonished to see him here in Baghdad... when I have an appointment with him tonight... in Samarra.'",
+   "t0": 38.559,
+   "t1": 48.221,
+   "take": "voice/death_revelation.mp3",
+   "words": [
+    {
+     "w": "'That",
+     "t0": 38.56,
+     "t1": 38.84
+    },
+    {
+     "w": "was",
+     "t0": 38.84,
+     "t1": 39.06
+    },
+    {
+     "w": "not",
+     "t0": 39.06,
+     "t1": 39.3
+    },
+    {
+     "w": "a",
+     "t0": 39.3,
+     "t1": 39.52
+    },
+    {
+     "w": "threat...",
+     "t0": 39.52,
+     "t1": 39.9
+    },
+    {
+     "w": "That",
+     "t0": 40.32,
+     "t1": 40.68
+    },
+    {
+     "w": "was",
+     "t0": 40.68,
+     "t1": 40.98
+    },
+    {
+     "w": "surprise.",
+     "t0": 40.98,
+     "t1": 41.56
+    },
+    {
+     "w": "For",
+     "t0": 42.14,
+     "t1": 42.36
+    },
+    {
+     "w": "I",
+     "t0": 42.36,
+     "t1": 42.48
+    },
+    {
+     "w": "was",
+     "t0": 42.48,
+     "t1": 42.76
+    },
+    {
+     "w": "astonished",
+     "t0": 42.76,
+     "t1": 43.06
+    },
+    {
+     "w": "to",
+     "t0": 43.06,
+     "t1": 43.46
+    },
+    {
+     "w": "see",
+     "t0": 43.46,
+     "t1": 43.64
+    },
+    {
+     "w": "him",
+     "t0": 43.64,
+     "t1": 43.86
+    },
+    {
+     "w": "here",
+     "t0": 43.86,
+     "t1": 44.14
+    },
+    {
+     "w": "in",
+     "t0": 44.14,
+     "t1": 44.36
+    },
+    {
+     "w": "Baghdad...",
+     "t0": 44.36,
+     "t1": 44.82
+    },
+    {
+     "w": "when",
+     "t0": 45.22,
+     "t1": 45.42
+    },
+    {
+     "w": "I",
+     "t0": 45.42,
+     "t1": 45.54
+    },
+    {
+     "w": "have",
+     "t0": 45.54,
+     "t1": 45.72
+    },
+    {
+     "w": "an",
+     "t0": 45.72,
+     "t1": 45.84
+    },
+    {
+     "w": "appointment",
+     "t0": 45.84,
+     "t1": 46.2
+    },
+    {
+     "w": "with",
+     "t0": 46.2,
+     "t1": 46.54
+    },
+    {
+     "w": "him",
+     "t0": 46.54,
+     "t1": 46.72
+    },
+    {
+     "w": "tonight...",
+     "t0": 46.72,
+     "t1": 47.28
+    },
+    {
+     "w": "in",
+     "t0": 47.5,
+     "t1": 47.76
+    },
+    {
+     "w": "Samarra.'",
+     "t0": 47.76,
+     "t1": 48.221,
+     "est": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "galveston_lift",
+  "title": "Galveston Grade Raising",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "bpm": 120,
+    "duration": 31.4,
+    "frames": 754
+  },
+  "storyFormat": "beat-cut (15 shots)",
+  "style": "explainer_2d",
+  "voice": {
+    "file": "voice/voice.wav",
+    "music": -14
+  },
+  "review": {
+    "safe": {
+      "top": 240,
+      "bottom": 420,
+      "right": 140
+    },
+    "refs": {}
+  }
+}

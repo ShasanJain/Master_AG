@@ -1,15 +1,21 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { assertSafeId, resolveWorkspaceRoot } from '@/lib/python';
 
 export async function POST(request: Request) {
   try {
     const { id } = await request.json();
-    if (!id) return NextResponse.json({ error: 'Version ID is required' }, { status: 400 });
+    let safeId: string;
+    try {
+      safeId = assertSafeId(id);
+    } catch {
+      return NextResponse.json({ error: 'Valid Version ID is required' }, { status: 400 });
+    }
 
-    const scratchDir = path.join(process.cwd(), '..', 'scratch');
-    const versionDir = path.join(scratchDir, 'history', id);
-    
+    const scratchDir = path.join(resolveWorkspaceRoot(), 'scratch');
+    const versionDir = path.join(scratchDir, 'history', safeId);
+
     if (!fs.existsSync(versionDir)) {
       return NextResponse.json({ error: 'Version not found' }, { status: 404 });
     }

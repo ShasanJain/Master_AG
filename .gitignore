@@ -4,9 +4,12 @@ token.json
 .tmp/
 __pycache__/
 *.pyc
-*.dbscratch/
+scratch/
 temp_*.md
 *.db
+*.db-shm
+*.db-wal
+debug.log
 
 scratch/claude-mem/
 scratch/graphify/
@@ -33,4 +36,5 @@ openwiki
 *.mp4
 *.png
 *.wav
+references/
 

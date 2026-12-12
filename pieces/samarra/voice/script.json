@@ -1,0 +1,79 @@
+{
+  "voice": "en-US-ChristopherNeural",
+  "rate": "-4%",
+  "pitch": "-2Hz",
+  "lead": 0.8,
+  "tail": 1.6,
+  "lines": [
+    {
+      "id": "bazaar_narr",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "text": "In the crowded Baghdad bazaar, a merchant's servant rushed home, trembling with terror.",
+      "file": "bazaar_narr.mp3",
+      "after": 0.45
+    },
+    {
+      "id": "servant_plea",
+      "role": "servant",
+      "voice": "en-GB-RyanNeural",
+      "rate": "+4%",
+      "pitch": "+1Hz",
+      "text": "'Master!' he gasped. 'In the marketplace, I bumped into Death herself... and she stared at me with a dark, threatening gesture!'",
+      "file": "servant_plea.mp3",
+      "after": 0.65
+    },
+    {
+      "id": "desert_narr",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-3%",
+      "pitch": "-2Hz",
+      "text": "Terrified, the servant begged for his master's swiftest horse. He fled into the desert night... gallop after gallop, racing seventy miles north to Samarra... desperate to outrun his fate.",
+      "file": "desert_narr.mp3",
+      "after": 0.60
+    },
+    {
+      "id": "merchant_walk",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "text": "Troubled, the merchant walked down to the bazaar and found the shadowy figure.",
+      "file": "merchant_walk.mp3",
+      "after": 0.35
+    },
+    {
+      "id": "merchant_demand",
+      "role": "merchant",
+      "voice": "en-GB-ThomasNeural",
+      "rate": "-2%",
+      "pitch": "-1Hz",
+      "text": "'Why did you threaten my servant?' the master demanded.",
+      "file": "merchant_demand.mp3",
+      "after": 0.55
+    },
+    {
+      "id": "death_intro",
+      "role": "narrator",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "-5%",
+      "pitch": "-2Hz",
+      "text": "Death turned, and spoke in a soft, chilling whisper:",
+      "file": "death_intro.mp3",
+      "after": 0.40
+    },
+    {
+      "id": "death_revelation",
+      "role": "death",
+      "voice": "en-GB-SoniaNeural",
+      "rate": "-6%",
+      "pitch": "-2Hz",
+      "text": "'That was not a threat... That was surprise. For I was astonished to see him here in Baghdad... when I have an appointment with him tonight... in Samarra.'",
+      "file": "death_revelation.mp3",
+      "after": 1.60
+    }
+  ]
+}

@@ -159,7 +159,27 @@ async def chat_complete(messages, model=None, context="", depth=0):
             "options": {"num_ctx": 4096}
         }, timeout=120))
         response.raise_for_status()
-        raw_content = response.json().get("message", {}).get("content", "")
+        res_json = response.json()
+        raw_content = res_json.get("message", {}).get("content", "")
+
+        # Record real provider-reported token usage when available
+        try:
+            from token_tracker import log_tokens
+            pt = res_json.get("prompt_eval_count")
+            ct = res_json.get("eval_count")
+            has_counts = pt is not None or ct is not None
+            log_tokens(
+                model=res_json.get("model") or model or OLLAMA_MODEL,
+                prompt_tokens=pt if has_counts else None,
+                completion_tokens=ct if has_counts else None,
+                execution_id=os.environ.get("JACK_EXECUTION_ID") or None,
+                mission_id=os.environ.get("JACK_MISSION_ID") or None,
+                provider="ollama",
+                usage_source="reported" if has_counts else "unavailable",
+                model_metadata={"depth": depth},
+            )
+        except Exception:
+            pass
         
         actions = await execute_cognitive_tags(raw_content)
         

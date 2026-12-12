@@ -1,0 +1,12 @@
+{
+  "piece": "samarra",
+  "exported_at": "2026-12-12T07:27:26.278Z",
+  "frames": 1200,
+  "fps": 24,
+  "width": 1080,
+  "height": 1920,
+  "gpu_requested": true,
+  "frames_duration_s": null,
+  "ms_per_frame": null,
+  "export_duration_s": 168.85
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Wand2, ChevronRight, ChevronLeft, Check, AlertTriangle,
@@ -136,12 +136,28 @@ export default function SkillStudioPage() {
   // Phase 6 — Publish
   const [publishResult, setPublishResult] = useState<PublishResult | null>(null);
 
+  const loadBrainstormRound = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const res = await fetch('/api/skill-studio/brainstorm', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ round, brief }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      setQuestions(data.questions || []);
+      setCompletionPct(data.completion_pct || 0);
+      setBrainstormComplete(data.is_complete || false);
+    } catch (e: any) { setError(e.message); }
+    finally { setLoading(false); }
+  }, [round, brief]);
+
   // Load brainstorm questions on mount & round changes
   useEffect(() => {
     if (phase === 2) {
       loadBrainstormRound();
     }
-  }, [phase, round]);
+  }, [phase, loadBrainstormRound]);
 
   // ─── API calls ──────────────────────────────────────────────────────────────
   async function handleExtract() {
@@ -156,22 +172,6 @@ export default function SkillStudioPage() {
       if (data.error) throw new Error(data.error);
       setExtracted(data);
       setPhase(2);
-    } catch (e: any) { setError(e.message); }
-    finally { setLoading(false); }
-  }
-
-  async function loadBrainstormRound() {
-    setLoading(true); setError('');
-    try {
-      const res = await fetch('/api/skill-studio/brainstorm', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ round, brief }),
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      setQuestions(data.questions || []);
-      setCompletionPct(data.completion_pct || 0);
-      setBrainstormComplete(data.is_complete || false);
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
   }

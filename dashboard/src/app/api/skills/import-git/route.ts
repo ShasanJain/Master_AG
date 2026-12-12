@@ -1,53 +1,59 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { exec } from 'child_process';
-import { promisify } from 'util';
-import path from 'path';
+import { runPythonText } from '@/lib/python';
 
-const execAsync = promisify(exec);
+function isAllowedGitRepoUrl(rawUrl: string): boolean {
+  try {
+    const u = new URL(rawUrl);
+    return u.protocol === 'https:' && (u.hostname === 'github.com' || u.hostname === 'gitlab.com');
+  } catch {
+    return false;
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { url, name } = body;
 
-    if (!url || typeof url !== 'string') {
-      return NextResponse.json({ error: 'GitHub URL is required' }, { status: 400 });
+    if (!url || typeof url !== 'string' || !isAllowedGitRepoUrl(url)) {
+      return NextResponse.json(
+        { error: 'A valid https://github.com/ or https://gitlab.com/ URL is required' },
+        { status: 400 }
+      );
     }
 
-    const coreRoot = path.resolve(process.cwd(), '..');
-    const scriptPath = path.join(coreRoot, 'execution', 'import_git_skill.py');
-    const embedScript = path.join(coreRoot, 'execution', 'embed_local_skills.py');
-
-    let cmd = `python "${scriptPath}" "${url}"`;
-    if (name) {
-      cmd += ` --name "${name}"`;
+    const args = [url];
+    if (name !== undefined && name !== null && String(name).trim() !== '') {
+      const cleanName = String(name).trim();
+      if (!/^[a-zA-Z0-9_-]{1,64}$/.test(cleanName)) {
+        return NextResponse.json({ error: 'Invalid skill name format' }, { status: 400 });
+      }
+      args.push('--name', cleanName);
     }
 
-    console.log(`[GIT-IMPORT] Running: ${cmd}`);
-    const { stdout, stderr } = await execAsync(cmd, { cwd: coreRoot });
+    const { stdout, stderr } = await runPythonText('execution/import_git_skill.py', args, {
+      timeoutMs: 60000,
+    });
 
-    let parsedResult;
+    let parsedResult: unknown;
     try {
       parsedResult = JSON.parse(stdout.trim());
     } catch {
       parsedResult = { status: 'output', raw: stdout, stderr };
     }
 
-    // Auto-embed into neural memory
     try {
-      await execAsync(`python "${embedScript}"`, { cwd: coreRoot });
-      console.log(`[GIT-IMPORT] Neural vector memory auto-synced.`);
+      await runPythonText('execution/embed_local_skills.py', [], { timeoutMs: 60000 });
     } catch (embErr) {
-      console.warn(`[GIT-IMPORT] Vector sync warning:`, embErr);
+      console.warn('[GIT-IMPORT] Vector sync warning:', embErr);
     }
 
     return NextResponse.json(parsedResult);
-  } catch (err: any) {
+  } catch (err) {
     console.error('[GIT-IMPORT-ERROR]', err);
     return NextResponse.json(
-      { error: err.message || 'Failed to import skill from git' },
+      { error: err instanceof Error ? err.message : 'Failed to import skill from git' },
       { status: 500 }
     );
   }
 }
-

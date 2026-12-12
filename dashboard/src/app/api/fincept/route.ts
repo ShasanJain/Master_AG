@@ -1,26 +1,22 @@
 import { NextResponse } from 'next/server';
-import { execFile } from 'child_process';
-import path from 'path';
+import { runPythonJson } from '@/lib/python';
 
-const PYTHON_BIN = process.env.PYTHON_BIN || 'C:\\Users\\swaya\\AppData\\Local\\Programs\\Python\\Python312\\python.exe';
-const BRIDGE_PATH = path.resolve(process.cwd(), '..', 'execution', 'fincept_bridge.py');
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request): Promise<Response> {
   const { searchParams } = new URL(request.url);
   const action = searchParams.get('action') || 'full';
   const ticker = searchParams.get('ticker') || 'SPY';
 
-  return new Promise<Response>((resolve) => {
-    execFile(PYTHON_BIN, [BRIDGE_PATH, '--action', action, '--ticker', ticker], { timeout: 15000 }, (err, stdout, stderr) => {
-      if (err) {
-        return resolve(NextResponse.json({ error: err.message, details: stderr }, { status: 500 }));
-      }
-      try {
-        const payload = JSON.parse(stdout);
-        resolve(NextResponse.json(payload));
-      } catch (e) {
-        resolve(NextResponse.json({ error: 'Parse failed', raw: stdout.slice(0, 500) }, { status: 500 }));
-      }
-    });
-  });
+  try {
+    const payload = await runPythonJson(
+      'fincept_bridge.py',
+      ['--action', action, '--ticker', ticker],
+      { timeoutMs: 15000 }
+    );
+    return NextResponse.json(payload);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }

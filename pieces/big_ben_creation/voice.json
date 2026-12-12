@@ -1,0 +1,252 @@
+{
+  "duration": 20.0,
+  "lines": [
+    {
+      "start": 0.0,
+      "end": 6.48,
+      "text": "In 1858, London cast Big Ben: a 13-ton bronze giant pulled by 16 white horses."
+    },
+    {
+      "start": 7.24,
+      "end": 9.1,
+      "text": "Hoisted 200 feet into the belfry of Elizabeth Tower..."
+    },
+    {
+      "start": 9.32,
+      "end": 11.02,
+      "text": "It cracked after just two months."
+    },
+    {
+      "start": 11.76,
+      "end": 14.7,
+      "text": "Instead of scrapping it, they rotated the bell 90 degrees..."
+    },
+    {
+      "start": 15.04,
+      "end": 17.2,
+      "text": "Giving Big Ben its iconic, slightly cracked chime."
+    }
+  ],
+  "words": [
+    {
+      "word": "In",
+      "start": 0.0,
+      "end": 0.42
+    },
+    {
+      "word": "1858,",
+      "start": 0.42,
+      "end": 1.42
+    },
+    {
+      "word": "London",
+      "start": 1.98,
+      "end": 2.0
+    },
+    {
+      "word": "cast",
+      "start": 2.0,
+      "end": 2.36
+    },
+    {
+      "word": "Big",
+      "start": 2.36,
+      "end": 2.6
+    },
+    {
+      "word": "Ben,",
+      "start": 2.6,
+      "end": 2.92
+    },
+    {
+      "word": "a",
+      "start": 3.2,
+      "end": 3.3
+    },
+    {
+      "word": "13",
+      "start": 3.3,
+      "end": 3.68
+    },
+    {
+      "word": "-ton",
+      "start": 3.68,
+      "end": 3.96
+    },
+    {
+      "word": "bronze",
+      "start": 3.96,
+      "end": 4.34
+    },
+    {
+      "word": "giant",
+      "start": 4.34,
+      "end": 4.66
+    },
+    {
+      "word": "pulled",
+      "start": 4.66,
+      "end": 4.88
+    },
+    {
+      "word": "by",
+      "start": 4.88,
+      "end": 5.18
+    },
+    {
+      "word": "16",
+      "start": 5.18,
+      "end": 5.6
+    },
+    {
+      "word": "white",
+      "start": 5.6,
+      "end": 5.86
+    },
+    {
+      "word": "horses.",
+      "start": 5.86,
+      "end": 6.48
+    },
+    {
+      "word": "Hoisted",
+      "start": 7.24,
+      "end": 7.5
+    },
+    {
+      "word": "200",
+      "start": 7.5,
+      "end": 7.98
+    },
+    {
+      "word": "feet",
+      "start": 7.98,
+      "end": 8.34
+    },
+    {
+      "word": "into",
+      "start": 8.34,
+      "end": 8.54
+    },
+    {
+      "word": "the",
+      "start": 8.54,
+      "end": 8.7
+    },
+    {
+      "word": "belfry,",
+      "start": 8.7,
+      "end": 9.1
+    },
+    {
+      "word": "it",
+      "start": 9.32,
+      "end": 9.52
+    },
+    {
+      "word": "cracked",
+      "start": 9.52,
+      "end": 9.76
+    },
+    {
+      "word": "after",
+      "start": 9.76,
+      "end": 10.08
+    },
+    {
+      "word": "just",
+      "start": 10.08,
+      "end": 10.34
+    },
+    {
+      "word": "two",
+      "start": 10.34,
+      "end": 10.56
+    },
+    {
+      "word": "months.",
+      "start": 10.56,
+      "end": 11.02
+    },
+    {
+      "word": "But",
+      "start": 11.76,
+      "end": 11.98
+    },
+    {
+      "word": "instead",
+      "start": 11.98,
+      "end": 12.18
+    },
+    {
+      "word": "of",
+      "start": 12.18,
+      "end": 12.4
+    },
+    {
+      "word": "scrapping",
+      "start": 12.4,
+      "end": 12.7
+    },
+    {
+      "word": "it,",
+      "start": 12.7,
+      "end": 13.12
+    },
+    {
+      "word": "they",
+      "start": 13.22,
+      "end": 13.32
+    },
+    {
+      "word": "rotated",
+      "start": 13.32,
+      "end": 13.68
+    },
+    {
+      "word": "at",
+      "start": 13.68,
+      "end": 13.94
+    },
+    {
+      "word": "90",
+      "start": 13.94,
+      "end": 14.22
+    },
+    {
+      "word": "degrees,",
+      "start": 14.22,
+      "end": 14.7
+    },
+    {
+      "word": "giving",
+      "start": 15.04,
+      "end": 15.28
+    },
+    {
+      "word": "Big",
+      "start": 15.28,
+      "end": 15.6
+    },
+    {
+      "word": "Ben",
+      "start": 15.6,
+      "end": 15.78
+    },
+    {
+      "word": "its",
+      "start": 15.78,
+      "end": 16.0
+    },
+    {
+      "word": "iconic",
+      "start": 16.0,
+      "end": 16.32
+    },
+    {
+      "word": "chime.",
+      "start": 16.32,
+      "end": 16.68
+    }
+  ]
+}

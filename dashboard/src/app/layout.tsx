@@ -1,18 +1,6 @@
 import type { Metadata } from "next";
-import { Fira_Code, Fira_Sans } from "next/font/google";
 import "./globals.css";
 import LayoutClientWrapper from "./LayoutClientWrapper";
-
-const firaCode = Fira_Code({
-  subsets: ["latin"],
-  variable: "--font-fira-code",
-});
-
-const firaSans = Fira_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-fira-sans",
-});
 
 export const metadata: Metadata = {
   title: "Jack Industrial | Command Center",
@@ -46,7 +34,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${firaSans.variable} ${firaCode.variable} font-sans antialiased industrial-grid min-h-screen flex text-[var(--foreground)]`}>
+      <body suppressHydrationWarning className="font-sans antialiased industrial-grid min-h-screen flex text-[var(--foreground)]">
         <input type="checkbox" id="sidebar-toggle" className="hidden" />
         <LayoutClientWrapper>{children}</LayoutClientWrapper>
       </body>

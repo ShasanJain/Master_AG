@@ -101,6 +101,10 @@ fs.mkdirSync(FR, { recursive: true });
 for (const n of fs.readdirSync(FR)) { const m = /^f(\d+)\.png$/.exec(n); if (m && Number(m[1]) >= meta.frames) fs.unlinkSync(path.join(FR, n)); }
 if (BLUR > 1 && !(await first.evaluate(() => typeof STYLE === 'object' && STYLE.ones))) console.warn(`warning: --blur ${BLUR} does nothing for a style on 2s (STYLE.ones is false): every sub-frame is the same drawing`);
 
+const exportStartedMs = Date.now();
+let framesDurationS = null;
+let msPerFrame = null;
+
 if (!onlyAudio && !flag('skip-frames')) {
   const pages = [first];
   for (let i = 1; i < workers; i++) pages.push(await openPage());
@@ -122,6 +126,9 @@ if (!onlyAudio && !flag('skip-frames')) {
       if (++done % 24 === 0) console.log(`  ${done}/${to - from + 1} frames  ${((Date.now() - t0) / done).toFixed(0)}ms/frame`);
     }
   }));
+  const elapsedMs = Date.now() - t0;
+  framesDurationS = Number((elapsedMs / 1000).toFixed(2));
+  msPerFrame = Number((elapsedMs / Math.max(1, to - from + 1)).toFixed(1));
   console.log(`frames ${from}..${to} written in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }
 
@@ -205,19 +212,23 @@ if (!flag('no-mux') && !onlyAudio && full) {
               ass += `Dialogue: 0,${tsAss(line.t0)},${tsAss(line.t1)},Karaoke,,0,0,0,,${line.text}\n`;
               continue;
             }
-            // Chunk words into short 2-4 word punchy kinetic phrases
+            // Chunk words by punctuation clauses and natural breath pauses (max 4 words)
             const chunks = [];
             let cur = [];
             let len = 0;
-            for (const w of words) {
-              const wLen = (w.w || '').length;
-              if (cur.length >= 4 || (cur.length >= 2 && len + wLen > 20)) {
+            for (let wi = 0; wi < words.length; wi++) {
+              const w = words[wi];
+              const wText = w.w || '';
+              cur.push(w);
+              len += wText.length + 1;
+              const isPunct = /[,.?!:;—…'"]$/.test(wText) || wText.endsWith('...');
+              const next = words[wi + 1];
+              const isGap = next && (next.t0 - w.t1 > 0.25);
+              if (isPunct || isGap || cur.length >= 4 || (cur.length >= 2 && len > 18)) {
                 chunks.push(cur);
                 cur = [];
                 len = 0;
               }
-              cur.push(w);
-              len += wLen + 1;
             }
             if (cur.length) chunks.push(cur);
 
@@ -254,24 +265,36 @@ if (!flag('no-mux') && !onlyAudio && full) {
     console.log('wrote', path.join(RENDERS, 'final-captions.mp4'), `(burned ${useAss ? 'kinetic karaoke .ass' : '.srt'} captions)`);
   }
 
+  // write structured render performance metadata
+  try {
+    const exportMeta = {
+      piece: path.basename(ROOT),
+      exported_at: new Date().toISOString(),
+      frames: meta.frames,
+      fps: meta.fps,
+      width: meta.width,
+      height: meta.height,
+      gpu_requested: !!(meta.gpu || flag('gpu')),
+      frames_duration_s: framesDurationS,
+      ms_per_frame: msPerFrame,
+      export_duration_s: Number(((Date.now() - exportStartedMs) / 1000).toFixed(2)),
+    };
+    fs.writeFileSync(path.join(RENDERS, 'export-meta.json'), JSON.stringify(exportMeta, null, 2));
+  } catch (e) { /* ignore export meta failure */ }
+
   // dashboard auto-sync hook
   try {
     const pieceName = path.basename(ROOT);
-    const targets = [
-      path.resolve(ROOT, '..', '..', 'dashboard', 'public', 'pieces', pieceName),
-      path.resolve('C:/Users/swaya/OneDrive/Desktop/Master_AG_Core/dashboard/public/pieces', pieceName)
-    ];
-    for (const t of targets) {
-      if (fs.existsSync(path.dirname(t))) {
-        fs.mkdirSync(t, { recursive: true });
-        for (const f of ['final.mp4', 'final-captions.mp4', 'narration.srt', 'narration.ass']) {
-          const src = path.join(RENDERS, f);
-          if (fs.existsSync(src)) fs.copyFileSync(src, path.join(t, f));
-        }
-        const htmlSrc = path.join(ROOT, 'index.html');
-        if (fs.existsSync(htmlSrc)) fs.copyFileSync(htmlSrc, path.join(t, 'index.html'));
-        console.log(`dashboard sync: copied to ${t}`);
+    const t = path.resolve(ROOT, '..', '..', 'dashboard', 'public', 'pieces', pieceName);
+    if (fs.existsSync(path.resolve(ROOT, '..', '..', 'dashboard', 'public'))) {
+      fs.mkdirSync(t, { recursive: true });
+      for (const f of ['final.mp4', 'final-captions.mp4', 'narration.srt', 'narration.ass', 'export-meta.json']) {
+        const src = path.join(RENDERS, f);
+        if (fs.existsSync(src)) fs.copyFileSync(src, path.join(t, f));
       }
+      const htmlSrc = path.join(ROOT, 'index.html');
+      if (fs.existsSync(htmlSrc)) fs.copyFileSync(htmlSrc, path.join(t, 'index.html'));
+      console.log(`dashboard sync: copied to ${t}`);
     }
   } catch (e) { /* ignore dashboard copy error */ }
 }

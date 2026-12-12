@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appointment in Samarra</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #efe5cf; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// =====================================================================
+//  APPOINTMENT IN SAMARRA — 9:16 vertical, 38.0s @ 108 BPM, 24fps.
+//  Crosshatch etched ink on warm paper & desert twilight.
+// =====================================================================
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 108, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;
+const DURATION = 50.0;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const HAND = '"Ink Free", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive';
+const CX = 470;
+
+const ERA_LIST = [
+  [0.0, 14.4444, () => sceneBazaar()],
+  [14.4444, 26.6667, () => sceneDesert()],
+  [26.6667, 34.7222, () => sceneConfrontation()],
+  [34.7222, 50.0, () => sceneSamarra()]
+];
+
+const SHOTS = [
+  ['bazaar',        0,  0.0, 14.4444, 'The Baghdad Bazaar: brushing against the hooded silhouette of Death'],
+  ['desert',        1, 14.4444, 26.6667, 'The Midnight Gallop: fleeing across the sand dunes under the crescent moon'],
+  ['confrontation', 2, 26.6667, 34.7222, 'The Merchant Confronts Death: demanding why his servant was threatened'],
+  ['samarra',       3, 34.7222, 50.0, 'The Gates of Samarra: the chilling revelation of the inevitable appointment']
+];
+
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'morph-chain',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [],
+  morphs: [14.4444, 26.6667, 34.7222],
+  acts: [
+    { name: '1 Encounter',     role: 'journey', t0:  0.0, t1: 14.4444 },
+    { name: '2 Desert Flight', role: 'build',   t0: 14.4444, t1: 26.6667 },
+    { name: '3 Confrontation', role: 'peak',    t0: 26.6667, t1: 34.7222 },
+    { name: '4 Samarra Gates', role: 'gift',    t0: 34.7222, t1: 50.0 }
+  ],
+  board: [
+    { t: 6.0,  title: 'Bazaar Encounter', sound: 'dune rustle, sharp gaze pluck', next: 'cloak morphs into galloping horse' },
+    { t: 20.0, title: 'Midnight Gallop',  sound: 'hoofbeat rhythm, wind sweep', next: 'moon morphs into stone pillar' },
+    { t: 30.0, title: 'Merchant Query',   sound: 'low cello pad, tense chord', next: 'pillar morphs into Samarra gates' },
+    { t: 42.0, title: 'The Revelation',   sound: 'deep fate sub-thud, cold chime', next: 'loops' }
+  ],
+  narration: [
+    { t0: 0.80, t1: 5.76, text: "In the crowded Baghdad bazaar, a merchant's servant rushed home, trembling with terror." },
+    { t0: 6.21, t1: 14.22, text: "'Master!' he gasped. 'In the marketplace, I bumped into Death herself... and she stared at me with a dark, threatening gesture!'" },
+    { t0: 14.87, t1: 26.57, text: "Terrified, the servant begged for his master's swiftest horse. He fled into the desert night... gallop after gallop, racing seventy miles north to Samarra... desperate to outrun his fate." },
+    { t0: 27.17, t1: 31.22, text: "Troubled, the merchant walked down to the bazaar and found the shadowy figure." },
+    { t0: 31.57, t1: 34.36, text: "'Why did you threaten my servant?' the master demanded." },
+    { t0: 34.91, t1: 38.16, text: "Death turned, and spoke in a soft, chilling whisper:" },
+    { t0: 38.56, t1: 48.22, text: "'That was not a threat... That was surprise. For I was astonished to see him here in Baghdad... when I have an appointment with him tonight... in Samarra.'" }
+  ]
+};
+window.TIMELINE = TIMELINE;

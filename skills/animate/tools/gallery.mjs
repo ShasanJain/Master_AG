@@ -14,7 +14,7 @@ const argv = process.argv.slice(2), noCustom = argv.includes('--no-custom');
 const [out, ...extra] = argv.filter((a) => a !== '--no-custom');
 if (!out) { console.error('usage: node tools/gallery.mjs <out.png> [extra styles dirs...]'); process.exit(2); }
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ORDER = ['cut-paper', 'crosshatch', 'riso', 'sketchbook', 'math', 'pixel', 'isometric'];
+const ORDER = ['cut-paper', 'crosshatch', 'riso', 'sketchbook', 'math', 'pixel', 'isometric', 'explainer_2d'];
 const items = [];
 for (const dir of [path.join(SKILL, 'styles'), ...extra.map((d) => path.resolve(d))]) {
   if (!fs.existsSync(dir)) continue;

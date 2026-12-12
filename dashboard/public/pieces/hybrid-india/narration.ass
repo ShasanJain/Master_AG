@@ -1,0 +1,46 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Karaoke,Arial Black,52,&H00FFFFFF,&H0000D7FF,&H00151515,&H80000000,1,0,0,0,100,100,0,0,1,4,2,2,120,140,547,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.72,Karaoke,,0,0,0,,{\k78}Electric {\k42}cars {\k26}get {\k26}a
+Dialogue: 0,0:00:01.72,0:00:02.54,Karaoke,,0,0,0,,{\k18}tiny {\k32}five {\k32}percent
+Dialogue: 0,0:00:02.54,0:00:03.90,Karaoke,,0,0,0,,{\k32}tax {\k18}in {\k86}India.
+Dialogue: 0,0:00:04.52,0:00:05.24,Karaoke,,0,0,0,,{\k16}Hybrids {\k30}are {\k26}crushed
+Dialogue: 0,0:00:05.24,0:00:06.43,Karaoke,,0,0,0,,{\k40}with {\k79}forty-three
+Dialogue: 0,0:00:06.43,0:00:08.04,Karaoke,,0,0,0,,{\k79}percent. {\k44}Yet {\k38}hybrid
+Dialogue: 0,0:00:08.04,0:00:08.64,Karaoke,,0,0,0,,{\k36}bookings {\k24}are
+Dialogue: 0,0:00:08.64,0:00:09.30,Karaoke,,0,0,0,,{\k66}surging.
+Dialogue: 0,0:00:10.60,0:00:11.40,Karaoke,,0,0,0,,{\k10}In {\k36}chaotic {\k34}city
+Dialogue: 0,0:00:11.40,0:00:12.50,Karaoke,,0,0,0,,{\k46}traffic, {\k40} {\k24}regular
+Dialogue: 0,0:00:12.50,0:00:13.42,Karaoke,,0,0,0,,{\k36}cars {\k26}burn {\k30}fuel
+Dialogue: 0,0:00:13.42,0:00:15.26,Karaoke,,0,0,0,,{\k48}constantly. {\k100} {\k24}But {\k12}a
+Dialogue: 0,0:00:15.26,0:00:16.24,Karaoke,,0,0,0,,{\k30}strong {\k42}hybrid {\k26}shuts
+Dialogue: 0,0:00:16.24,0:00:17.08,Karaoke,,0,0,0,,{\k24}its {\k30}petrol {\k30}engine
+Dialogue: 0,0:00:17.08,0:00:18.26,Karaoke,,0,0,0,,{\k42}off, {\k24} {\k30}gliding {\k22}on
+Dialogue: 0,0:00:18.26,0:00:19.16,Karaoke,,0,0,0,,{\k30}electric {\k38}power {\k22}to
+Dialogue: 0,0:00:19.16,0:00:19.89,Karaoke,,0,0,0,,{\k30}deliver {\k43}twenty-eight
+Dialogue: 0,0:00:19.89,0:00:21.56,Karaoke,,0,0,0,,{\k43}kilometers {\k124}per
+Dialogue: 0,0:00:21.56,0:00:20.89,Karaoke,,0,0,0,,{\k5}liter.
+Dialogue: 0,0:00:22.42,0:00:23.36,Karaoke,,0,0,0,,{\k24}No {\k36}broken {\k34}highway
+Dialogue: 0,0:00:23.36,0:00:24.76,Karaoke,,0,0,0,,{\k58}chargers, {\k28} {\k26}no {\k28}range
+Dialogue: 0,0:00:24.76,0:00:26.94,Karaoke,,0,0,0,,{\k56}anxiety. {\k68} {\k64}One {\k30}fuel
+Dialogue: 0,0:00:26.94,0:00:28.23,Karaoke,,0,0,0,,{\k26}tank {\k34}gives {\k32}over {\k37}one
+Dialogue: 0,0:00:28.23,0:00:28.98,Karaoke,,0,0,0,,{\k37}thousand {\k37}kilometers
+Dialogue: 0,0:00:28.98,0:00:29.72,Karaoke,,0,0,0,,{\k37}of {\k37}real-world
+Dialogue: 0,0:00:29.72,0:00:31.66,Karaoke,,0,0,0,,{\k46}freedom. {\k78} {\k22}It {\k48}refuels
+Dialogue: 0,0:00:31.66,0:00:33.02,Karaoke,,0,0,0,,{\k20}in {\k20}two {\k28}minutes {\k68}flat.
+Dialogue: 0,0:00:34.12,0:00:35.18,Karaoke,,0,0,0,,{\k26}While {\k32}EV {\k48}purists
+Dialogue: 0,0:00:35.18,0:00:35.98,Karaoke,,0,0,0,,{\k24}wait {\k24}for {\k32}charging
+Dialogue: 0,0:00:35.98,0:00:37.22,Karaoke,,0,0,0,,{\k46}networks, {\k38} {\k12}the {\k28}hybrid
+Dialogue: 0,0:00:37.22,0:00:38.12,Karaoke,,0,0,0,,{\k54}quietly {\k36}conquered
+Dialogue: 0,0:00:38.12,0:00:39.14,Karaoke,,0,0,0,,{\k24}the {\k24}Indian {\k54}road.
+Dialogue: 0,0:00:39.14,0:00:40.86,Karaoke,,0,0,0,,{\k138}Pragmatism {\k34}beats
+Dialogue: 0,0:00:40.86,0:00:41.92,Karaoke,,0,0,0,,{\k54}ideology {\k52}every
+Dialogue: 0,0:00:41.92,0:00:42.51,Karaoke,,0,0,0,,{\k30}single {\k29}time.

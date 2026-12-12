@@ -43,6 +43,13 @@ Your output must NEVER contain AI jargon or "slop". You must write direct, factu
 **STRICT VALIDATION GATE:**
 Never hand over code, artifacts, or complete a task without **FIRST** explicitly verifying it has zero errors natively. For example, if you scaffold a React app, you MUST run `npm run build` or `npm run lint` successfully in the background before telling the user it is complete. No exceptions.
 
+**STRICT TEXT CONTAINMENT & ZERO-OVERFLOW INVARIANT (MANDATORY GATE):**
+Text must NEVER overflow out of the screen, into phone UI safe zones, or out of its container bounding box.
+1. **Screen & Safe-Zone Bounds:** On vertical 9:16 media (1080x1920), all rendered text must strictly reside within safe zones ($x \in [140, 940]$, $y \in [240, 1500]$). No text string may cross into right phone interactive buttons ($x > 940$) or bottom video meta areas ($y > 1500$).
+2. **Container Auto-Fit & Dynamic Padding:** Never draw text inside a fixed-width container. All badges, buttons, speech bubbles, inspection stamps, HUD callouts, and subtitle cards MUST compute their dimensions dynamically from measured text (`ctx.measureText(str).width`) with minimum symmetric padding ($\ge 24\text{px}$ horizontal, $\ge 12\text{px}$ vertical).
+3. **Mandatory Multiline Word-Wrapping:** Any narration, caption, or subtitle clause exceeding $680\text{px}$ width MUST be split programmatically across multiple wrapped lines before rendering. Never draw raw single-line sentences.
+4. **Automated Verification:** Before marking any video piece complete, you MUST execute `node skills/animate/tools/textcheck.mjs <piece>` and verify `text: PASS (0 cut-off/overlap, 0 in the safe zone)`. A single text cut-off, overlap, or safe-zone warning blocks handover.
+
 **Why this works:** if you do everything yourself, errors compound. 90% accuracy per step = 59% success over 5 steps. The solution is push complexity into deterministic code. That way you just focus on decision-making.
 
 ## Operating Principles

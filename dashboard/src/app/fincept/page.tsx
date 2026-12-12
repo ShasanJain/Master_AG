@@ -371,7 +371,7 @@ function PortfolioTab({ data }: { data: FullData }) {
 
   const perfData = Array.from({ length: 30 }, (_, i) => ({
     day: i + 1,
-    pnl: parseFloat((portfolio.total_market_value * 0.95 + (Math.random() * 0.08 - 0.02) * portfolio.total_market_value * i / 30).toFixed(0)),
+    pnl: parseFloat((portfolio.total_market_value * 0.95 + (Math.sin(i * 0.45) * 0.03 + 0.02) * portfolio.total_market_value * i / 30).toFixed(0)),
   }));
 
   return (
@@ -2234,7 +2234,9 @@ function LearnTab() {
     localStorage.setItem('fincept_learn_xp', String(newXp));
     const today = new Date().toDateString();
     const prev = JSON.parse(localStorage.getItem('fincept_learn_streak') || '{"count":0,"last":""}');
-    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    const yDate = new Date();
+    yDate.setDate(yDate.getDate() - 1);
+    const yesterday = yDate.toDateString();
     const ns = prev.last === today ? prev.count : prev.last === yesterday ? prev.count + 1 : 1;
     setStreak(ns);
     localStorage.setItem('fincept_learn_streak', JSON.stringify({ count: ns, last: today }));
@@ -2614,9 +2616,10 @@ export default function FinceptPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState<TabType>('DASHBOARD');
-  const [time, setTime] = useState(new Date());
+  const [time, setTime] = useState<Date | null>(null);
 
   useEffect(() => {
+    setTime(new Date());
     const t = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
@@ -2677,7 +2680,11 @@ export default function FinceptPage() {
         <span className="text-emerald-400 font-bold flex items-center gap-1">
           <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse inline-block" /> LIVE
         </span>
-        <span className="text-[#64748b]">{time.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })} {time.toLocaleTimeString('en-US', { hour12: false })}</span>
+        <span className="text-[#64748b]">
+          {time
+            ? `${time.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })} ${time.toLocaleTimeString('en-US', { hour12: false })}`
+            : '-- --- ---- --:--:--'}
+        </span>
         <span className="text-[#64748b]">|</span>
         <span className="text-amber-400 font-bold">FINCEPT TERMINAL</span>
         <span className="text-[#64748b]">|</span>

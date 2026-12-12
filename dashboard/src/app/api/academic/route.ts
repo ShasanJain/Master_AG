@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { spawn, execFile } from 'child_process';
-import path from 'path';
+import { execFile } from 'child_process';
+import { resolveExecutionScript, resolvePythonBin, resolveWorkspaceRoot, spawnPython } from '@/lib/python';
 
 export const dynamic = 'force-dynamic';
-
-const PYTHON_BIN = 'C:\\Users\\swaya\\AppData\\Local\\Programs\\Python\\Python312\\python.exe';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -15,13 +13,15 @@ export async function GET(req: NextRequest) {
   const id = searchParams.get('id') || '';
   const db = searchParams.get('db') || 'PMC';
 
-  const scriptPath = path.join(process.cwd(), '..', 'execution', 'academic_search.py');
+  const pythonBin = resolvePythonBin();
+  const scriptPath = resolveExecutionScript('academic_search.py');
+  const cwd = resolveWorkspaceRoot();
 
   // Handle citations, references, fulltext directly (non-streaming)
   if (action !== 'search') {
     return new Promise<NextResponse>((resolve) => {
       const args = [scriptPath, '--action', action, '--id', id, '--db', db];
-      execFile(PYTHON_BIN, args, (err, stdout, stderr) => {
+      execFile(pythonBin, args, { cwd, timeout: 30000, windowsHide: true }, (err, stdout, stderr) => {
         if (err) {
           return resolve(NextResponse.json({ error: err.message, details: stderr }, { status: 500 }));
         }
@@ -45,8 +45,7 @@ export async function GET(req: NextRequest) {
         controller.enqueue(encoder.encode(`data: ${data}\n\n`));
       };
 
-      const proc = spawn(PYTHON_BIN, [
-        scriptPath,
+      const proc = spawnPython('academic_search.py', [
         '--action', 'search',
         '--query', query,
         '--source', source,

@@ -1,0 +1,2312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appointment in Samarra</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #efe5cf; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// ---- voice.json (tools/voice.mjs): the voice-over's lines and word times
+const VOICE = {"duration":49.821,"lead":0.8,"tail":1.6,"lines":[{"id":"bazaar_narr","role":"narrator","text":"In the crowded Baghdad bazaar, a merchant's servant rushed home, trembling with terror.","t0":0.8,"t1":5.759,"words":[{"w":"In","t0":0.8,"t1":0.98,"est":true},{"w":"the","t0":0.98,"t1":1.2},{"w":"crowded","t0":1.2,"t1":1.56},{"w":"Baghdad","t0":1.56,"t1":2.06},{"w":"bazaar,","t0":2.06,"t1":2.58},{"w":"a","t0":3,"t1":3.08},{"w":"merchant's","t0":3.08,"t1":3.36,"est":true},{"w":"servant","t0":3.36,"t1":3.86},{"w":"rushed","t0":3.86,"t1":4.14},{"w":"home,","t0":4.14,"t1":4.76},{"w":"trembling","t0":4.98,"t1":5.1},{"w":"with","t0":5.1,"t1":5.56},{"w":"terror.","t0":5.56,"t1":5.86}]},{"id":"servant_plea","role":"servant","text":"'Master!' he gasped. 'In the marketplace, I bumped into Death herself... and she stared at me with a dark, threatening gesture!'","t0":6.209,"t1":14.217,"words":[{"w":"'Master!'","t0":6.36,"t1":6.68},{"w":"he","t0":6.94,"t1":7.18},{"w":"gasped.","t0":7.18,"t1":7.62},{"w":"'In","t0":8.62,"t1":8.7},{"w":"the","t0":8.7,"t1":8.96},{"w":"marketplace,","t0":8.96,"t1":9.3},{"w":"I","t0":9.68,"t1":9.92},{"w":"bumped","t0":9.92,"t1":10.1},{"w":"into","t0":10.1,"t1":10.44},{"w":"Death","t0":10.44,"t1":10.7},{"w":"herself...","t0":10.7,"t1":11.24},{"w":"and","t0":11.34,"t1":11.58},{"w":"she","t0":11.58,"t1":11.82},{"w":"stared","t0":11.82,"t1":12.04},{"w":"at","t0":12.04,"t1":12.18},{"w":"me","t0":12.18,"t1":12.34},{"w":"with","t0":12.34,"t1":12.54},{"w":"a","t0":12.54,"t1":12.74},{"w":"dark,","t0":12.74,"t1":13.04},{"w":"threatening","t0":13.64,"t1":13.64},{"w":"gesture!'","t0":13.64,"t1":14.3}]},{"id":"desert_narr","role":"narrator","text":"Terrified, the servant begged for his master's swiftest horse. He fled into the desert night... gallop after gallop, racing seventy miles north to Samarra... desperate to outrun his fate.","t0":14.867,"t1":26.567,"words":[{"w":"Terrified,","t0":14.96,"t1":15.52},{"w":"the","t0":15.84,"t1":16.02},{"w":"servant","t0":16.02,"t1":16.34},{"w":"begged","t0":16.34,"t1":16.66},{"w":"for","t0":16.66,"t1":16.86},{"w":"his","t0":16.86,"t1":17.1},{"w":"master's","t0":17.1,"t1":17.74},{"w":"swiftest","t0":17.74,"t1":18.06},{"w":"horse.","t0":18.06,"t1":18.48},{"w":"He","t0":19.46,"t1":19.7},{"w":"fled","t0":19.7,"t1":19.92},{"w":"into","t0":19.92,"t1":20.18},{"w":"the","t0":20.18,"t1":20.46},{"w":"desert","t0":20.46,"t1":20.58},{"w":"night...","t0":20.58,"t1":21.08},{"w":"gallop","t0":21.28,"t1":21.66},{"w":"after","t0":21.66,"t1":21.94},{"w":"gallop,","t0":21.94,"t1":22.44},{"w":"racing","t0":22.86,"t1":22.96},{"w":"seventy","t0":22.96,"t1":23.48,"est":true},{"w":"miles","t0":23.48,"t1":23.84},{"w":"north","t0":23.84,"t1":24.24},{"w":"to","t0":24.24,"t1":24.5},{"w":"Samarra...","t0":24.5,"t1":25.32,"est":true},{"w":"desperate","t0":25.32,"t1":25.44},{"w":"to","t0":25.44,"t1":25.72},{"w":"outrun","t0":25.72,"t1":26.08},{"w":"his","t0":26.08,"t1":26.34},{"w":"fate.","t0":26.34,"t1":26.72}]},{"id":"merchant_walk","role":"narrator","text":"Troubled, the merchant walked down to the bazaar and found the shadowy figure.","t0":27.167,"t1":31.219,"words":[{"w":"Troubled,","t0":26.72,"t1":27.64},{"w":"the","t0":27.86,"t1":28.04},{"w":"merchant","t0":28.04,"t1":28.36},{"w":"walked","t0":28.36,"t1":28.7},{"w":"down","t0":28.7,"t1":29.04},{"w":"to","t0":29.04,"t1":29.2},{"w":"the","t0":29.2,"t1":29.36},{"w":"bazaar","t0":29.36,"t1":29.68},{"w":"and","t0":29.68,"t1":30},{"w":"found","t0":30,"t1":30.24},{"w":"the","t0":30.24,"t1":30.8},{"w":"shadowy","t0":30.8,"t1":30.84},{"w":"figure.","t0":30.84,"t1":31.28}]},{"id":"merchant_demand","role":"merchant","text":"'Why did you threaten my servant?' the master demanded.","t0":31.569,"t1":34.363,"words":[{"w":"'Why","t0":31.64,"t1":31.88},{"w":"did","t0":31.88,"t1":32.04},{"w":"you","t0":32.04,"t1":32.22},{"w":"threaten","t0":32.22,"t1":32.44},{"w":"my","t0":32.44,"t1":32.84},{"w":"servant?'","t0":32.84,"t1":33.12},{"w":"the","t0":33.38,"t1":33.58},{"w":"master","t0":33.58,"t1":33.86},{"w":"demanded.","t0":33.86,"t1":34.28}]},{"id":"death_intro","role":"narrator","text":"Death turned, and spoke in a soft, chilling whisper:","t0":34.913,"t1":38.159,"words":[{"w":"Death","t0":34.94,"t1":35.3},{"w":"turned,","t0":35.3,"t1":35.74},{"w":"and","t0":35.98,"t1":36.18},{"w":"spoke","t0":36.18,"t1":36.32,"est":true},{"w":"in","t0":36.32,"t1":36.46,"est":true},{"w":"a","t0":36.46,"t1":36.82},{"w":"soft,","t0":36.82,"t1":37.18},{"w":"chilling","t0":37.48,"t1":37.74},{"w":"whisper:","t0":37.74,"t1":38.14}]},{"id":"death_revelation","role":"death","text":"'That was not a threat... That was surprise. For I was astonished to see him here in Baghdad... when I have an appointment with him tonight... in Samarra.'","t0":38.559,"t1":48.221,"words":[{"w":"'That","t0":38.56,"t1":38.84},{"w":"was","t0":38.84,"t1":39.06},{"w":"not","t0":39.06,"t1":39.3},{"w":"a","t0":39.3,"t1":39.52},{"w":"threat...","t0":39.52,"t1":39.9},{"w":"That","t0":40.32,"t1":40.68},{"w":"was","t0":40.68,"t1":40.98},{"w":"surprise.","t0":40.98,"t1":41.56},{"w":"For","t0":42.14,"t1":42.36},{"w":"I","t0":42.36,"t1":42.48},{"w":"was","t0":42.48,"t1":42.76},{"w":"astonished","t0":42.76,"t1":43.06},{"w":"to","t0":43.06,"t1":43.46},{"w":"see","t0":43.46,"t1":43.64},{"w":"him","t0":43.64,"t1":43.86},{"w":"here","t0":43.86,"t1":44.14},{"w":"in","t0":44.14,"t1":44.36},{"w":"Baghdad...","t0":44.36,"t1":44.82},{"w":"when","t0":45.22,"t1":45.42},{"w":"I","t0":45.42,"t1":45.54},{"w":"have","t0":45.54,"t1":45.72},{"w":"an","t0":45.72,"t1":45.84},{"w":"appointment","t0":45.84,"t1":46.2},{"w":"with","t0":46.2,"t1":46.54},{"w":"him","t0":46.54,"t1":46.72},{"w":"tonight...","t0":46.72,"t1":47.28},{"w":"in","t0":47.5,"t1":47.76},{"w":"Samarra.'","t0":47.76,"t1":48.221,"est":true}]}]};
+// =====================================================================
+//  APPOINTMENT IN SAMARRA — 9:16 vertical, 38.0s @ 108 BPM, 24fps.
+//  Crosshatch etched ink on warm paper & desert twilight.
+// =====================================================================
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 108, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;
+const DURATION = 50.0;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const HAND = '"Ink Free", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive';
+const CX = 470;
+
+const ERA_LIST = [
+  [0.0, 14.4444, () => sceneBazaar()],
+  [14.4444, 26.6667, () => sceneDesert()],
+  [26.6667, 34.7222, () => sceneConfrontation()],
+  [34.7222, 50.0, () => sceneSamarra()]
+];
+
+const SHOTS = [
+  ['bazaar',        0,  0.0, 14.4444, 'The Baghdad Bazaar: brushing against the hooded silhouette of Death'],
+  ['desert',        1, 14.4444, 26.6667, 'The Midnight Gallop: fleeing across the sand dunes under the crescent moon'],
+  ['confrontation', 2, 26.6667, 34.7222, 'The Merchant Confronts Death: demanding why his servant was threatened'],
+  ['samarra',       3, 34.7222, 50.0, 'The Gates of Samarra: the chilling revelation of the inevitable appointment']
+];
+
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'morph-chain',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [],
+  morphs: [14.4444, 26.6667, 34.7222],
+  acts: [
+    { name: '1 Encounter',     role: 'journey', t0:  0.0, t1: 14.4444 },
+    { name: '2 Desert Flight', role: 'build',   t0: 14.4444, t1: 26.6667 },
+    { name: '3 Confrontation', role: 'peak',    t0: 26.6667, t1: 34.7222 },
+    { name: '4 Samarra Gates', role: 'gift',    t0: 34.7222, t1: 50.0 }
+  ],
+  board: [
+    { t: 6.0,  title: 'Bazaar Encounter', sound: 'dune rustle, sharp gaze pluck', next: 'cloak morphs into galloping horse' },
+    { t: 20.0, title: 'Midnight Gallop',  sound: 'hoofbeat rhythm, wind sweep', next: 'moon morphs into stone pillar' },
+    { t: 30.0, title: 'Merchant Query',   sound: 'low cello pad, tense chord', next: 'pillar morphs into Samarra gates' },
+    { t: 42.0, title: 'The Revelation',   sound: 'deep fate sub-thud, cold chime', next: 'loops' }
+  ],
+  narration: [
+    { t0: 0.80, t1: 5.76, text: "In the crowded Baghdad bazaar, a merchant's servant rushed home, trembling with terror." },
+    { t0: 6.21, t1: 14.22, text: "'Master!' he gasped. 'In the marketplace, I bumped into Death herself... and she stared at me with a dark, threatening gesture!'" },
+    { t0: 14.87, t1: 26.57, text: "Terrified, the servant begged for his master's swiftest horse. He fled into the desert night... gallop after gallop, racing seventy miles north to Samarra... desperate to outrun his fate." },
+    { t0: 27.17, t1: 31.22, text: "Troubled, the merchant walked down to the bazaar and found the shadowy figure." },
+    { t0: 31.57, t1: 34.36, text: "'Why did you threaten my servant?' the master demanded." },
+    { t0: 34.91, t1: 38.16, text: "Death turned, and spoke in a soft, chilling whisper:" },
+    { t0: 38.56, t1: 48.22, text: "'That was not a threat... That was surprise. For I was astonished to see him here in Baghdad... when I have an appointment with him tonight... in Samarra.'" }
+  ]
+};
+window.TIMELINE = TIMELINE;
+// =====================================================================
+//  kit/core.js — seeded RNG, math, easing, palette, geometry, the hand-drawn drawing kit
+//  (wobble on the boil, ink, paint, hatch, pencil, stipple, grain), cameras, mono text.
+//  Needs from the piece head: FPS, W, H. Render state: ctx, F (frame), B (boil = floor(F/2)).
+// =====================================================================
+
+// ---------------------------------------------------------------------
+//  seeded RNG
+// ---------------------------------------------------------------------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(...xs) {
+  let h = 2166136261 >>> 0;
+  for (const x of xs) {
+    const s = String(x);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= 124; h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function RNG(...xs) {
+  const f = mulberry32(hash(...xs));
+  return {
+    f,
+    r: (a, b) => a + (b - a) * f(),
+    n: (amt) => (f() * 2 - 1) * amt,
+    i: (a, b) => a + Math.floor(f() * (b - a + 1)),
+    pick: (arr) => arr[Math.floor(f() * arr.length)],
+  };
+}
+
+// ---------------------------------------------------------------------
+//  math
+// ---------------------------------------------------------------------
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+// has absolute time t reached cut time c? (cuts snap to the nearest frame, like shot boundaries)
+const past = (t, c) => Math.round(t * FPS + 1e-6) >= Math.round(c * FPS);
+const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const EZ = {
+  o2: (t) => 1 - (1 - clamp(t)) ** 2,
+  o3: (t) => 1 - (1 - clamp(t)) ** 3,
+  i2: (t) => clamp(t) ** 2,
+  i3: (t) => clamp(t) ** 3,
+  io: (t) => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2; },
+  back: (t) => { t = clamp(t) - 1; return 1 + 2.70158 * t * t * t + 1.70158 * t * t; },
+};
+
+// ---------------------------------------------------------------------
+//  render state
+// ---------------------------------------------------------------------
+let ctx = null;   // current 2d context
+let F = 0;        // absolute frame index
+let B = 0;        // boil index — reseeds every 2 frames (Math.floor(t*12))
+
+const C = {
+  ink: '#3a2417', cream: '#efe5cf', paper: '#f4ecd9', paperLine: 'rgba(90,130,190,0.32)',
+  orange: '#e58a4e', orangeD: '#c3622e', orangeL: '#f4b27c', terra: '#d97757',
+  rose: '#d98b8b', roseD: '#b0616a', roseL: '#efb9b0',
+  wood: '#d6a466', woodD: '#a8773f', woodL: '#e9c48f',
+  sky: '#9cc4d6', skyD: '#6f9fb8', skyL: '#c9e1ea',
+  teal: '#3d9f96', tealL: '#86c9be',
+  yellow: '#f0c55a', yellowL: '#f7dd92',
+  green: '#5f9c5c', greenL: '#a3cf92',
+  red: '#d4382c', redL: '#ea7a6c',
+  skin: '#ebb68f', skinD: '#c7815d', skinL: '#f7d4b4',
+  lav: 'rgba(104,112,214,0.7)', lavS: 'rgba(104,112,214,0.42)',
+  navy: '#0c0d1c', navy2: '#15173a', peri: '#c8d0f0', periD: '#7c86c4', periS: 'rgba(150,164,230,0.20)',
+  cyan: '#52d6c4', mag: '#e0368f', glow: '#5de37a', white: '#f4f6ff',
+};
+const RAINBOW = ['#f0d042', '#e050b8', '#46cde0', '#7ad866', '#a47ef0'];
+const MONO = 'Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", "Courier New", monospace';   // Windows first, then macOS / Linux
+
+// ---------------------------------------------------------------------
+//  geometry
+// ---------------------------------------------------------------------
+function ellipsePts(cx, cy, rx, ry, rot = 0, n = 64, a0 = 0, a1 = TAU) {
+  const P = [], c = Math.cos(rot), s = Math.sin(rot), full = Math.abs(a1 - a0 - TAU) < 1e-6;
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * i / (full ? n : n - 1);
+    const x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+    P.push([cx + x * c - y * s, cy + x * s + y * c]);
+  }
+  return P;
+}
+function rrectPts(x, y, w, h, r, n = 6) {
+  r = Math.min(r, w / 2, h / 2);
+  const P = [], cs = [[x + w - r, y + r, -Math.PI / 2], [x + w - r, y + h - r, 0], [x + r, y + h - r, Math.PI / 2], [x + r, y + r, Math.PI]];
+  for (const [cx, cy, a0] of cs) for (let i = 0; i <= n; i++) { const a = a0 + (Math.PI / 2) * i / n; P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  return P;
+}
+function arcPts(cx, cy, r, a0, a1, n = 18, sy = 1) {
+  const P = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * sy]); }
+  return P;
+}
+function xform(P, tx, ty, rot = 0, sx = 1, sy = sx) {
+  const c = Math.cos(rot), s = Math.sin(rot);
+  return P.map(([x, y]) => [tx + x * sx * c - y * sy * s, ty + x * sx * s + y * sy * c]);
+}
+function bbox(P, pad = 0) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [x, y] of P) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+  return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+}
+function resample(P, closed, step) {
+  const out = [], n = P.length, m = closed ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const a = P[i], b = P[(i + 1) % n], k = Math.max(1, Math.ceil(dist(a, b) / step));
+    for (let j = 0; j < k; j++) out.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]);
+  }
+  if (!closed) out.push(P[n - 1]);
+  return out;
+}
+function pathLen(P) { let L = 0; for (let i = 1; i < P.length; i++) L += dist(P[i - 1], P[i]); return L; }
+function subPath(P, frac) {
+  let want = pathLen(P) * clamp(frac);
+  const out = [P[0]];
+  for (let i = 1; i < P.length; i++) {
+    const d = dist(P[i - 1], P[i]);
+    if (want >= d) { out.push(P[i]); want -= d; }
+    else { const k = want / (d || 1); out.push([lerp(P[i - 1][0], P[i][0], k), lerp(P[i - 1][1], P[i][1], k)]); break; }
+  }
+  return out;
+}
+function pointAt(P, frac) { const S = subPath(P, frac); return S[S.length - 1]; }
+
+// ---------------------------------------------------------------------
+//  drawing kit — boil, sketchy lines, hatching, stipple, pencil, grain
+// ---------------------------------------------------------------------
+// smooth hand wobble along the normal; reseeded every boil step
+function wobble(P, closed, amt, key, step = 7) {
+  const Q = resample(P, closed, step), n = Q.length;
+  const R = RNG('wob', key, B);
+  const f1 = R.r(0.012, 0.03), f2 = R.r(0.05, 0.1), p1 = R.r(0, TAU), p2 = R.r(0, TAU);
+  const sx = R.n(amt * 0.5), sy = R.n(amt * 0.5);
+  const out = new Array(n); let s = 0;
+  for (let i = 0; i < n; i++) {
+    const a = Q[closed ? (i - 1 + n) % n : Math.max(0, i - 1)], b = Q[closed ? (i + 1) % n : Math.min(n - 1, i + 1)];
+    const nx = a[1] - b[1], ny = b[0] - a[0], l = Math.hypot(nx, ny) || 1;
+    if (i) s += dist(Q[i - 1], Q[i]);
+    const o = amt * (0.75 * Math.sin(s * f1 + p1) + 0.35 * Math.sin(s * f2 + p2));
+    out[i] = [Q[i][0] + nx / l * o + sx, Q[i][1] + ny / l * o + sy];
+  }
+  return out;
+}
+function trace(P, closed) {
+  ctx.beginPath();
+  const n = P.length; if (n < 2) return;
+  if (closed) {
+    ctx.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2);
+    for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+    ctx.closePath();
+  } else {
+    ctx.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i < n - 1; i++) { const p = P[i], q = P[i + 1]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+    ctx.lineTo(P[n - 1][0], P[n - 1][1]);
+  }
+}
+// sketchy stroke. o: closed, color, w, amt, key, alpha, frac (write-on), double
+function ink(P, o = {}) {
+  const closed = !!o.closed, key = o.key ?? 'ink';
+  let Q = o.raw ? P : wobble(P, closed, o.amt ?? 1.8, key);
+  let cl = closed;
+  if (o.frac != null && o.frac < 1) { if (o.frac <= 0) return Q; Q = subPath(closed ? [...Q, Q[0]] : Q, o.frac); cl = false; }
+  ctx.strokeStyle = o.color || C.ink; ctx.lineWidth = o.w ?? 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.globalAlpha = o.alpha ?? 1;
+  trace(Q, cl); ctx.stroke();
+  if (o.double) {
+    let Q2 = wobble(P, closed, (o.amt ?? 1.8) * 1.6 + 0.8, key + '~');
+    if (!cl && closed) Q2 = subPath([...Q2, Q2[0]], o.frac ?? 1);
+    ctx.lineWidth = (o.w ?? 3) * 0.4; ctx.globalAlpha = (o.alpha ?? 1) * 0.55; trace(Q2, cl); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  return Q;
+}
+// filled shape + textures (clipped) + ink outline
+function paint(P, o = {}) {
+  const key = o.key || 'paint';
+  const Q = o.raw ? P : wobble(P, true, o.amt ?? 1.6, key);
+  ctx.save();
+  trace(Q, true);
+  if (o.fill) { ctx.globalAlpha = o.fillAl ?? 1; ctx.fillStyle = o.fill; ctx.fill(); ctx.globalAlpha = 1; }
+  if (o.tex) { ctx.clip(); const bb = bbox(Q, 6); o.tex.forEach((t, i) => texture(bb, { key: key + ':' + i, ...t })); }
+  ctx.restore();
+  if (o.line !== false) {
+    ctx.strokeStyle = o.line || C.ink; ctx.lineWidth = o.w ?? 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.globalAlpha = o.lineAl ?? 1; trace(Q, true); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  return Q;
+}
+function texture(bb, t) {
+  if (t.k === 'hatch') hatch(bb, t);
+  else if (t.k === 'cross') { hatch(bb, t); hatch(bb, { ...t, a: (t.a ?? 0.7) + (t.a2 ?? 1.25), key: t.key + 'x' }); }
+  else if (t.k === 'pencil') pencil(bb, t);
+  else if (t.k === 'stipple') stipple(bb, t);
+  else if (t.k === 'fn') t.fn(bb);
+}
+// parallel hatching inside current clip. t: a angle, gap, c, w, al, dash [min,max], skip, dens(x,y)
+function hatch(bb, t) {
+  const a = t.a ?? 0.7, gap = t.gap ?? 7, S = RNG('hs', t.key), R = RNG('hj', t.key, B);
+  const cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2, rad = Math.hypot(bb.x1 - bb.x0, bb.y1 - bb.y0) / 2 + 4;
+  const ca = Math.cos(a), sa = Math.sin(a), dens = t.dens, jit = t.jit ?? 0.9, dash = t.dash;
+  ctx.beginPath();
+  for (let d = -rad; d <= rad; d += gap) {
+    const dd = d + S.n(gap * 0.3);
+    let u = -rad + (dash ? S.r(0, dash[1]) : 0);
+    while (u < rad) {
+      const len = dash ? S.r(dash[0], dash[1]) : rad * 2, u2 = Math.min(rad, u + len);
+      const mu = (u + u2) / 2, mx = cx + ca * mu - sa * dd, my = cy + sa * mu + ca * dd, p = S.f();
+      if (!dens || p < dens(mx, my)) {
+        const e1 = R.n(jit), e2 = R.n(jit);
+        ctx.moveTo(cx + ca * u - sa * (dd + e1), cy + sa * u + ca * (dd + e1));
+        ctx.lineTo(cx + ca * u2 - sa * (dd + e2), cy + sa * u2 + ca * (dd + e2));
+      }
+      u = u2 + (dash ? S.r(t.skip?.[0] ?? 3, t.skip?.[1] ?? 12) : 0);
+    }
+  }
+  ctx.strokeStyle = t.c || C.ink; ctx.lineWidth = t.w ?? 1.2; ctx.globalAlpha = t.al ?? 0.5; ctx.lineCap = 'round';
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+// colored-pencil diagonal strokes
+function pencil(bb, t) {
+  const S = RNG('ps', t.key), R = RNG('pj', t.key, B);
+  const area = (bb.x1 - bb.x0) * (bb.y1 - bb.y0);
+  const n = Math.min(t.max ?? 6000, t.n ?? Math.floor(area / (t.per ?? 700)));
+  const a = t.a ?? -0.95, L = t.len ?? 14, dens = t.dens;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const x = S.r(bb.x0, bb.x1), y = S.r(bb.y0, bb.y1), p = S.f(), aa = a + S.n(0.22), l = L * (0.5 + S.f() * 0.7);
+    if (dens && p > dens(x, y)) continue;
+    const jx = R.n(1.1), jy = R.n(1.1), dx = Math.cos(aa) * l / 2, dy = Math.sin(aa) * l / 2;
+    ctx.moveTo(x - dx + jx, y - dy + jy); ctx.lineTo(x + dx + jx, y + dy + jy);
+  }
+  ctx.strokeStyle = t.c; ctx.lineWidth = t.w ?? 1.4; ctx.globalAlpha = t.al ?? 0.45; ctx.lineCap = 'round';
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+// square stipple dots
+function stipple(bb, t) {
+  const S = RNG('ss', t.key), R = RNG('sj', t.key, B);
+  const n = t.n ?? 400, sz = t.s ?? 2.2, dens = t.dens, jit = t.jit ?? 0.8;
+  ctx.fillStyle = t.c; ctx.globalAlpha = t.al ?? 1; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const x = S.r(bb.x0, bb.x1), y = S.r(bb.y0, bb.y1), p = S.f(), s = sz * (0.6 + S.f() * 0.8);
+    if (dens && p > dens(x, y)) continue;
+    ctx.rect(x + R.n(jit), y + R.n(jit), s, s);
+  }
+  ctx.fill(); ctx.globalAlpha = 1;
+}
+// screen-space paper grain, reseeded with the boil
+function grain(o = {}) {
+  ctx.save(); screen();
+  const R = RNG('grain', B), n = o.n ?? 2600;
+  ctx.fillStyle = o.dark || 'rgba(70,45,25,0.13)'; ctx.beginPath();
+  for (let i = 0; i < n; i++) ctx.rect(R.r(0, W), R.r(0, H), 1.7, 1.7);
+  ctx.fill();
+  ctx.fillStyle = o.light || 'rgba(255,250,236,0.20)'; ctx.beginPath();
+  for (let i = 0; i < n; i++) ctx.rect(R.r(0, W), R.r(0, H), 1.9, 1.9);
+  ctx.fill();
+  // a few paper fibres
+  ctx.strokeStyle = 'rgba(80,55,35,0.07)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i < 90; i++) { const x = R.r(0, W), y = R.r(0, H), a = R.r(0, TAU), l = R.r(6, 22); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); }
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+//  construction lines, rulers, sparks, bursts, rainbow contours
+// ---------------------------------------------------------------------
+function construct(cx, cy, r, o = {}) {
+  const R = RNG('con', o.key ?? 'c', B);
+  ctx.save();
+  ctx.strokeStyle = o.c || C.lav; ctx.lineWidth = o.w ?? 1.4; ctx.globalAlpha = o.al ?? 1; ctx.lineCap = 'round';
+  const a0 = (o.a0 ?? R.r(0, TAU)), sw = o.sweep ?? 1.05;
+  ctx.beginPath(); ctx.ellipse(cx + R.n(1.2), cy + R.n(1.2), r, r * (o.sq ?? 1), o.rot ?? 0, a0, a0 + TAU * sw); ctx.stroke();
+  if (o.cross) { const k = o.cross; ctx.beginPath(); ctx.moveTo(cx - k, cy); ctx.lineTo(cx + k, cy); ctx.moveTo(cx, cy - k); ctx.lineTo(cx, cy + k); ctx.stroke(); }
+  if (o.ticks) {
+    ctx.beginPath();
+    for (let i = 0; i < o.ticks; i++) { const a = i / o.ticks * TAU + (o.rot ?? 0); ctx.moveTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); ctx.lineTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function cline(x1, y1, x2, y2, o = {}) {
+  const R = RNG('cl', o.key ?? 'l', B);
+  ctx.save(); ctx.strokeStyle = o.c || C.lavS; ctx.lineWidth = o.w ?? 1.2; ctx.globalAlpha = o.al ?? 1;
+  ctx.beginPath(); ctx.moveTo(x1 + R.n(1), y1 + R.n(1)); ctx.lineTo(x2 + R.n(1), y2 + R.n(1)); ctx.stroke(); ctx.restore();
+}
+function ruler(x1, y1, x2, y2, o = {}) {
+  const R = RNG('rul', o.key ?? 'r', B);
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
+  const frac = clamp(o.frac ?? 1), step = o.step ?? 16, tk = o.tick ?? 7, side = o.side ?? 1;
+  ctx.save(); ctx.strokeStyle = o.c || C.periD; ctx.lineWidth = o.w ?? 1.5; ctx.globalAlpha = o.al ?? 1; ctx.lineCap = 'round';
+  const jx = R.n(0.8), jy = R.n(0.8);
+  ctx.beginPath(); ctx.moveTo(x1 + jx, y1 + jy); ctx.lineTo(x1 + ux * L * frac + jx, y1 + uy * L * frac + jy);
+  const n = Math.floor(L * frac / step);
+  for (let i = 0; i <= n; i++) {
+    const k = i % 5 === 0 ? tk * 1.9 : tk, px = x1 + ux * i * step + jx, py = y1 + uy * i * step + jy;
+    ctx.moveTo(px, py); ctx.lineTo(px + nx * k * side, py + ny * k * side);
+  }
+  ctx.moveTo(x1 - nx * tk * 1.6, y1 - ny * tk * 1.6); ctx.lineTo(x1 + nx * tk * 2.2, y1 + ny * tk * 2.2);
+  if (frac >= 1) { ctx.moveTo(x2 - nx * tk * 1.6, y2 - ny * tk * 1.6); ctx.lineTo(x2 + nx * tk * 2.2, y2 + ny * tk * 2.2); }
+  ctx.stroke(); ctx.restore();
+}
+// glowing radial spark (dark world)
+function sparkBurst(cx, cy, r, o = {}) {
+  if (r <= 0.5) return;
+  const R = RNG('spk', o.key ?? 's', B), n = o.n ?? 18, rays = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + R.n(0.14); rays.push([a, r * R.r(0.28, 0.5), r * R.r(0.72, 1.15)]); }
+  const path = () => { ctx.beginPath(); for (const [a, r0, r1] of rays) { ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); } };
+  ctx.save(); ctx.lineCap = 'round';
+  path(); ctx.strokeStyle = o.glow || 'rgba(82,214,196,0.22)'; ctx.lineWidth = (o.w ?? 2.4) * 3.4; ctx.stroke();
+  path(); ctx.strokeStyle = o.c || '#8ff5e6'; ctx.lineWidth = o.w ?? 2.4; ctx.stroke();
+  if (o.core !== false) {
+    const cr = Math.max(2.5, r * (o.coreR ?? 0.15));
+    ctx.beginPath(); ctx.arc(cx, cy, cr * 2.2, 0, TAU); ctx.fillStyle = 'rgba(190,215,255,0.16)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, TAU); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.periD; ctx.stroke();
+  }
+  if (o.specks) { ctx.fillStyle = o.c || '#8ff5e6'; for (let i = 0; i < o.specks; i++) { const a = R.r(0, TAU), d = r * R.r(0.2, 1.4); ctx.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2, 2); } }
+  ctx.restore();
+}
+// radial tick burst (warm world impact)
+function burst(cx, cy, r0, r1, o = {}) {
+  const R = RNG('bur', o.key ?? 'b', B), n = o.n ?? 12;
+  ctx.save(); ctx.strokeStyle = o.c || C.ink; ctx.lineWidth = o.w ?? 3; ctx.lineCap = 'round'; ctx.globalAlpha = o.al ?? 1; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU + R.n(0.15) + (o.rot ?? 0), a1 = r0 * R.r(0.85, 1.1), b1 = r1 * R.r(0.75, 1.15);
+    ctx.moveTo(cx + Math.cos(a) * a1, cy + Math.sin(a) * a1); ctx.lineTo(cx + Math.cos(a) * b1, cy + Math.sin(a) * b1);
+  }
+  ctx.stroke(); ctx.restore();
+}
+function star4(x, y, s, c) {
+  ctx.save(); ctx.fillStyle = c; ctx.beginPath();
+  ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y); ctx.quadraticCurveTo(x, y, x, y + s);
+  ctx.quadraticCurveTo(x, y, x - s, y); ctx.quadraticCurveTo(x, y, x, y - s); ctx.fill(); ctx.restore();
+}
+// rainbow contour strokes around a moving part
+function rainbow(P, o = {}) {
+  const bb = bbox(P), cx = o.cx ?? (bb.x0 + bb.x1) / 2, cy = o.cy ?? (bb.y0 + bb.y1) / 2, n = o.n ?? 3;
+  for (let i = 0; i < n; i++) {
+    const S = RNG('rb', o.key, i, B), sc = 1 + (o.spread ?? 0.07) * (i + 1) + S.n(0.02);
+    const Q = P.map(([x, y]) => [cx + (x - cx) * sc + S.n(o.drift ?? 3), cy + (y - cy) * sc + S.n(o.drift ?? 3)]);
+    ink(Q, { closed: o.closed ?? true, color: RAINBOW[(i + (o.off ?? 0)) % RAINBOW.length], w: o.w ?? 1.6, amt: o.amt ?? 3.5, key: o.key + 'rb' + i, alpha: o.al ?? 0.85 });
+  }
+}
+// hex cell grid inside current clip
+function hexGrid(bb, size, o = {}) {
+  const h = size * Math.sqrt(3), R = RNG('hex', o.key ?? 'h', B);
+  ctx.save(); ctx.strokeStyle = o.c || C.periS; ctx.lineWidth = o.w ?? 1.2; ctx.globalAlpha = o.al ?? 1; ctx.beginPath();
+  let row = 0;
+  for (let y = bb.y0 - h; y < bb.y1 + h; y += h * 0.5, row++) {
+    for (let x = bb.x0 - size * 3 + (row % 2) * size * 1.5; x < bb.x1 + size * 3; x += size * 3) {
+      const jx = R.n(0.6), jy = R.n(0.6);
+      for (let k = 0; k < 6; k++) {
+        const a = k / 6 * TAU, b = (k + 1) / 6 * TAU;
+        if (k === 0) ctx.moveTo(x + Math.cos(a) * size + jx, y + Math.sin(a) * size + jy);
+        ctx.lineTo(x + Math.cos(b) * size + jx, y + Math.sin(b) * size + jy);
+      }
+    }
+  }
+  ctx.stroke(); ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+//  iris, camera, text
+// ---------------------------------------------------------------------
+// ragged hatched rim; dir=+1 strokes reach outward, -1 inward
+function irisRim(cx, cy, r, dir, o = {}) {
+  const R = RNG('irisR', o.key ?? 'i', B), n = Math.min(1600, Math.floor(r * TAU / 2.0));
+  ctx.strokeStyle = o.c || '#0b0c17'; ctx.lineWidth = o.w ?? 1.6; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = R.r(0, TAU), L = R.r(3, 11) + (R.f() < 0.28 ? R.r(10, 34) : 0), sl = R.n(0.4);
+    const r0 = r - dir * R.r(2, 6), r1 = r + dir * L, ax = Math.cos(a), ay = Math.sin(a);
+    ctx.moveTo(cx + ax * r0, cy + ay * r0); ctx.lineTo(cx + ax * r1 - ay * L * sl, cy + ay * r1 + ax * L * sl);
+  }
+  ctx.stroke();
+}
+// iris into a black hole (screen space)
+function irisHole(cx, cy, r, o = {}) {
+  if (r <= 0.5) return;
+  ctx.save(); screen();
+  const col = o.c || '#0b0c17';
+  const P = wobble(ellipsePts(cx, cy, r, r, 0, 140), true, Math.min(4, 0.6 + r * 0.02), 'ih' + (o.key ?? ''), 9);
+  trace(P, true); ctx.fillStyle = col; ctx.fill();
+  irisRim(cx, cy, r, +1, { c: col, key: o.key });
+  if (o.inner) { ctx.save(); trace(P, true); ctx.clip(); o.inner(r); ctx.restore(); }
+  ctx.restore();
+}
+// world point (cx,cy) lands at screen centre
+function camera(cx, cy, zoom = 1, rot = 0, sx = 0, sy = 0) {
+  const c = Math.cos(rot) * zoom, s = Math.sin(rot) * zoom;
+  ctx.setTransform(c, s, -s, c, W / 2 + sx - (c * cx - s * cy), H / 2 + sy - (s * cx + c * cy));
+}
+function screen() { ctx.setTransform(1, 0, 0, 1, 0, 0); }
+function toScreen(x, y) { const p = ctx.getTransform().transformPoint(new DOMPoint(x, y)); return [p.x, p.y]; }
+function fillAll(color) { ctx.save(); screen(); ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+
+// monospace text with per-glyph hand jitter
+function monoText(str, x, y, size, color, o = {}) {
+  ctx.save();
+  ctx.font = `${o.weight ?? 700} ${size}px ${MONO}`; ctx.fillStyle = color; ctx.textBaseline = 'alphabetic';
+  const cw = ctx.measureText('M').width, R = RNG('txt', o.key ?? str, B), jit = o.jit ?? 0.9;
+  const n = Math.min(o.count ?? str.length, str.length);
+  ctx.globalAlpha = o.al ?? 1;
+  for (let i = 0; i < n; i++) {
+    const ch = str[i]; if (ch === ' ') continue;
+    ctx.save(); ctx.translate(x + i * cw + R.n(jit), y + R.n(jit)); ctx.rotate(R.n(0.045)); ctx.fillText(ch, 0, 0); ctx.restore();
+  }
+  ctx.restore();
+  return cw;
+}
+function monoW(size) { ctx.save(); ctx.font = `700 ${size}px ${MONO}`; const w = ctx.measureText('M').width; ctx.restore(); return w; }
+
+// single-stroke hand lettering (x-height 0.5, ascender 1.0, baseline 0)
+const GLYPHS = {
+  ' ': { w: 0.26, s: [] },
+  c: { w: 0.5, s: [arcPts(0.26, -0.25, 0.25, -35 * DEG, -322 * DEG, 22)] },
+  o: { w: 0.52, s: [arcPts(0.26, -0.25, 0.25, -95 * DEG, -460 * DEG, 30)] },
+  a: { w: 0.54, s: [[...arcPts(0.25, -0.25, 0.235, -28 * DEG, -335 * DEG, 24)], [[0.49, -0.5], [0.49, -0.05], [0.55, 0.0]]] },
+  d: { w: 0.56, s: [[...arcPts(0.25, -0.25, 0.235, -28 * DEG, -335 * DEG, 24)], [[0.49, -1.0], [0.49, -0.05], [0.56, 0.0]]] },
+  l: { w: 0.24, s: [[[0.08, -1.0], [0.08, -0.1], [0.12, -0.01], [0.2, 0.0]]] },
+  u: { w: 0.54, s: [[[0.03, -0.5], [0.03, -0.22], ...arcPts(0.255, -0.22, 0.225, 180 * DEG, 0, 14), [0.48, -0.5]], [[0.48, -0.5], [0.48, -0.04], [0.54, 0.0]]] },
+  e: { w: 0.52, s: [[[0.03, -0.26], [0.5, -0.26], ...arcPts(0.265, -0.25, 0.245, -4 * DEG, -318 * DEG, 26)]] },
+};
+function handwrite(str, x, y, size, o = {}) {
+  const strokes = []; let pen = 0;
+  for (const ch of str) {
+    const g = GLYPHS[ch] || GLYPHS[' '];
+    for (const s of g.s) strokes.push(s.map(([u, v]) => [x + (pen + u) * size, y + v * size]));
+    pen += g.w + 0.1;
+  }
+  const lens = strokes.map(pathLen), total = lens.reduce((a, b) => a + b, 0);
+  let budget = clamp(o.frac ?? 1) * total;
+  for (let i = 0; i < strokes.length && budget > 0; i++) {
+    const f = Math.min(1, budget / lens[i]); budget -= lens[i];
+    if (o.glow) ink(strokes[i], { color: o.glow, w: (o.w ?? size * 0.06) * 3, amt: o.amt ?? 1.0, key: 'hw' + i + str, frac: f });
+    ink(strokes[i], { color: o.c, w: o.w ?? size * 0.06, amt: o.amt ?? 1.0, key: 'hw' + i + str, frac: f });
+  }
+  return pen * size;
+}
+
+// =====================================================================
+// ---- small props and helpers
+function drawPencil(tx, ty, ang, len, k = 1, key = 'pencil') {
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(ang); ctx.scale(k, k);
+  paint([[46, -16], [len, -16], [len, 16], [46, 16]], {
+    fill: C.yellow, key: key + 'b', w: 3,
+    tex: [{ k: 'hatch', a: 0.05, gap: 5, c: '#a8741d', al: 0.55, w: 1.1, dash: [20, 90], dens: (x, y) => (y > 5 ? 1 : 0.08) }, { k: 'pencil', c: '#fff1b8', al: 0.5, a: 0.05, len: 30, per: 120, dens: (x, y) => (y < -4 ? 1 : 0.1) }],
+  });
+  ink([[50, -5], [len, -5]], { w: 1.6, key: key + 'f1', alpha: 0.7 });
+  ink([[50, 6], [len, 6]], { w: 1.6, key: key + 'f2', alpha: 0.7 });
+  paint([[1, 0], [46, -15], [46, 15]], { fill: '#efcf9f', key: key + 'c', w: 2.6, tex: [{ k: 'hatch', a: 1.2, gap: 4, al: 0.35, dens: (x, y) => (y > 2 ? 1 : 0.1) }] });
+  paint([[0, 0], [15, -5], [15, 5]], { fill: '#3b3438', key: key + 't', w: 2 });
+  paint([[len, -17], [len + 26, -17], [len + 26, 17], [len, 17]], { fill: '#bcb7ab', key: key + 'fe', w: 2.6, tex: [{ k: 'hatch', a: Math.PI / 2, gap: 5, al: 0.5 }] });
+  paint(rrectPts(len + 24, -16, 34, 32, 10), { fill: '#e58f8c', key: key + 'e', w: 2.6, tex: [{ k: 'pencil', c: C.roseD, al: 0.5, per: 60 }] });
+  ctx.restore();
+}
+// smoothstep of x between a and b (NOT manim's `smooth` rate function — the math style calls that smoothM)
+const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const mod = (a, n) => ((a % n) + n) % n;
+function asterisk(x, y, r0, r1, n, rot, color, w) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + rot; ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); }
+  ctx.stroke(); ctx.restore();
+}
+
+// ---------------------------------------------------------------------
+//  time (set by the renderer): TT = absolute time on the motion step (on 2s unless STYLE.ones);
+//  E0 = the current era's start; DEFER = overlay queue (captions drawn after the camera); SPARK_AT = the hero's screen spot
+//  ev(t, d) = 0..1 progress of an event at t over d seconds; popS(t) = back-eased pop-in scale
+// ---------------------------------------------------------------------
+let TT = 0, E0 = 0, DEFER = null, SPARK_AT = null;
+const ev = (t, d = 0.25) => clamp((TT - t) / d);
+const popS = (t) => (TT < t ? 0 : EZ.back(clamp((TT - t) / 0.25)));
+
+// ---------------------------------------------------------------------
+//  springs: closed-form, so any frame can be drawn on its own (deterministic, no state)
+//  springEase(t, k, d)       0 -> 1 over time t >= 0 (stiffness k, damping d): accelerates, overshoots a hair, settles
+//  springMove(t0, a, b, p)   a value moving from a to b, starting at time t0 (p = a SPRING preset)
+//  springTrack(keys, p)      a value with many targets: keys = [[t, value], ...] sorted by t. One spring per change,
+//                            added up, so a target change mid-move stays continuous (cursors, widths, positions)
+// ---------------------------------------------------------------------
+const SPRING = {
+  snappy: { k: 320, d: 30 },    // UI: buttons, toggles, leading edges
+  smooth: { k: 170, d: 26 },    // cards, containers, the camera
+  heavy: { k: 90, d: 19 },      // big type, logos, large objects
+  playful: { k: 260, d: 14 },   // mascots, stickers: visible overshoot
+};
+function springEase(t, k = 170, d = 26) {
+  if (t <= 0) return 0;
+  const w0 = Math.sqrt(k), z = d / (2 * w0);
+  if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+  return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+}
+const springMove = (t0, a, b, p = SPRING.smooth) => a + (b - a) * springEase(TT - t0, p.k, p.d);
+function springTrack(keys, p = SPRING.smooth) {
+  let v = keys[0][1];
+  for (let i = 1; i < keys.length; i++) v += (keys[i][1] - keys[i - 1][1]) * springEase(TT - keys[i][0], p.k, p.d);
+  return v;
+}
+
+// ---------------------------------------------------------------------
+//  layout for several formats (9:16, 1:1, 16:9, 4:5 from one piece): place things by fractions of the frame,
+//  size them by UNIT (1 at 1080 on the short side). LX(0.5), LY(0.62), 120 * UNIT. PORTRAIT / WIDE pick layouts.
+// ---------------------------------------------------------------------
+const LX = (f) => f * W, LY = (f) => f * H, UNIT = Math.min(W, H) / 1080, PORTRAIT = H > W * 1.2, WIDE = W > H * 1.2;
+
+// ---------------------------------------------------------------------
+//  the user's own assets (screenshots, logos): files in <piece>/assets/ that tools/build.mjs embeds in the page.
+//  asset('logo.png') -> the Image (or null); drawAsset(name, x, y, w, h, { fit: 'contain'|'cover', r, alpha })
+//  Real product UI only: never redraw a product screen from imagination when a screenshot exists.
+// ---------------------------------------------------------------------
+const asset = (name) => (typeof ASSETS !== 'undefined' && ASSETS[name] && ASSETS[name].complete ? ASSETS[name] : null);
+function drawAsset(name, x, y, w, h, o = {}) {
+  const img = asset(name); if (!img) return false;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const s = (o.fit === 'cover' ? Math.max : Math.min)(w / iw, h / ih), dw = iw * s, dh = ih * s;
+  ctx.save(); ctx.globalAlpha *= o.alpha ?? 1;
+  if (o.r || o.fit === 'cover') { ctx.beginPath(); ctx.roundRect(x, y, w, h, o.r || 0); ctx.clip(); }
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.restore(); return true;
+}
+// =====================================================================
+//  styles/crosshatch/kit.js — sketchy ink on warm paper. The drawing primitives live in kit/core.js
+//  (ink, paint with hatch / cross / pencil / stipple textures, wobble on the boil, grain, monoText, handwrite,
+//  drawPencil, irisHole, hexGrid, construct); this file adds the look's surfaces, props, hero, captions and STYLE.
+//  Needs from the piece head: HAND (font stack), CX (caption centre x).
+//  Shade with density functions (dens(x, y) -> 0..1), never flat fills; world-anchor textures when the camera pans.
+// =====================================================================
+const HANDF = HAND;
+const dot = (x, y, r, c = C.ink) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = c; ctx.fill(); };
+function handText(str, x, y, size, color, o = {}) {
+  ctx.save();
+  const R = RNG('ht', o.key ?? str, B);
+  ctx.translate(x + R.n(0.7), y + R.n(0.7)); ctx.rotate((o.rot ?? 0) + R.n(0.006));
+  ctx.font = `${o.weight ?? 400} ${size}px ${HANDF}`; ctx.fillStyle = color; ctx.textBaseline = 'alphabetic';
+  const w = ctx.measureText(str).width, frac = clamp(o.frac ?? 1);
+  if (frac <= 0) { ctx.restore(); return w; }
+  if (frac < 1) { ctx.beginPath(); ctx.rect(-4, -size * 1.2, w * frac + 4, size * 1.7); ctx.clip(); }
+  ctx.globalAlpha = o.al ?? 1; ctx.fillText(str, 0, 0);
+  ctx.restore();
+  return w;
+}
+function handW(str, size, weight = 400) { ctx.save(); ctx.font = `${weight} ${size}px ${HANDF}`; const w = ctx.measureText(str).width; ctx.restore(); return w; }
+const box = (x, y, w, h) => resample([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], true, 30);   // dense, so trace() keeps the corners
+
+// ---- surfaces: a full-bleed world in ink (paper, wood, cloth, the dark "inside the machine")
+function paperSheet(key = 'sheet', o = {}) {   // warm paper with faint ruled lines
+  paint(box(-40, -40, W + 80, H + 80), { raw: true, line: false, fill: o.fill || C.paper, key: key + 'b', tex: [{ k: 'pencil', c: '#fffaf0', al: 0.45, per: 700, a: -0.6 }] });
+  if (o.ruled !== false) { ctx.save(); ctx.strokeStyle = C.paperLine; ctx.lineWidth = 1.4; ctx.beginPath(); for (let y = 260; y < H; y += 64) { ctx.moveTo(0, y); ctx.lineTo(W, y + RNG('rl', key, y).n(2)); } ctx.stroke(); ctx.restore(); }
+}
+function woodSurface(x0, y0, x1, y1, key, o = {}) {
+  const S = RNG('woodS', key), R = RNG('woodR', key, B);
+  paint(box(x0, y0, x1 - x0, y1 - y0), {
+    raw: true, line: false, fill: o.fill || C.wood, key,
+    tex: [{ k: 'pencil', c: C.woodL, al: 0.32, a: 0.02, len: 46, per: 900 }, { k: 'pencil', c: C.woodD, al: 0.16, a: -0.03, len: 30, per: 1400 }],
+  });
+  ctx.beginPath();
+  for (let y = y0; y < y1; y += S.r(11, 24)) {
+    const f = S.r(0.002, 0.006), ph = S.r(0, TAU), A = S.r(1, 5);
+    let down = S.f() < 0.8, left = S.r(40, 420);
+    for (let x = x0; x <= x1; x += 22) {
+      const yy = y + Math.sin(x * f + ph) * A + R.n(0.5);
+      if (down) ctx.lineTo(x, yy); else ctx.moveTo(x, yy);
+      left -= 22;
+      if (left <= 0) { down = !down; left = down ? S.r(60, 480) : S.r(10, 70); if (down) ctx.moveTo(x, yy); }
+    }
+  }
+  ctx.strokeStyle = C.ink; ctx.lineWidth = o.gw ?? 1.3; ctx.globalAlpha = o.gal ?? 0.42; ctx.stroke(); ctx.globalAlpha = 1;
+}
+function darkWorld(key, o = {}) {   // navy, dust specks and tiny crosses: inside the computer
+  fillAll(o.fill || C.navy);
+  const R = RNG('dust', key), J = RNG('dustj', key, B);
+  ctx.save(); screen();
+  ctx.fillStyle = 'rgba(150,160,220,0.28)'; ctx.beginPath();
+  for (let i = 0; i < (o.dust ?? 260); i++) ctx.rect(R.r(0, W) + J.n(0.6), R.r(0, H) + J.n(0.6), R.r(1, 2.4), R.r(1, 2.4));
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(40,44,90,0.5)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i < 70; i++) { const x = R.r(0, W), y = R.r(0, H); ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y); ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); }
+  ctx.stroke(); ctx.restore();
+}
+function stripedCloth(key, o = {}) {
+  paint(box(-600, -600, 2300, 2300 + H), { raw: true, line: false, fill: o.base || C.cream, key: key + 'b', tex: [{ k: 'pencil', c: '#fffaf0', al: 0.5, per: 500, a: -0.8 }] });
+  for (let k = -12; k < 12; k++) {
+    const x = k * 190, P = [[x, -600], [x + 95, -600], [x + 95 + 2300, 1700 + H], [x + 2300, 1700 + H]];
+    paint(P, { raw: true, line: false, fill: o.stripe || 'rgba(240,205,120,0.45)', key: key + 's' + k, tex: [{ k: 'hatch', a: Math.atan2(2300, 2300), gap: 4, c: o.hatchC || '#d9a441', al: 0.35, w: 1, dash: [30, 140] }] });
+  }
+}
+
+// ---- props
+function inkMug(x, y, r, key = 'mug', o = {}) {   // a mug seen from above; the coffee is a good bridge object
+  paint(ellipsePts(x + 16, y + 20, r, r, 0, 40), { fill: 'rgba(92,55,28,0.25)', line: false, key: key + 'sh', tex: [{ k: 'hatch', a: 0.8, gap: 5, al: 0.4 }] });
+  paint(rrectPts(x + r * 0.7, y - 20, r * 0.75, 40, 18), { fill: '#f2ede2', key: key + 'h', w: 3 });
+  paint(ellipsePts(x, y, r, r, 0, 44), { fill: '#f2ede2', key: key + 'b', w: 3.2, tex: [{ k: 'pencil', c: '#d9cdb8', al: 0.6, per: 60 }, { k: 'hatch', gap: 4, a: 0.7, al: 0.3, dash: [8, 24], dens: (px, py) => clamp((px - x + py - y) / r) }] });
+  ink(ellipsePts(x, y, r * 0.84, r * 0.84, 0, 40), { closed: true, w: 2, key: key + 'rim' });
+  paint(ellipsePts(x, y, r * 0.78, r * 0.78, 0, 40), { fill: '#6e4128', key: key + 'c', w: 1.6, tex: [{ k: 'cross', c: '#2e170b', al: 0.35, gap: 5 }] });
+  if (o.steam !== false) for (let i = 0; i < 3; i++) { const P = []; for (let k = 0; k <= 10; k++) P.push([x - 30 + i * 30 + Math.sin(k * 0.8 + TT * 3 + i) * 10, y - r - 20 - k * 14]); ink(P, { w: 2.4, color: 'rgba(58,36,23,0.45)', key: key + 'st' + i }); }
+}
+function toolPill(label, arg, x, y, t, o = {}) {   // a hand-painted tool-call tag: Read(notes.md). Keep them true.
+  const size = o.size ?? 30, cw = monoW(size), text = label + '(' + arg + ')';
+  const w = 70 + cw * text.length, h = size * 1.75, pop = EZ.back(seg(TT, t, t + 0.12));
+  if (pop <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(pop, pop); ctx.rotate(o.rot ?? -0.02);
+  paint(rrectPts(4, 6, w, h, 14), { fill: 'rgba(58,36,23,0.35)', line: false, key: 'pillsh' + label });
+  paint(rrectPts(0, 0, w, h, 14), { fill: C.paper, key: 'pill' + label, w: 3, tex: [{ k: 'pencil', c: '#e8d6b0', al: 0.6, per: 90 }] });
+  ctx.beginPath(); ctx.arc(30, h / 2, 9, 0, TAU); ctx.fillStyle = o.dot || C.green; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.ink; ctx.stroke();
+  monoText(label, 50, h / 2 + size * 0.36, size, C.ink, { key: 'pl' + label });
+  monoText('(' + arg + ')', 50 + cw * label.length, h / 2 + size * 0.36, size, '#8a5a3a', { key: 'pa' + label, weight: 400 });
+  ctx.restore();
+}
+function planInk(P, o = {}) {   // the plan: red pencil dashes, written on
+  if ((o.frac ?? 1) <= 0) return;
+  ctx.save(); ctx.setLineDash(o.dash ?? [16, 11]);
+  ink(P, { closed: o.closed, color: o.c ?? 'rgba(212,56,44,0.92)', w: o.w ?? 3.4, amt: o.amt ?? 2.2, key: o.key ?? 'plan', frac: o.frac, alpha: o.al ?? 1 });
+  ctx.restore();
+}
+
+// ---- the hero: a terracotta dot with a cream asterisk and a pair of eyes; works on paper and on navy
+function dotHero(x, y, r, o = {}) {
+  const key = o.key ?? 'hero', dark = !!o.dark;
+  y += Math.sin(TT * TAU * 0.9 + key.length) * r * 0.04;                  // idle bob
+  SPARK_AT = toScreen(x, y);
+  if (!dark && o.shadow !== false) paint(ellipsePts(x + r * 0.55, y + r * 0.75, r * 1.08, r, 0, 28), { fill: 'rgba(58,36,23,0.3)', line: false, key: key + 'sh', tex: [{ k: 'hatch', a: 0.8, gap: 4, al: 0.6 }] });
+  const P = ellipsePts(x, y, r, r, 0, 30);
+  if (dark) { ink(P, { closed: true, color: 'rgba(240,150,110,0.18)', w: r * 0.7, key: key + 'g' }); ink(P, { closed: true, color: 'rgba(200,208,240,0.2)', w: 16, key: key + 'g2' }); }
+  paint(P, {
+    fill: C.terra, key, line: dark ? C.peri : C.ink, w: dark ? 5 : Math.max(3, r * 0.08),
+    tex: [{ k: 'cross', c: C.orangeD, al: 0.5, gap: 5 }, { k: 'pencil', c: C.orangeL, al: 0.35, per: 60, dens: (px, py) => clamp((x - px + y - py) / r) }],
+  });
+  asterisk(x, y - r * 0.38, r * 0.06, r * 0.26, 8, o.spin ?? TT * 0.5, C.cream, Math.max(2, r * 0.06));
+  const blink = (B + key.length * 7) % 41 < 2, ey = y + r * 0.08;
+  for (const s of [-1, 1]) {
+    if (blink) ink([[x + s * r * 0.28 - r * 0.08, ey], [x + s * r * 0.28 + r * 0.08, ey]], { w: r * 0.06, color: C.ink, key: key + 'bl' + s, amt: 0.3 });
+    else { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.ellipse(x + s * r * 0.28, ey, r * 0.075, r * (o.mood === 'wow' ? 0.12 : 0.1), 0, 0, TAU); ctx.fill(); }
+  }
+  if (o.mood === 'happy') ink(arcPts(x, y + r * 0.3, r * 0.2, Math.PI * 0.15, Math.PI * 0.85, 10), { w: r * 0.06, color: C.ink, key: key + 'm', amt: 0.4 });
+  return P;
+}
+
+// ---- captions: a paper card with an ink outline, drawn after the camera (DEFER)
+function inkCard(str, x, y, size, o = {}) {
+  const w = handW(str, size) + size * 0.9, h = size * 1.45, s = o.s ?? 1; if (s <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot ?? -0.02); ctx.scale(s, s);
+  paint(rrectPts(-w / 2 + 6, -h / 2 + 8, w, h, 10), { fill: 'rgba(58,36,23,0.3)', line: false, key: 'cardsh' + str, tex: [{ k: 'hatch', a: 0.8, gap: 4, al: 0.5 }] });
+  paint(rrectPts(-w / 2, -h / 2, w, h, 10), { fill: C.paper, key: 'card' + str, w: 3, tex: [{ k: 'pencil', c: '#e8d6b0', al: 0.5, per: 90 }] });
+  handText(str, -w / 2 + size * 0.45, size * 0.36, size, o.color ?? C.ink, { key: 'cardt' + str, frac: o.frac });
+  ctx.restore();
+}
+const inkTag = (str) => {
+  const f = () => {
+    const sz = str.length > 18 ? 46 : str.length > 12 ? 56 : 68;
+    const w = handW(str, sz) + sz * 0.9;
+    inkCard(str, Math.min(CX, 60 + w / 2), SAFE.top + 75, sz, { rot: -0.03, s: popS(E0 + 0.2) });
+  };
+  if (DEFER) DEFER.push(f); else f();
+};
+const inkCaption = (str) => {
+  const f = () => {
+    const sz = str.length > 34 ? 34 : str.length > 24 ? 40 : 46;
+    inkCard(str, CX, H - SAFE.bottom - 45, sz, { rot: 0.012, frac: ev(E0 + 0.45, 0.6) });
+  };
+  if (DEFER) DEFER.push(f); else f();
+};
+
+// =====================================================================
+//  STYLE — the renderer's hooks (see styles/cut-paper/kit.js for the contract)
+// =====================================================================
+const STYLE = {
+  name: 'crosshatch',
+  paper: C.paper,
+  backdrop(c) { paint(box(-40, -40, W + 80, H + 80), { raw: true, line: false, fill: c, key: 'backdrop', tex: [{ k: 'pencil', c: '#fffaf0', al: 0.35, per: 700, a: -0.6 }] }); },
+  window(P, key, src) {   // the world seen through an inked hole with a hatched shadow
+    const Q = wobble(P, true, 2.5, key, 9);
+    ctx.save(); ctx.translate(10, 14); trace(Q, true); ctx.clip(); hatch(bbox(Q, 20), { key: key + 'sh', a: 0.8, gap: 5, al: 0.45 }); ctx.restore();
+    ctx.save(); trace(Q, true); ctx.clip(); ctx.drawImage(src, 0, 0); ctx.restore();
+    ink(P, { closed: true, w: 4.5, key: key + 'rim', double: true });
+  },
+  blob(P, c, key) { paint(P, { fill: c, key, w: 4, tex: [{ k: 'hatch', a: 0.8, gap: 6, al: 0.35 }, { k: 'pencil', c: '#fff6e0', al: 0.3, per: 80 }] }); },
+  hero(x, y, r, o) { dotHero(x, y, r * 0.6, { ...o, key: o.key }); },
+  heroColor: C.terra,
+  heroPts: (x, y, r) => ellipsePts(x, y, r * 0.6, r * 0.6, 0, 96),
+  post() { grain({ n: 2600 }); },
+};
+// =====================================================================
+//  SCENES — Appointment in Samarra (Crosshatch Ink on Warm Paper)
+//  World coordinates: 1080 x 1920. Time: TT on 2s.
+//  Multi-Frame Kinematic Cycles: 4-Frame Arabian Gallop, Servant Stumble,
+//  Pendulum Lanterns, Bouncing Fruit Physics, Fluid Incense, and Torch Cycles.
+// =====================================================================
+
+// ---------------------------------------------------------------------
+//  PROPS & KINEMATIC ANIMATION HELPERS
+// ---------------------------------------------------------------------
+
+// Hanging pierced brass filigree lantern with pendulum harmonic sway
+function drawAnimatedLantern(x, y, r, key, phase = 0) {
+  // Pendulum oscillation
+  const swing = Math.sin(TT * 2.2 + phase) * 0.09;
+  ctx.save();
+  ctx.translate(x, y - 120);
+  ctx.rotate(swing);
+
+  // Chain links
+  ink([[0, 0], [0, 80]], { w: 2.2, color: C.ink, key: key + '_ch' });
+  for (let cy = 10; cy < 80; cy += 18) {
+    paint(ellipsePts(0, cy, 5, 8, 0, 12), { fill: C.paper, line: C.ink, w: 1.8, key: key + '_lnk_' + cy });
+  }
+
+  // Cap & dome
+  paint(arcPts(0, 95, r * 0.7, Math.PI, 0, 16), { fill: C.woodD, line: C.ink, w: 2.4, key: key + '_cap' });
+
+  // Glowing hexagonal glass body
+  const P = [
+    [-r * 0.6, 95], [r * 0.6, 95],
+    [r * 0.85, 95 + r * 0.7], [r * 0.45, 95 + r * 1.4],
+    [-r * 0.45, 95 + r * 1.4], [-r * 0.85, 95 + r * 0.7]
+  ];
+  paint(P, {
+    fill: C.yellowL, line: C.ink, w: 2.8, key: key + '_glass',
+    tex: [
+      { k: 'hatch', a: 0.8, gap: 5, al: 0.35, c: C.orange },
+      { k: 'pencil', c: C.yellow, al: 0.6, per: 40 }
+    ]
+  });
+
+  // Flickering candle flame
+  const flameWobble = Math.sin(TT * 14 + phase) * 2;
+  paint(ellipsePts(flameWobble, 95 + r * 0.5, 7, 16, 0, 12), { fill: C.orange, line: C.red, w: 1.5, key: key + '_flm' });
+
+  // Pierced metal filigree ribs
+  ink([[-r * 0.7, 95 + r * 0.6], [r * 0.7, 95 + r * 0.6]], { w: 2, color: C.ink, key: key + '_b1' });
+  ink([[0, 95], [0, 95 + r * 1.4]], { w: 2, color: C.ink, key: key + '_b2' });
+  paint(ellipsePts(0, 95 + r * 1.55, 7, 12, 0, 12), { fill: C.woodD, line: C.ink, w: 2, key: key + '_drop' });
+
+  ctx.restore();
+}
+
+// Burlap spice sack with mounded fragrant powder
+function drawSpiceSack(x, y, w, h, powderColor, spiceName, key) {
+  paint(ellipsePts(x + 10, y + h + 10, w * 0.65, 22, 0, 24), { fill: 'rgba(58,36,23,0.3)', line: false, key: key + '_sh', tex: [{ k: 'hatch', a: 0.8, gap: 4, al: 0.5 }] });
+  const sackPts = [
+    [x - w * 0.5, y + 30], [x - w * 0.55, y + h * 0.6], [x - w * 0.45, y + h],
+    [x + w * 0.45, y + h], [x + w * 0.55, y + h * 0.6], [x + w * 0.5, y + 30]
+  ];
+  paint(sackPts, {
+    fill: C.wood, line: C.ink, w: 3, key: key + '_burlap',
+    tex: [
+      { k: 'cross', c: C.woodD, al: 0.45, gap: 6 },
+      { k: 'pencil', c: C.woodL, al: 0.3, per: 60 }
+    ]
+  });
+  paint(rrectPts(x - w * 0.52, y + 16, w * 1.04, 28, 12), { fill: C.woodL, line: C.ink, w: 2.4, key: key + '_rim' });
+  const domePts = arcPts(x, y + 24, w * 0.46, Math.PI, 0, 18, 0.7);
+  paint(domePts, {
+    fill: powderColor, line: C.ink, w: 2.5, key: key + '_powder',
+    tex: [
+      { k: 'stipple', c: C.ink, al: 0.5, n: 80, r: 1.5 },
+      { k: 'pencil', c: '#ffffff', al: 0.35, per: 30 }
+    ]
+  });
+  paint(rrectPts(x + w * 0.1, y - 20, 16, 50, 4), { fill: C.woodD, line: C.ink, w: 2, key: key + '_scoop' });
+  if (spiceName) {
+    handText(spiceName, x - handW(spiceName, 22) / 2, y + h * 0.6, 22, C.ink, { key: key + '_lbl' });
+  }
+}
+
+// Persian / Kilim woven carpet hanging from a market stall
+function drawHangingRug(x, y, w, h, baseColor, borderColor, key) {
+  paint(rrectPts(x - w * 0.05, y - 10, w * 1.1, 14, 6), { fill: C.woodD, line: C.ink, w: 2.2, key: key + '_rod' });
+  paint(box(x, y, w, h), {
+    fill: baseColor, line: C.ink, w: 2.8, key: key + '_body',
+    tex: [
+      { k: 'cross', c: borderColor, al: 0.5, gap: 7 },
+      { k: 'hatch', a: 0.4, gap: 5, al: 0.3 }
+    ]
+  });
+  paint(box(x + 16, y + 16, w - 32, h - 32), { fill: 'transparent', line: borderColor, w: 2.2, key: key + '_bdr' });
+  for (let my = y + 60; my < y + h - 50; my += 80) {
+    const dia = [
+      [x + w / 2, my - 28], [x + w / 2 + 32, my],
+      [x + w / 2, my + 28], [x + w / 2 - 32, my]
+    ];
+    paint(dia, { fill: borderColor, line: C.ink, w: 2, key: key + '_dia_' + my });
+  }
+  ctx.save();
+  ctx.strokeStyle = C.cream;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let fx = x + 4; fx < x + w; fx += 10) {
+    ctx.moveTo(fx, y + h);
+    ctx.lineTo(fx + RNG('fr', key, fx).n(3), y + h + 24);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Terracotta amphora vase
+function drawAmphora(x, y, r, h, key) {
+  paint(ellipsePts(x + 8, y + h + 6, r * 0.8, 16, 0, 18), { fill: 'rgba(58,36,23,0.3)', line: false, key: key + '_sh' });
+  paint(ellipsePts(x, y + h * 0.55, r, h * 0.4, 0, 32), {
+    fill: C.terra, line: C.ink, w: 2.6, key: key + '_belly',
+    tex: [
+      { k: 'hatch', a: 0.8, gap: 5, al: 0.4, c: C.orangeD },
+      { k: 'pencil', c: C.cream, al: 0.35, per: 50 }
+    ]
+  });
+  paint(rrectPts(x - r * 0.35, y, r * 0.7, h * 0.3, 4), { fill: C.terra, line: C.ink, w: 2.4, key: key + '_neck' });
+  paint(ellipsePts(x, y, r * 0.45, 12, 0, 16), { fill: C.orangeD, line: C.ink, w: 2, key: key + '_lip' });
+  ink([[x - r * 0.35, y + 25], [x - r * 0.9, y + 50], [x - r * 0.8, y + 100], [x - r * 0.5, y + 120]], { w: 3, color: C.ink, key: key + '_hL' });
+  ink([[x + r * 0.35, y + 25], [x + r * 0.9, y + 50], [x + r * 0.8, y + 100], [x + r * 0.5, y + 120]], { w: 3, color: C.ink, key: key + '_hR' });
+}
+
+// ---------------------------------------------------------------------
+//  LIVE SYNCHRONIZED NARRATION (Zero-Spoiler Word-Timed Display)
+// ---------------------------------------------------------------------
+function drawLiveNarration() {
+  if (typeof VOICE === 'undefined' || !VOICE || !VOICE.lines) return;
+  for (const line of VOICE.lines) {
+    if (TT < line.t0 - 0.1 || TT > line.t1 + 0.3) continue;
+    const words = line.words || [];
+    if (!words.length) continue;
+
+    // Chunk words strictly on punctuation clause boundaries and audible pauses
+    const chunks = [];
+    let cur = [];
+    let curLen = 0;
+    for (let wi = 0; wi < words.length; wi++) {
+      const w = words[wi];
+      const wText = w.w || '';
+      cur.push(w);
+      curLen += wText.length + 1;
+      const isPunct = /[,.?!:;—…'"]$/.test(wText) || wText.endsWith('...');
+      const next = words[wi + 1];
+      const isGap = next && (next.t0 - w.t1 > 0.22);
+      if (isPunct || isGap || cur.length >= 4 || (cur.length >= 2 && curLen > 18)) {
+        chunks.push(cur);
+        cur = [];
+        curLen = 0;
+      }
+    }
+    if (cur.length) chunks.push(cur);
+
+    // Find the active chunk
+    for (const chunk of chunks) {
+      const cT0 = chunk[0].t0;
+      const cT1 = chunk[chunk.length - 1].t1 + 0.20;
+      if (TT >= cT0 && TT <= cT1) {
+        const text = chunk.map(w => w.w).join(' ');
+        const pop = EZ.back(seg(TT, cT0, cT0 + 0.1));
+        const sz = text.length > 28 ? 34 : text.length > 18 ? 40 : 46;
+        const role = line.role || 'narrator';
+        const roleColor = role === 'death' ? C.red : role === 'servant' ? C.orangeD : role === 'merchant' ? '#1e544f' : C.ink;
+        const isClimax = text.includes('Samarra');
+
+        const f = () => {
+          inkCard(text, CX, H - SAFE.bottom - 45, sz, {
+            s: pop,
+            rot: 0.012,
+            color: isClimax ? C.red : roleColor
+          });
+        };
+        if (typeof DEFER !== 'undefined' && DEFER) DEFER.push(f); else f();
+        return;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+//  SCENE 1: THE BAGHDAD BAZAAR (0.0s – 15.0s)
+// ---------------------------------------------------------------------
+function sceneBazaar() {
+  paperSheet('bazaar_paper', { fill: C.paper, ruled: false });
+
+  // 1. Grand Moorish Horseshoe Vault Architecture (Top frame)
+  for (let row = 0; row < 5; row++) {
+    const yStone = 220 + row * 65;
+    for (let col = 0; col < 8; col++) {
+      const xStone = 50 + col * 130 + (row % 2) * 65;
+      if (dist([xStone, yStone], [CX, 540]) > 430) {
+        paint(box(xStone - 60, yStone, 120, 60), {
+          fill: row % 2 === 0 ? C.cream : '#e4d8c0', line: C.ink, w: 2.2, key: 'b_stone_' + row + '_' + col,
+          tex: [{ k: 'hatch', a: 0.3, gap: 6, al: 0.25 }]
+        });
+      }
+    }
+  }
+
+  // Horseshoe Arch rim
+  const archOuter = arcPts(CX, 540, 480, Math.PI * 0.96, Math.PI * 0.04, 32);
+  const archInner = arcPts(CX, 540, 410, Math.PI * 0.04, Math.PI * 0.96, 32);
+  paint(archOuter.concat(archInner), {
+    fill: C.woodD, line: C.ink, w: 3.5, key: 'b_arch_band',
+    tex: [
+      { k: 'cross', c: C.ink, al: 0.45, gap: 6 },
+      { k: 'hatch', a: 0.8, gap: 4, al: 0.3 }
+    ]
+  });
+
+  // Alternating voussoir wedge stones inside the arch rim
+  for (let i = 0; i < 15; i++) {
+    const a = Math.PI * 0.96 - (i / 14) * (Math.PI * 0.92);
+    const r0 = 410, r1 = 480;
+    const p1 = [CX + Math.cos(a) * r0, 540 - Math.sin(a) * r0];
+    const p2 = [CX + Math.cos(a) * r1, 540 - Math.sin(a) * r1];
+    ink([p1, p2], { w: 2.4, color: C.ink, key: 'b_voussoir_' + i });
+  }
+
+  // 2. Left Market Stall (Spices & Awnings with gentle wind ripple)
+  paint(box(70, 520, 28, 860), { fill: C.woodD, line: C.ink, w: 3, key: 'b_post_L1', tex: [{ k: 'pencil', c: C.wood, al: 0.5 }] });
+  paint(box(370, 560, 24, 820), { fill: C.woodD, line: C.ink, w: 3, key: 'b_post_L2' });
+
+  // Animated Awning Canvas: edge undulates gently in breeze
+  const awningBreeze = Math.sin(TT * 3) * 6;
+  const canopyPts = [
+    [50, 500], [390, 540], [370, 680 + awningBreeze], [30, 640 + awningBreeze]
+  ];
+  paint(canopyPts, {
+    fill: C.yellow, line: C.ink, w: 3.2, key: 'b_canopy_L',
+    tex: [{ k: 'hatch', a: 0.35, gap: 5, al: 0.3 }]
+  });
+  for (let s = 0; s < 4; s++) {
+    const x0 = 60 + s * 80;
+    const stripe = [
+      [x0, 505 + s * 10], [x0 + 40, 510 + s * 10],
+      [x0 + 20, 645 + s * 10 + awningBreeze], [x0 - 20, 640 + s * 10 + awningBreeze]
+    ];
+    paint(stripe, { fill: C.red, line: false, key: 'b_stripe_L_' + s, tex: [{ k: 'cross', c: C.roseD, al: 0.5, gap: 5 }] });
+  }
+  for (let f = 30; f < 370; f += 34) {
+    paint(arcPts(f + 17, 640 + (f / 370) * 40 + awningBreeze, 17, Math.PI, 0, 10, -0.6), { fill: C.red, line: C.ink, w: 2, key: 'b_fr_L_' + f });
+  }
+
+  // Hanging woven Kilim rug on right wall
+  drawHangingRug(760, 520, 220, 360, C.teal, C.orange, 'rug_R');
+
+  // Animated Harmonic Swaying Brass Filigree Lanterns
+  drawAnimatedLantern(260, 480, 42, 'lan_L', 0);
+  drawAnimatedLantern(720, 460, 46, 'lan_R', 1.8);
+
+  // 3. Cobblestone Paving Street (Perspective)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(58,36,23,0.35)';
+  ctx.lineWidth = 1.8;
+  for (let row = 0; row < 9; row++) {
+    const yCob = 1200 + row * 75;
+    ctx.beginPath();
+    ctx.moveTo(40, yCob);
+    ctx.lineTo(W - 40, yCob);
+    ctx.stroke();
+    for (let c = 50; c < W - 50; c += 90 + (row % 2) * 45) {
+      ctx.beginPath();
+      ctx.moveTo(c, yCob);
+      ctx.lineTo(c + RNG('cb', row, c).n(8), yCob + 75);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // 4. Spice Sacks & Merchandise (Lower midground)
+  drawSpiceSack(160, 1220, 140, 180, C.red, 'SUMAC', 'sack_sumac');
+  drawSpiceSack(290, 1260, 150, 190, C.yellow, 'SAFFRON', 'sack_saffron');
+  drawSpiceSack(430, 1240, 140, 180, C.green, 'CARDAMOM', 'sack_mint');
+  drawAmphora(80, 1320, 48, 160, 'amph_L');
+  drawAmphora(950, 1280, 56, 190, 'amph_R');
+
+  // 5. Kinematic Animated Dropped Basket & Bouncing Pomegranates
+  // Basket tumbling onto cobblestones
+  const basketT = clamp((TT - 1.0) / 2.5);
+  const basketX = 260 - basketT * 90;
+  const basketY = 1260 + Math.sin(basketT * Math.PI) * 40;
+  const basketRot = basketT * 1.2;
+  ctx.save();
+  ctx.translate(basketX, basketY);
+  ctx.rotate(basketRot);
+  paint(ellipsePts(0, 0, 55, 32, 0.4, 20), {
+    fill: C.wood, line: C.ink, w: 2.5, key: 'b_basket',
+    tex: [{ k: 'cross', c: C.woodD, al: 0.6, gap: 5 }]
+  });
+  ctx.restore();
+
+  // 3 Bouncing Pomegranates on parabolic arcs
+  for (let pi = 0; pi < 3; pi++) {
+    const pT = clamp((TT - 1.2 - pi * 0.25) / 3.0);
+    const px0 = 310 + pi * 40, px1 = 120 + pi * 70;
+    const pxCur = lerp(px0, px1, pT);
+    const bounces = Math.abs(Math.sin(pT * Math.PI * 4)) * (1 - pT) * 60;
+    const pyCur = 1280 - bounces;
+    paint(ellipsePts(pxCur, pyCur, 16 + pi * 2, 16 + pi * 2, pT * 5, 14), {
+      fill: pi === 2 ? C.orange : C.red, line: C.ink, w: 2, key: 'pom_' + pi
+    });
+  }
+
+  // 6. The Servant: 3-Frame Panic Stagger
+  // Backpedaling in horror: legs step back in alternating cycle
+  const panicCycle = (TT * 2.6) % 1;
+  const stepPhase = Math.floor(panicCycle * 3); // 0, 1, 2
+  const servStaggerX = Math.sin(panicCycle * TAU) * 12;
+  const servX = 380 - servStaggerX, servY = 1040;
+
+  // Servant Body & Robe (flailing back in horror)
+  const servRobe = [
+    [servX - 45, servY + 180], [servX - 90, servY + 80],
+    [servX - 40, servY], [servX + 20, servY],
+    [servX + 45, servY + 90], [servX + 60, servY + 180]
+  ];
+  paint(servRobe, {
+    fill: C.cream, line: C.ink, w: 3, key: 'b_serv_robe',
+    tex: [
+      { k: 'hatch', a: 0.6, gap: 5, al: 0.35 },
+      { k: 'pencil', c: C.woodL, al: 0.4, per: 40 }
+    ]
+  });
+  // Sash belt
+  paint(rrectPts(servX - 45, servY + 80, 95, 24, 6), { fill: C.orange, line: C.ink, w: 2.2, key: 'b_serv_sash' });
+
+  // Kinematic Staggering Legs (3-frame step cycle)
+  if (stepPhase === 0) {
+    // Left foot reaching back, right foot planted
+    ink([[servX - 30, servY + 180], [servX - 70, servY + 230]], { w: 4.5, color: C.ink, key: 'b_sleg_1a' });
+    ink([[servX + 30, servY + 180], [servX + 20, servY + 225]], { w: 4.5, color: C.ink, key: 'b_sleg_1b' });
+  } else if (stepPhase === 1) {
+    // Both feet passing, body leaning back
+    ink([[servX - 20, servY + 180], [servX - 35, servY + 225]], { w: 4.5, color: C.ink, key: 'b_sleg_2a' });
+    ink([[servX + 20, servY + 180], [servX + 40, servY + 220]], { w: 4.5, color: C.ink, key: 'b_sleg_2b' });
+  } else {
+    // Right foot stepping back, left foot planted
+    ink([[servX - 25, servY + 180], [servX - 15, servY + 225]], { w: 4.5, color: C.ink, key: 'b_sleg_3a' });
+    ink([[servX + 25, servY + 180], [servX + 75, servY + 230]], { w: 4.5, color: C.ink, key: 'b_sleg_3b' });
+  }
+
+  // Turban & Head
+  paint(ellipsePts(servX - 10, servY - 40, 36, 38, 0, 24), { fill: C.skin, line: C.ink, w: 2.8, key: 'b_serv_head' });
+  paint(ellipsePts(servX - 10, servY - 65, 48, 32, -0.15, 24), {
+    fill: C.yellowL, line: C.ink, w: 2.6, key: 'b_serv_turb',
+    tex: [{ k: 'cross', c: C.orange, al: 0.4, gap: 5 }]
+  });
+  // Trailing turban tail undulating backward
+  const tailWave = Math.sin(TT * 8) * 14;
+  ink([[servX - 45, servY - 60], [servX - 110, servY - 45 + tailWave * 0.5], [servX - 145, servY - 70 + tailWave]], { w: 3.5, color: C.yellowL, key: 'b_serv_tail' });
+
+  // Panicked eye & mouth
+  ctx.fillStyle = C.ink;
+  ctx.beginPath();
+  ctx.arc(servX + 12, servY - 42, 6, 0, TAU);
+  ctx.fill();
+  paint(ellipsePts(servX + 10, servY - 26, 7, 10, 0, 12), { fill: C.ink, line: false, key: 'b_serv_mouth' });
+
+  // Arms throwing up defensively in panic
+  const armFlail = Math.sin(TT * 6) * 10;
+  ink([[servX - 30, servY + 30], [servX - 85, servY - 10 + armFlail], [servX - 115, servY - 60 + armFlail * 1.5]], { w: 4, color: C.ink, key: 'b_serv_armL' });
+  ink([[servX + 20, servY + 30], [servX + 65, servY + 10 - armFlail], [servX + 95, servY - 30 - armFlail * 1.5]], { w: 4, color: C.ink, key: 'b_serv_armR' });
+
+  // 7. Death: Smooth Arm Raise Gesture (0.0s – 5.0s)
+  const deathX = 690, deathY = 960;
+  paint(ellipsePts(deathX, deathY + 230, 160, 40, 0, 28), { fill: 'rgba(20,10,5,0.7)', line: false, key: 'b_death_sh', tex: [{ k: 'cross', c: '#000000', al: 0.6, gap: 4 }] });
+
+  const deathCloak = [
+    [deathX - 90, deathY + 230], [deathX - 110, deathY + 80],
+    [deathX - 65, deathY - 100], [deathX, deathY - 140],
+    [deathX + 65, deathY - 100], [deathX + 110, deathY + 80],
+    [deathX + 90, deathY + 230]
+  ];
+  paint(deathCloak, {
+    fill: '#241710', line: C.ink, w: 4, key: 'b_death_cloak',
+    tex: [
+      { k: 'cross', c: '#0d0704', al: 0.75, gap: 4 },
+      { k: 'hatch', a: 1.1, gap: 4, al: 0.5, c: '#000000' }
+    ]
+  });
+  paint(arcPts(deathX, deathY - 80, 68, Math.PI * 1.05, -Math.PI * 0.05, 24, 1.3), {
+    fill: '#120a06', line: C.ink, w: 3.5, key: 'b_death_hood',
+    tex: [{ k: 'cross', c: '#000000', al: 0.85, gap: 3 }]
+  });
+
+  // Glowing piercing eyes inside cowl
+  ctx.fillStyle = C.yellowL;
+  ctx.beginPath();
+  ctx.arc(deathX - 22, deathY - 85, 4.5, 0, TAU);
+  ctx.arc(deathX + 2, deathY - 85, 4.5, 0, TAU);
+  ctx.fill();
+
+  // Smooth uncurling pointing hand: raises from resting to outstretched
+  const pointProgress = EZ.o3(seg(TT, 2.5, 5.0));
+  const handEndX = lerp(deathX - 40, deathX - 180, pointProgress);
+  const handEndY = lerp(deathY + 90, deathY - 15, pointProgress);
+  const handMidX = lerp(deathX - 35, deathX - 110, pointProgress);
+  const handMidY = lerp(deathY + 50, deathY, pointProgress);
+  ink([[deathX - 40, deathY + 20], [handMidX, handMidY], [handEndX, handEndY]], { w: 4.5, color: C.ink, key: 'b_death_hand' });
+
+  // 8. Navigation Tags
+  inkTag('BAGHDAD BAZAAR');
+  drawLiveNarration();
+}
+
+// ---------------------------------------------------------------------
+//  SCENE 2: THE MIDNIGHT GALLOP (15.0s – 27.2s)
+//  4-FRAME KINEMATIC ARABIAN STALLION GALLOP CYCLE
+// ---------------------------------------------------------------------
+function sceneDesert() {
+  darkWorld('desert_dark', { fill: C.navy, dust: 220 });
+
+  // 1. Giant Radiant Crescent Moon & Night Sky
+  const moonX = 810, moonY = 490;
+  paint(ellipsePts(moonX, moonY, 130, 130, 0, 48), {
+    fill: C.yellowL, line: C.white, w: 3, key: 'd_moon',
+    tex: [
+      { k: 'cross', c: C.yellow, al: 0.5, gap: 6 },
+      { k: 'pencil', c: '#ffffff', al: 0.4, per: 50 }
+    ]
+  });
+  paint(ellipsePts(moonX - 45, moonY - 20, 115, 115, 0, 40), { fill: C.navy, line: false, key: 'd_moon_cut' });
+  ink(arcPts(moonX - 45, moonY - 20, 115, -Math.PI * 0.35, Math.PI * 0.75, 24), { w: 3, color: C.white, key: 'd_moon_inner_rim' });
+
+  // Twinkling stars
+  for (let s = 0; s < 26; s++) {
+    const R = RNG('d_star', s);
+    const sx = R.r(60, W - 60), sy = R.r(240, 950);
+    star4(sx, sy, R.r(5, 11) * (0.75 + 0.25 * ((B + s) % 2)), C.white);
+  }
+
+  // 2. Cascading Desert Dunes (3 Layers of Wind-Carved Sand Ridges)
+  const duneDistant = [
+    [0, 880], [280, 810], [600, 860], [920, 790], [W, 840],
+    [W, 1100], [0, 1100]
+  ];
+  paint(duneDistant, {
+    fill: '#1a1f42', line: C.peri, w: 2.2, key: 'd_dune_dist',
+    tex: [{ k: 'hatch', a: 0.3, gap: 7, al: 0.35, c: C.navy2 }]
+  });
+
+  const duneMid = [
+    [0, 1020], [350, 920], [700, 1040], [W, 950],
+    [W, 1320], [0, 1320]
+  ];
+  paint(duneMid, {
+    fill: '#7a5130', line: C.wood, w: 3, key: 'd_dune_mid',
+    tex: [
+      { k: 'hatch', a: 0.4, gap: 6, al: 0.45, c: '#482a15' },
+      { k: 'pencil', c: C.woodL, al: 0.35, per: 70 }
+    ]
+  });
+
+  for (let p of [160, 240, 880]) {
+    ink([[p, 910], [p, 810]], { w: 3.5, color: '#13162e', key: 'd_palm_t_' + p });
+    for (let f = -1; f <= 1; f += 0.5) {
+      ink([[p, 810], [p + f * 45, 780 + Math.abs(f) * 15]], { w: 2.5, color: '#13162e', key: 'd_palm_f_' + p + '_' + f });
+    }
+  }
+
+  const duneFore = [
+    [0, 1220], [420, 1120], [820, 1260], [W, 1180],
+    [W, H], [0, H]
+  ];
+  paint(duneFore, {
+    fill: '#b87c46', line: C.ink, w: 3.5, key: 'd_dune_fore',
+    tex: [
+      { k: 'cross', c: '#5c3315', al: 0.5, gap: 6 },
+      { k: 'pencil', c: '#f7dd92', al: 0.4, per: 60 }
+    ]
+  });
+
+  // Etched wind ripple lines along dune ridges
+  ctx.save();
+  ctx.strokeStyle = 'rgba(247,221,146,0.35)';
+  ctx.lineWidth = 1.5;
+  for (let r = 0; r < 6; r++) {
+    const yr = 1260 + r * 50;
+    ctx.beginPath();
+    for (let xr = 60; xr < W - 60; xr += 24) {
+      const yrOff = Math.sin(xr * 0.02 + r) * 8;
+      if (xr === 60) ctx.moveTo(xr, yr + yrOff); else ctx.lineTo(xr, yr + yrOff);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Milestone Marker
+  const obX = 180, obY = 1260;
+  paint(rrectPts(obX - 45, obY - 140, 90, 180, 12), {
+    fill: C.paper, line: C.ink, w: 2.8, key: 'd_milestone',
+    tex: [{ k: 'cross', c: C.woodD, al: 0.45, gap: 5 }]
+  });
+  handText('SAMARRA', obX - 40, obY - 80, 20, C.ink, { key: 'd_ms_txt1' });
+  handText('70 MILES', obX - 38, obY - 50, 18, C.red, { key: 'd_ms_txt2' });
+  paint(ellipsePts(obX, obY - 15, 14, 16, 0, 14), { fill: C.ink, line: false, key: 'd_ms_skull' });
+
+  // -------------------------------------------------------------------
+  // 3. THE 4-FRAME KINEMATIC ARABIAN STALLION GALLOP ENGINE
+  // -------------------------------------------------------------------
+  const strideRate = 3.2; // 3.2 strides / second
+  const gallopPhase = (TT * strideRate) % 1; // 0.0 to 1.0
+  const gallopFrame = Math.floor(gallopPhase * 4); // 0, 1, 2, 3 (The 4 Distinct Animation Frames!)
+
+  // Kinematic vertical body heave & pitch per frame
+  // Frame 0: Contact/Impact (lowest, pitched down -4 deg)
+  // Frame 1: Drive/Push-off (rising, pitched up +3 deg)
+  // Frame 2: Airborne Suspension (highest leap -24px, 0 deg)
+  // Frame 3: Landing Reach (diving forward -6 deg)
+  const heaveTable = [10, -5, -24, -8];
+  const pitchTable = [-0.07, 0.05, 0.0, -0.10];
+
+  const horseHeave = heaveTable[gallopFrame];
+  const horsePitch = pitchTable[gallopFrame];
+
+  const hx = 560;
+  const hy = 1060 + horseHeave;
+
+  // Dynamic Trailing Hoofbeat Dust Puffs (Continuous Emission Cycle)
+  for (let dp = 0; dp < 5; dp++) {
+    const puffAge = ((gallopPhase * 2 + dp * 0.2) % 1);
+    const puffX = hx - 180 - puffAge * 320;
+    const puffY = 1170 + Math.sin(dp) * 20 - puffAge * 30;
+    const puffR = 25 + puffAge * 45;
+    const puffAlpha = (1 - puffAge) * 0.4;
+    paint(ellipsePts(puffX, puffY, puffR, puffR * 0.65, 0, 16), {
+      fill: `rgba(235,182,143,${puffAlpha})`, line: false, key: 'd_puff_' + dp,
+      tex: [{ k: 'stipple', c: C.woodD, al: puffAlpha * 0.8, n: 30, r: 1.5 }]
+    });
+  }
+
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(horsePitch);
+
+  // Horse Torso Barrel
+  paint(ellipsePts(-20, 40, 130, 65, -0.15, 32), {
+    fill: '#2b190f', line: C.ink, w: 3.5, key: 'd_horse_body',
+    tex: [
+      { k: 'cross', c: '#0f0703', al: 0.65, gap: 4 },
+      { k: 'pencil', c: C.woodL, al: 0.35, per: 40 }
+    ]
+  });
+
+  // Dynamic Arched Neck (adjusts pitch across frames)
+  const neckYOff = gallopFrame === 2 ? -70 : gallopFrame === 0 ? -45 : -58;
+  const neckPts = [
+    [50, 20], [120, neckYOff],
+    [160, neckYOff + 10], [80, 60]
+  ];
+  paint(neckPts, { fill: '#2b190f', line: C.ink, w: 3.2, key: 'd_horse_neck' });
+
+  // Horse Head & Muzzle
+  const headPts = [
+    [130, neckYOff - 10], [210, neckYOff + 20],
+    [195, neckYOff + 45], [120, neckYOff + 30]
+  ];
+  paint(headPts, { fill: '#2b190f', line: C.ink, w: 2.8, key: 'd_horse_head' });
+  ink([[135, neckYOff - 10], [140, neckYOff - 35], [150, neckYOff - 10]], { w: 2.5, color: C.ink, key: 'd_horse_ear' });
+
+  // Flying Mane
+  for (let m = 0; m < 5; m++) {
+    const maneWave = Math.sin(TT * 18 + m) * 12;
+    ink([[70 + m * 16, 10 - m * 12], [40 + m * 14, -15 - m * 10 + maneWave]], { w: 3.2, color: '#0d0603', key: 'd_mane_' + m });
+  }
+
+  // -------------------------------------------------------------------
+  // THE 4-FRAME LEGS & TAIL KINEMATICS
+  // -------------------------------------------------------------------
+  if (gallopFrame === 0) {
+    // FRAME 0: CONTACT / IMPACT (Lead foreleg planted, hind tucked forward)
+    ink([[60, 70], [130, 150], [160, 215]], { w: 4.8, color: '#2b190f', key: 'd_l_f0_F1' });
+    ink([[40, 75], [95, 140], [130, 185]], { w: 4.2, color: '#1a0e08', key: 'd_l_f0_F2' });
+    ink([[-100, 65], [-70, 110], [-45, 165]], { w: 4.8, color: '#2b190f', key: 'd_l_f0_H1' });
+    ink([[-80, 70], [-55, 115], [-25, 155]], { w: 4.2, color: '#1a0e08', key: 'd_l_f0_H2' });
+    // Tail streaming low
+    ink([[-140, 25], [-210, 45], [-260, 65]], { w: 3.8, color: '#0d0603', key: 'd_tail_0' });
+  } else if (gallopFrame === 1) {
+    // FRAME 1: DRIVE / PUSH-OFF (Hind legs pushing sand, forelegs tucking up)
+    ink([[60, 70], [90, 110], [80, 80]], { w: 4.8, color: '#2b190f', key: 'd_l_f1_F1' });
+    ink([[40, 75], [70, 115], [60, 90]], { w: 4.2, color: '#1a0e08', key: 'd_l_f1_F2' });
+    ink([[-100, 65], [-160, 130], [-210, 215]], { w: 4.8, color: '#2b190f', key: 'd_l_f1_H1' });
+    ink([[-80, 70], [-130, 140], [-175, 205]], { w: 4.2, color: '#1a0e08', key: 'd_l_f1_H2' });
+    // Tail whipping up
+    ink([[-140, 25], [-220, 25], [-275, 30]], { w: 3.8, color: '#0d0603', key: 'd_tail_1' });
+  } else if (gallopFrame === 2) {
+    // FRAME 2: FULL SUSPENSION / FLIGHT (All hooves airborne! Maximum reach)
+    ink([[60, 70], [160, 100], [250, 130]], { w: 4.8, color: '#2b190f', key: 'd_l_f2_F1' });
+    ink([[40, 75], [130, 110], [210, 150]], { w: 4.2, color: '#1a0e08', key: 'd_l_f2_F2' });
+    ink([[-100, 65], [-190, 95], [-275, 120]], { w: 4.8, color: '#2b190f', key: 'd_l_f2_H1' });
+    ink([[-80, 70], [-160, 110], [-235, 140]], { w: 4.2, color: '#1a0e08', key: 'd_l_f2_H2' });
+    // Tail flying high horizontal
+    ink([[-140, 25], [-230, 10], [-290, 15]], { w: 3.8, color: '#0d0603', key: 'd_tail_2' });
+  } else {
+    // FRAME 3: LANDING REACH (Forelegs reaching down to plant, hind gathering)
+    ink([[60, 70], [140, 130], [200, 195]], { w: 4.8, color: '#2b190f', key: 'd_l_f3_F1' });
+    ink([[40, 75], [115, 145], [165, 175]], { w: 4.2, color: '#1a0e08', key: 'd_l_f3_F2' });
+    ink([[-100, 65], [-140, 115], [-165, 160]], { w: 4.8, color: '#2b190f', key: 'd_l_f3_H1' });
+    ink([[-80, 70], [-115, 125], [-135, 150]], { w: 4.2, color: '#1a0e08', key: 'd_l_f3_H2' });
+    // Tail undulating down
+    ink([[-140, 25], [-215, 35], [-265, 50]], { w: 3.8, color: '#0d0603', key: 'd_tail_3' });
+  }
+
+  // Fringed Saddle Blanket & Reins
+  paint(rrectPts(-55, -5, 80, 50, 8), {
+    fill: C.red, line: C.yellowL, w: 2.4, key: 'd_saddle',
+    tex: [{ k: 'cross', c: C.roseD, al: 0.6, gap: 4 }]
+  });
+  ink([[195, neckYOff + 35], [140, neckYOff + 10], [-10, -35]], { w: 2.2, color: C.yellowL, key: 'd_reins' });
+
+  // -------------------------------------------------------------------
+  // THE SERVANT RIDER (Kinematic Gait Absorption & Wave Cloak)
+  // -------------------------------------------------------------------
+  const riderX = -20;
+  const riderY = -40 + Math.sin(gallopPhase * TAU) * 6; // Rider bobs with gait
+
+  paint(ellipsePts(riderX, riderY, 42, 28, -0.35, 20), {
+    fill: C.cream, line: C.ink, w: 2.8, key: 'd_rider_body',
+    tex: [{ k: 'hatch', a: 0.5, gap: 4, al: 0.4 }]
+  });
+
+  // Animated Wave Cloak Physics (multi-point cloth wave)
+  const cWave1 = Math.sin(TT * 14) * 18;
+  const cWave2 = Math.cos(TT * 14) * 22;
+  const cloakFlap = [
+    [riderX - 25, riderY - 15],
+    [riderX - 90, riderY - 40 + cWave1 * 0.6],
+    [riderX - 145, riderY - 20 + cWave2],
+    [riderX - 35, riderY + 15]
+  ];
+  paint(cloakFlap, {
+    fill: C.teal, line: C.ink, w: 2.6, key: 'd_rider_cloak',
+    tex: [{ k: 'cross', c: C.navy, al: 0.5, gap: 5 }]
+  });
+
+  paint(ellipsePts(riderX + 25, riderY - 25, 22, 24, 0, 18), { fill: C.skin, line: C.ink, w: 2.4, key: 'd_rider_head' });
+  paint(ellipsePts(riderX + 20, riderY - 35, 30, 20, -0.2, 18), { fill: C.yellowL, line: C.ink, w: 2.2, key: 'd_rider_turb' });
+  ink([[riderX + 10, riderY - 10], [30, -15]], { w: 3.5, color: C.ink, key: 'd_rider_arms' });
+
+  ctx.restore(); // End horse transform
+
+  // 4. Tags
+  inkTag('THE DESERT GALLOP');
+  drawLiveNarration();
+}
+
+// ---------------------------------------------------------------------
+//  SCENE 3: THE CONFRONTATION (27.2s – 35.5s)
+// ---------------------------------------------------------------------
+function sceneConfrontation() {
+  paperSheet('confront_paper', { fill: '#ebdcc2', ruled: false });
+
+  // 1. Colonnade & Palace Portico Architecture
+  ctx.save();
+  ctx.strokeStyle = 'rgba(58,36,23,0.35)';
+  ctx.lineWidth = 1.8;
+  for (let t = 0; t < 8; t++) {
+    const yTile = 1180 + t * 75;
+    ctx.beginPath();
+    ctx.moveTo(50, yTile);
+    ctx.lineTo(W - 50, yTile);
+    ctx.stroke();
+  }
+  for (let d = -4; d < 12; d++) {
+    const x0 = d * 140;
+    ctx.beginPath();
+    ctx.moveTo(x0, 1180);
+    ctx.lineTo(x0 + 400, H);
+    ctx.moveTo(x0 + 400, 1180);
+    ctx.lineTo(x0, H);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Grand carved stone architraves & twin columns
+  paint(box(120, 280, 90, 920), {
+    fill: C.paper, line: C.ink, w: 3.2, key: 'c_col_L',
+    tex: [
+      { k: 'hatch', a: 1.57, gap: 8, al: 0.35 },
+      { k: 'pencil', c: C.woodL, al: 0.4, per: 80 }
+    ]
+  });
+  paint(rrectPts(100, 240, 130, 45, 8), { fill: C.woodD, line: C.ink, w: 2.8, key: 'c_cap_L' });
+  paint(rrectPts(100, 1190, 130, 45, 8), { fill: C.woodD, line: C.ink, w: 2.8, key: 'c_base_L' });
+
+  paint(box(870, 280, 90, 920), {
+    fill: C.paper, line: C.ink, w: 3.2, key: 'c_col_R',
+    tex: [
+      { k: 'hatch', a: 1.57, gap: 8, al: 0.35 },
+      { k: 'pencil', c: C.woodL, al: 0.4, per: 80 }
+    ]
+  });
+  paint(rrectPts(850, 240, 130, 45, 8), { fill: C.woodD, line: C.ink, w: 2.8, key: 'c_cap_R' });
+  paint(rrectPts(850, 1190, 130, 45, 8), { fill: C.woodD, line: C.ink, w: 2.8, key: 'c_base_R' });
+
+  paint(box(80, 200, 920, 48), {
+    fill: C.woodD, line: C.ink, w: 3.2, key: 'c_beam',
+    tex: [{ k: 'cross', c: C.ink, al: 0.45, gap: 6 }]
+  });
+
+  // Mashrabiya (Carved Geometric Lattice Window Screen in background center)
+  const mashPts = box(260, 340, 560, 440);
+  paint(mashPts, {
+    fill: '#dfccab', line: C.ink, w: 2.8, key: 'c_mash_bg',
+    tex: [
+      { k: 'cross', c: C.woodD, al: 0.55, gap: 8 },
+      { k: 'hatch', a: 0.78, gap: 8, al: 0.4, c: C.woodD }
+    ]
+  });
+  for (let mx = 320; mx <= 760; mx += 110) {
+    for (let my = 400; my <= 720; my += 110) {
+      star4(mx, my, 22, C.woodD);
+    }
+  }
+
+  // Bronze Incense Brazier with animated fluid turbulent smoke plumes
+  const bzX = CX, bzY = 1040;
+  paint(ellipsePts(bzX, bzY + 120, 40, 14, 0, 16), { fill: C.woodD, line: C.ink, w: 2, key: 'c_bz_base' });
+  ink([[bzX, bzY + 120], [bzX, bzY + 40]], { w: 3.5, color: C.ink, key: 'c_bz_stem' });
+  paint(arcPts(bzX, bzY + 40, 48, Math.PI, 0, 18, 0.6), {
+    fill: C.yellow, line: C.ink, w: 2.5, key: 'c_bz_bowl',
+    tex: [{ k: 'hatch', a: 0.8, gap: 4, al: 0.4 }]
+  });
+
+  // Fluid multi-octave turbulent smoke plumes
+  ctx.save();
+  ctx.strokeStyle = 'rgba(58,36,23,0.32)';
+  ctx.lineWidth = 2.2;
+  for (let s = 0; s < 4; s++) {
+    ctx.beginPath();
+    for (let ySm = bzY + 20; ySm > 380; ySm -= 14) {
+      const prog = (bzY + 20 - ySm) / 660;
+      const xSm = bzX - 25 + s * 16 + Math.sin(ySm * 0.015 - TT * 3 + s) * (30 * prog) + Math.cos(ySm * 0.03 + TT * 4) * 12;
+      if (ySm === bzY + 20) ctx.moveTo(xSm, ySm); else ctx.lineTo(xSm, ySm);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 2. The Merchant (Accusing Master with animated gesturing arm)
+  const mX = 350, mY = 1060;
+  paint(ellipsePts(mX, mY + 220, 120, 32, 0, 24), { fill: 'rgba(58,36,23,0.35)', line: false, key: 'c_merch_sh' });
+
+  const merchRobe = [
+    [mX - 60, mY + 210], [mX - 85, mY + 80],
+    [mX - 45, mY], [mX + 35, mY],
+    [mX + 65, mY + 80], [mX + 50, mY + 210]
+  ];
+  paint(merchRobe, {
+    fill: C.teal, line: C.ink, w: 3.2, key: 'c_merch_robe',
+    tex: [
+      { k: 'cross', c: '#1e544f', al: 0.55, gap: 5 },
+      { k: 'pencil', c: C.tealL, al: 0.4, per: 50 }
+    ]
+  });
+  paint(box(mX - 30, mY + 15, 60, 95), { fill: C.orange, line: C.ink, w: 2, key: 'c_merch_vest', tex: [{ k: 'hatch', a: 0.5, gap: 4, al: 0.4 }] });
+  paint(ellipsePts(mX - 5, mY - 35, 34, 38, 0, 20), { fill: C.skin, line: C.ink, w: 2.6, key: 'c_merch_head' });
+  paint(arcPts(mX - 5, mY - 20, 28, 0, Math.PI, 16, 1.2), { fill: C.ink, line: C.ink, w: 2.4, key: 'c_merch_beard' });
+  paint(ellipsePts(mX - 5, mY - 60, 52, 34, 0.05, 24), {
+    fill: C.yellowL, line: C.ink, w: 2.8, key: 'c_merch_turb',
+    tex: [{ k: 'cross', c: C.orange, al: 0.45, gap: 5 }]
+  });
+  paint(ellipsePts(mX - 5, mY - 60, 10, 12, 0, 12), { fill: C.red, line: C.yellow, w: 1.8, key: 'c_merch_jewel' });
+
+  // Emphatic speech gesture pulse
+  const speechPulse = Math.sin(TT * 4.5) * 14;
+  ink([[mX + 25, mY + 30], [mX + 90, mY + 25 + speechPulse * 0.3], [mX + 175, mY + 10 + speechPulse]], { w: 4.5, color: C.ink, key: 'c_merch_armR' });
+  ink([[mX - 45, mY + 35], [mX - 85, mY + 70], [mX - 55, mY + 95]], { w: 4.2, color: C.ink, key: 'c_merch_armL' });
+
+  // 3. Death: Holding Trickling Hourglass
+  const dX = 720, dY = 1040;
+  paint(ellipsePts(dX, dY + 220, 130, 36, 0, 24), { fill: 'rgba(20,10,5,0.7)', line: false, key: 'c_death_sh' });
+
+  const dRobe = [
+    [dX - 75, dY + 210], [dX - 95, dY + 80],
+    [dX - 55, dY - 80], [dX, dY - 120],
+    [dX + 55, dY - 80], [dX + 95, dY + 80],
+    [dX + 75, dY + 210]
+  ];
+  paint(dRobe, {
+    fill: '#1f130d', line: C.ink, w: 3.5, key: 'c_death_robe',
+    tex: [
+      { k: 'cross', c: '#080402', al: 0.8, gap: 4 },
+      { k: 'hatch', a: 1.1, gap: 4, al: 0.55 }
+    ]
+  });
+  paint(arcPts(dX, dY - 70, 60, Math.PI * 1.05, -Math.PI * 0.05, 20, 1.25), {
+    fill: '#0f0703', line: C.ink, w: 3.2, key: 'c_death_hood'
+  });
+
+  ctx.fillStyle = C.yellowL;
+  ctx.beginPath();
+  ctx.arc(dX - 18, dY - 75, 4, 0, TAU);
+  ctx.arc(dX + 6, dY - 75, 4, 0, TAU);
+  ctx.fill();
+
+  // Antique Brass Hourglass with trickling sand particles
+  const hgX = dX - 85, hgY = dY + 40;
+  paint(rrectPts(hgX - 25, hgY - 45, 50, 10, 3), { fill: C.woodD, line: C.ink, w: 2, key: 'c_hg_top' });
+  paint(rrectPts(hgX - 25, hgY + 35, 50, 10, 3), { fill: C.woodD, line: C.ink, w: 2, key: 'c_hg_bot' });
+
+  const glassTop = [
+    [hgX - 20, hgY - 35], [hgX + 20, hgY - 35],
+    [hgX + 4, hgY], [hgX - 4, hgY]
+  ];
+  paint(glassTop, { fill: C.yellowL, line: C.ink, w: 2, key: 'c_hg_gTop' });
+  const glassBot = [
+    [hgX - 4, hgY], [hgX + 4, hgY],
+    [hgX + 20, hgY + 35], [hgX - 20, hgY + 35]
+  ];
+  paint(glassBot, { fill: C.yellowL, line: C.ink, w: 2, key: 'c_hg_gBot' });
+
+  // Animated trickling sand stream
+  for (let sd = 0; sd < 4; sd++) {
+    const sDropY = hgY - 15 + ((TT * 12 + sd * 8) % 40);
+    paint(ellipsePts(hgX, sDropY, 2, 3, 0, 8), { fill: C.orangeD, line: false, key: 'c_sand_' + sd });
+  }
+
+  // 4. Tags
+  inkTag('THE CONFRONTATION');
+  drawLiveNarration();
+}
+
+// ---------------------------------------------------------------------
+//  SCENE 4: THE GATES OF SAMARRA (35.5s – 49.0s)
+// ---------------------------------------------------------------------
+function sceneSamarra() {
+  paperSheet('samarra_paper', { fill: '#141628', ruled: false });
+
+  // 1. Stormy Twilight Sky & The Iconic Spiral Minaret (Malwiya)
+  paint(box(0, 0, W, 900), {
+    fill: '#1c1e38', line: false, key: 's_sky',
+    tex: [{ k: 'hatch', a: 0.1, gap: 6, al: 0.35, c: '#2d325e' }]
+  });
+
+  const mnvX = 260, mnvY = 560;
+  const minaretBase = [
+    [mnvX - 110, mnvY + 220], [mnvX - 85, mnvY],
+    [mnvX - 45, mnvY - 180], [mnvX + 45, mnvY - 180],
+    [mnvX + 85, mnvY], [mnvX + 110, mnvY + 220]
+  ];
+  paint(minaretBase, {
+    fill: '#3a2d26', line: C.ink, w: 3, key: 's_minaret_body',
+    tex: [
+      { k: 'cross', c: '#1f1612', al: 0.6, gap: 5 },
+      { k: 'pencil', c: C.woodL, al: 0.35, per: 60 }
+    ]
+  });
+
+  ctx.save();
+  ctx.strokeStyle = C.woodL;
+  ctx.lineWidth = 3.5;
+  for (let s = 0; s < 5; s++) {
+    const yRamp = mnvY + 180 - s * 80;
+    const wRamp = 100 - s * 14;
+    ctx.beginPath();
+    ctx.ellipse(mnvX, yRamp, wRamp, 22, -0.15, 0, Math.PI);
+    ctx.stroke();
+  }
+  ctx.restore();
+  paint(rrectPts(mnvX - 25, mnvY - 220, 50, 40, 6), { fill: C.woodD, line: C.ink, w: 2.4, key: 's_minaret_top' });
+
+  // 2. The Monumental Fortified City Gates of Samarra
+  for (let row = 0; row < 9; row++) {
+    const yStone = 480 + row * 85;
+    for (let col = 0; col < 9; col++) {
+      const xStone = col * 135 + (row % 2) * 65;
+      if (dist([xStone, yStone], [CX, 1080]) > 420) {
+        paint(box(xStone - 65, yStone, 130, 80), {
+          fill: row % 2 === 0 ? '#262235' : '#1e1a2b', line: C.ink, w: 2.2, key: 's_wall_' + row + '_' + col,
+          tex: [{ k: 'cross', c: '#110e1a', al: 0.45, gap: 6 }]
+        });
+      }
+    }
+  }
+
+  for (let b = 40; b < W - 40; b += 110) {
+    paint(box(b, 420, 65, 60), { fill: '#262235', line: C.ink, w: 2.5, key: 's_cren_' + b });
+  }
+
+  const gateArchPts = [
+    [CX - 280, 1420], [CX - 280, 960],
+    [CX, 680],
+    [CX + 280, 960], [CX + 280, 1420]
+  ];
+  paint(gateArchPts, {
+    fill: '#080509', line: C.ink, w: 5, key: 's_gate_portal',
+    tex: [{ k: 'cross', c: '#000000', al: 0.85, gap: 3 }]
+  });
+
+  const doorL = [
+    [CX - 260, 1420], [CX - 260, 980], [CX - 50, 850], [CX - 50, 1420]
+  ];
+  paint(doorL, {
+    fill: '#3b2518', line: C.ink, w: 3.5, key: 's_door_L',
+    tex: [{ k: 'hatch', a: 1.57, gap: 7, al: 0.5, c: '#1c0f08' }]
+  });
+  for (let ib = 920; ib < 1400; ib += 120) {
+    paint(rrectPts(CX - 260, ib, 210, 20, 4), { fill: '#141416', line: C.ink, w: 2, key: 's_iron_' + ib });
+    for (let st = CX - 240; st < CX - 60; st += 45) {
+      paint(ellipsePts(st, ib + 10, 5, 5, 0, 8), { fill: '#888899', line: false, key: 's_stud_' + ib + '_' + st });
+    }
+  }
+
+  // 4-Frame Animated Fire Torch Cycles
+  const torchCycle = Math.floor((TT * 9) % 4);
+  const flameHeights = [32, 42, 28, 38];
+  const flameSides = [-4, 6, -6, 3];
+  const fH = flameHeights[torchCycle];
+  const fOff = flameSides[torchCycle];
+
+  for (let side of [-1, 1]) {
+    const tx = CX + side * 340, ty = 880;
+    ink([[tx, ty + 40], [tx - side * 35, ty + 20], [tx - side * 45, ty]], { w: 3.5, color: C.ink, key: 's_brk_' + side });
+    paint(arcPts(tx - side * 45, ty, 20, Math.PI, 0, 12, 0.8), { fill: '#141416', line: C.ink, w: 2, key: 's_bsk_' + side });
+    paint(ellipsePts(tx - side * 45 + fOff, ty - fH * 0.6, 18, fH, 0, 14), {
+      fill: C.yellow, line: C.red, w: 2.2, key: 's_flame_' + side,
+      tex: [{ k: 'pencil', c: C.orange, al: 0.6, per: 30 }]
+    });
+    // Rising sparks
+    for (let sp = 0; sp < 3; sp++) {
+      const spY = ty - 40 - ((TT * 50 + sp * 30) % 70);
+      paint(ellipsePts(tx - side * 45 + Math.sin(spY * 0.1) * 10, spY, 3, 3, 0, 6), { fill: C.yellowL, line: false, key: 's_spark_' + side + '_' + sp });
+    }
+  }
+
+  // 3. The Climax & Inevitable Meeting
+  const dX = CX, dY = 1140;
+  // Ominous undulating shroud in the wind
+  const cloakSway = Math.sin(TT * 3.5) * 16;
+  const deathGrave = [
+    [dX - 110 + cloakSway * 0.5, dY + 260], [dX - 140, dY + 80],
+    [dX - 75, dY - 140], [dX, dY - 190],
+    [dX + 75, dY - 140], [dX + 140, dY + 80],
+    [dX + 110 + cloakSway, dY + 260]
+  ];
+  paint(deathGrave, {
+    fill: '#0f0a06', line: C.ink, w: 4, key: 's_death_final',
+    tex: [
+      { k: 'cross', c: '#000000', al: 0.85, gap: 3 },
+      { k: 'hatch', a: 1.1, gap: 4, al: 0.6 }
+    ]
+  });
+  paint(arcPts(dX, dY - 130, 75, Math.PI * 1.05, -Math.PI * 0.05, 20, 1.3), { fill: '#050202', line: C.ink, w: 3.5, key: 's_death_hd' });
+
+  ctx.fillStyle = C.yellowL;
+  ctx.beginPath();
+  ctx.arc(dX - 22, dY - 135, 5, 0, TAU);
+  ctx.arc(dX + 22, dY - 135, 5, 0, TAU);
+  ctx.fill();
+
+  // Death holding the Hourglass — sand fully drained
+  const hgX = dX, hgY = dY - 10;
+  paint(rrectPts(hgX - 25, hgY - 45, 50, 10, 3), { fill: C.woodD, line: C.ink, w: 2, key: 's_hg_t' });
+  paint(rrectPts(hgX - 25, hgY + 35, 50, 10, 3), { fill: C.woodD, line: C.ink, w: 2, key: 's_hg_b' });
+  paint(box(hgX - 18, hgY - 35, 36, 70), { fill: C.yellowL, line: C.ink, w: 2, key: 's_hg_body' });
+  paint(arcPts(hgX, hgY + 35, 16, Math.PI, 0, 12, 0.7), { fill: C.orangeD, line: false, key: 's_hg_pool' });
+
+  // 4. Exhausted Fallen Horse Heaving (Breathing Animation Cycle)
+  const servX = CX - 220, servY = 1380;
+  const breath = Math.sin(TT * 2.2); // Heavy heaving breathing cycle
+  const horseBellyH = 50 + breath * 6;
+
+  paint(ellipsePts(servX - 120, servY + 40, 140, horseBellyH, 0.1, 24), {
+    fill: '#24140c', line: C.ink, w: 3, key: 's_horse_down',
+    tex: [{ k: 'cross', c: '#0b0503', al: 0.6, gap: 4 }]
+  });
+
+  // Collapsed Servant looking up in frozen shock
+  const servTremor = Math.sin(TT * 12) * 2.5; // Trembling hands & body
+  paint(ellipsePts(servX + servTremor, servY, 40, 50, 0.3, 20), { fill: C.cream, line: C.ink, w: 2.8, key: 's_serv_down' });
+  paint(ellipsePts(servX + 15 + servTremor, servY - 45, 28, 28, 0, 18), { fill: C.skin, line: C.ink, w: 2.4, key: 's_serv_hd' });
+  paint(ellipsePts(servX + 12 + servTremor, servY - 60, 36, 22, 0.1, 18), { fill: C.yellowL, line: C.ink, w: 2.2, key: 's_serv_tb' });
+  ink([[servX - 10, servY], [servX + 50 + servTremor, servY - 20]], { w: 3.5, color: C.ink, key: 's_serv_reach' });
+
+  // 5. Tags
+  inkTag('THE GATES OF SAMARRA');
+  drawLiveNarration();
+}
+// =====================================================================
+//  BRIDGES — Era-to-Era Shape Morphs for Appointment in Samarra
+// =====================================================================
+
+const ERA_BG = ['#efe5cf', '#0c0d1c', '#ebdcc2', '#121324'];
+
+const BRIDGES = [
+  {
+    tc: 14.4444,
+    d: 0.5,
+    m: 0.18,
+    A: () => ({ P: rrectPts(CX + 180 - 75, 880 + 20 - 140, 150, 280, 30), c: '#3a2417' }),
+    B: () => ({ P: ellipsePts(CX - 120, 880 + 80, 130, 65, -0.15, 32), c: '#3a2417' })
+  },
+  {
+    tc: 26.6667,
+    d: 0.5,
+    m: 0.18,
+    A: () => ({ P: ellipsePts(CX + 220, 880 - 320, 150, 150, 0, 48), c: '#f0c55a' }),
+    B: () => ({ P: rrectPts(CX - 70, 870 - 360, 140, 40, 8), c: '#3a2417' })
+  },
+  {
+    tc: 34.7222,
+    d: 0.5,
+    m: 0.18,
+    A: () => ({ P: rrectPts(CX - 45, 870 - 360, 90, 720, 16), c: '#3a2417' }),
+    B: () => ({ P: rrectPts(CX - 180, 870 - 340, 360, 90, 16), c: '#1d1a2f' })
+  }
+];
+
+function pieceCam(era, t) {
+  // Gentle steady stage framing
+  return null;
+}
+
+// =====================================================================
+//  kit/morph.js — the renderer for pieces built from ERAS (scenes) joined by SHAPE MORPHS.
+//
+//  At each bridge time tc:
+//    shrink [tc-d, tc-m]      the old era is seen through a window shaped like the bridge object (STYLE.window),
+//                             shrinking onto the object while the backdrop fades to blank paper
+//    morph  [tc-m, tc+m]      on blank paper, the object's outline blends into its counterpart's
+//                             (both resampled by angle around their centroids; colour lerped). Hero-to-hero
+//                             bridges draw the hero itself with blended position, size and ray count.
+//    grow   [tc+m, tc+d]      the new era opens out of a window shaped like the counterpart
+//    d = the bridge's half-length (default 0.6s, so a bridge costs 1.2s), m = the morph's half (default 0.2s, or d/3 when d is set).
+//    Short pieces: { tc, d: 0.4 } (0.8s) or fewer bridges — see craft.md -> Transitions.
+//  Era boundaries WITHOUT a bridge are hard cuts (keep at most one: the slam).
+//
+//  The piece defines (in its head / src):
+//    ERA_LIST = [[t0, t1, () => drawScene()], ...]      scenes draw in world coords, call yearTag()/capStrip()
+//    ERA_BG   = ['#hex', ...]                          each era's dominant colour (for the fade to paper)
+//    BRIDGES  = [{ tc, A: () => shape, B: () => shape, d?, m? }]   shape = { P: points, c: '#hex' } or SP(x, y, r, rays)
+//    function pieceCam(era, t) { return null | CAM }   optional; use push() / bump() below
+//  Shapes are in each era's world coords; the bridge object must be in frame at tc (pull push-ins back first).
+//  The look comes from the style kit's STYLE hooks (paper, backdrop, window, blob, hero, post, ones):
+//  this file draws nothing itself, so the same piece structure works in any style.
+// =====================================================================
+// ---- cameras: CAM = { z, tx, ty }; camOf({ z, p, to }) puts world point p on screen point to
+const CAM0 = { z: 1, tx: 0, ty: 0 };
+const camOf = (c) => ({ z: c.z, tx: c.to[0] - c.z * c.p[0], ty: c.to[1] - c.z * c.p[1] });
+const camMix = (a, b, u) => ({ z: lerp(a.z, b.z, u), tx: lerp(a.tx, b.tx, u), ty: lerp(a.ty, b.ty, u) });
+// an eased push-in over [a, b] to cam, optionally pulled back over [oa, ob]
+function push(t, a, b, cam, oa, ob) { let u = EZ.io(seg(t, a, b)); if (oa != null) u *= 1 - EZ.io(seg(t, oa, ob)); return u > 0 ? camMix(CAM0, camOf(cam), u) : null; }
+// a zoom bump on every beat from t0, centred on point p (the hero keeps its screen spot)
+function bump(t, t0, p, amt = 0.3, every = 0.5) { return camOf({ z: 1 + amt * Math.exp(-mod(t - t0, every) * 7), p, to: p }); }
+// smooth camera pan from world point p0 to p1 over [a, b]
+function pan(t, a, b, p0, p1, z = 1, to = [W / 2, H / 2]) {
+  const u = EZ.io(seg(t, a, b));
+  return camOf({ z: typeof z === 'number' ? z : lerp(z[0], z[1], u), p: [lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u)], to });
+}
+// smooth continuous zoom in / out centered on point p
+function zoom(t, a, b, z0, z1, p = [W / 2, H / 2], to = [W / 2, H / 2]) {
+  const u = EZ.io(seg(t, a, b));
+  return camOf({ z: lerp(z0, z1, u), p, to });
+}
+// decaying trauma / screen shake for impacts, shouts, explosions
+function shake(t, t0, d = 0.5, amt = 25, decay = 6) {
+  if (t < t0 || t > t0 + d) return null;
+  const mag = amt * Math.exp(-(t - t0) * decay);
+  const rng = RNG(Math.floor(t * FPS), 'cshake');
+  return { dx: rng.n(mag), dy: rng.n(mag) };
+}
+// organic handheld camera drift / breathing
+function drift(t, amt = 5, speed = 1.0) {
+  return {
+    dx: Math.sin(t * speed * 1.3) * amt,
+    dy: Math.cos(t * speed * 0.9) * amt,
+    dz: 1 + Math.sin(t * speed * 0.7) * 0.015,
+  };
+}
+// combines a base camera { z, tx, ty } with modifier offsets (shake, drift, custom dx/dy)
+function camAdd(cam, ...mods) {
+  const base = cam || CAM0;
+  const c = { z: base.z, tx: base.tx, ty: base.ty };
+  for (const m of mods) {
+    if (!m) continue;
+    if (m.dz) c.z *= m.dz;
+    if (m.dx) c.tx += m.dx;
+    if (m.dy) c.ty += m.dy;
+  }
+  return c;
+}
+function camAt(era, t) { return (typeof pieceCam === 'function' && pieceCam(era, t)) || CAM0; }
+const camPts = (P, c) => P.map(([x, y]) => [c.z * x + c.tx, c.z * y + c.ty]);
+// ---- bridge shapes
+function starPts(x, y, r, n, r0 = -Math.PI / 2, m = 96) {
+  const P = []; for (let i = 0; i < m; i++) { const a = i / m * TAU, k = 0.42 + 0.58 * (0.5 + 0.5 * Math.cos(n * (a - r0))) ** 3; P.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k]); }
+  return P;
+}
+const SP = (x, y, r, n) => ({ spark: [x, y, r, n] });
+const shapeOf = (s) => (s.spark ? { P: (STYLE.heroPts || starPts)(...s.spark), c: STYLE.heroColor, spark: s.spark } : s);
+function byAngle(P, m = 96) {   // resample a closed outline to m points by angle around its centroid
+  const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]), Q = resample(P, true, 4), out = [];
+  for (let i = 0; i < m; i++) {
+    const a = -Math.PI + i / m * TAU; let best = null, bd = 1e9;
+    for (const q of Q) { let d = Math.atan2(q[1] - c[1], q[0] - c[0]) - a; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); const r = Math.hypot(q[0] - c[0], q[1] - c[1]); if (d < bd - 1e-4 || (Math.abs(d - bd) < 1e-4 && r > best[2])) { bd = d; best = [q[0], q[1], r]; } }
+    out.push([best[0], best[1]]);
+  }
+  return { P: out, c };
+}
+const mixHex = (a, b, u) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], u))).join(',')})`; };
+function maskK(P) {   // how far the window must scale about its centroid to cover the frame
+  const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]);
+  const rmin = Math.max(8, Math.min(...byAngle(P, 48).P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))));
+  const far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map((q) => Math.hypot(q[0] - c[0], q[1] - c[1])));
+  return { c, kmax: far / rmin * 1.1 };
+}
+const scaled = (P, c, k) => P.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
+// ---- layers and windows
+const LAYER = [];
+function layer(i) { if (!LAYER[i]) { const c = document.createElement('canvas'); c.width = W; c.height = H; LAYER[i] = c; } return LAYER[i]; }
+function renderEra(e, target) {   // draws era e into target; returns its overlay queue (year tag, caption)
+  const saved = ctx; ctx = target.getContext('2d');
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.setLineDash([]);
+  ctx.fillStyle = STYLE.paper; ctx.fillRect(0, 0, W, H);   // a clean sheet every frame: nothing carries over between frames
+  const cam = camAt(e, TT); ctx.setTransform(cam.z, 0, 0, cam.z, cam.tx, cam.ty);
+  DEFER = []; ERA_LIST[e][2](); const q = DEFER; DEFER = null;
+  ctx.restore(); ctx = saved;
+  return q;
+}
+function flush(q, e) { const keep = E0; E0 = ERA_LIST[e][0]; ctx.setTransform(1, 0, 0, 1, 0, 0); q.forEach((f) => f()); E0 = keep; }
+function shotAtFrame(fr) {
+  for (const s of TIMELINE.shots) if (fr >= Math.round(s.t0 * FPS) && fr < Math.round(s.t1 * FPS)) return s;
+  return TIMELINE.shots[TIMELINE.shots.length - 1];
+}
+const eraAt = (t) => ERA_LIST.findIndex(([a, b]) => t >= a - 1e-6 && t < b - 1e-6);
+// renderFrame(t, canvas, sub): sub = true draws the exact time t between frames (motion blur sub-frames, styles on 1s)
+function renderFrame(t, canvas, sub) {
+  const cv = canvas || document.getElementById('c');
+  ctx = cv.getContext('2d');
+  F = ((Math.floor(sub ? t * FPS + 1e-6 : Math.round(t * FPS)) % NFRAMES) + NFRAMES) % NFRAMES;
+  B = Math.floor(F / 2);
+  TT = (STYLE.ones ? (sub ? F + (t * FPS - Math.floor(t * FPS + 1e-6)) : F) : B * 2) / FPS;
+  // the era is picked by the real frame, so a cut on an odd frame (a 16th at 24fps) lands on that frame;
+  // on its first frame the new era is drawn at its own start time (motion stays on 2s inside it)
+  const s = shotAtFrame(F), e = Math.max(0, eraAt(F / FPS));
+  E0 = ERA_LIST[e][0];
+  if (TT < E0 - 1e-6) TT = E0;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]); ctx.filter = 'none';
+  SPARK_AT = null;
+  const bd = (r) => r.d ?? 0.6, bm = (r) => r.m ?? (r.d != null ? r.d / 3 : 0.2);
+  const tr = BRIDGES.find((r) => TT >= r.tc - bd(r) - 1e-6 && TT < r.tc + bd(r) - 1e-6);
+  if (!tr) {
+    const q = renderEra(e, layer(0)); ctx.drawImage(layer(0), 0, 0); flush(q, e);
+  } else {
+    const ea = eraAt(tr.tc - 0.01), eb = eraAt(tr.tc + 0.01);
+    const sa = shapeOf(tr.A()), sb = shapeOf(tr.B());
+    const PA = camPts(sa.P, camAt(ea, TT)), PB = camPts(sb.P, camAt(eb, TT));
+    const D = bd(tr), M = bm(tr);
+    if (TT < tr.tc - M) {
+      const u = EZ.i2(seg(TT, tr.tc - D, tr.tc - M)), { c, kmax } = maskK(PA), k = Math.exp(lerp(Math.log(kmax), 0, u));
+      STYLE.backdrop(mixHex(ERA_BG[ea], STYLE.paper, 0.5 + u * 0.5), { eraA: ea, eraB: eb, u, phase: 'shrink' });
+      const q = renderEra(ea, layer(0));
+      STYLE.window(scaled(PA, c, k), 'mA' + tr.tc, layer(0), { c: sa.c, u, phase: 'shrink', eraA: ea, eraB: eb });
+      flush(q, ea);
+    } else if (TT < tr.tc + M) {
+      const u = EZ.io(seg(TT, tr.tc - M, tr.tc + M));
+      STYLE.backdrop(STYLE.paper, { eraA: ea, eraB: eb, u, phase: 'morph' });
+      if (sa.spark && sb.spark) {
+        const ca = camAt(ea, TT), cb = camAt(eb, TT), [ax, ay] = camPts([sa.spark.slice(0, 2)], ca)[0], [bx, by] = camPts([sb.spark.slice(0, 2)], cb)[0];
+        STYLE.hero(lerp(ax, bx, u), lerp(ay, by, u), lerp(sa.spark[2] * ca.z, sb.spark[2] * cb.z, u), { rays: Math.round(lerp(sa.spark[3], sb.spark[3], u)), mood: 'wow', key: 'morphspark' });
+      } else {
+        const A2 = byAngle(PA), B2 = byAngle(PB), M = A2.P.map((p, i) => [lerp(p[0], B2.P[i][0], u), lerp(p[1], B2.P[i][1], u)]);
+        STYLE.blob(M, mixHex(sa.c, sb.c, u), 'morph' + tr.tc, u, { eraA: ea, eraB: eb, phase: 'morph' });
+        if (sb.spark && u > 0.6) STYLE.hero(...camPts([sb.spark.slice(0, 2)], camAt(eb, TT))[0], sb.spark[2] * clamp((u - 0.6) / 0.4), { rays: sb.spark[3], mood: 'wow', key: 'morphspark2' });
+      }
+    } else {
+      const u = EZ.o2(seg(TT, tr.tc + M, tr.tc + D)), { c, kmax } = maskK(PB), k = Math.exp(lerp(0, Math.log(kmax), u));
+      STYLE.backdrop(mixHex(STYLE.paper, ERA_BG[eb], u * 0.5), { eraA: ea, eraB: eb, u, phase: 'grow' });
+      const q = renderEra(eb, layer(0));
+      STYLE.window(scaled(PB, c, k), 'mB' + tr.tc, layer(0), { c: sb.c, u, phase: 'grow', eraA: ea, eraB: eb });
+      flush(q, eb);
+    }
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (STYLE.post) STYLE.post();
+  ctx.restore();
+  return s.id;
+}
+window.renderFrame = renderFrame;
+window.anchorAt = () => (SPARK_AT ? { x: SPARK_AT[0], y: SPARK_AT[1] } : null);
+
+// =====================================================================
+//  kit/board.js — the storyboard: every beat in TIMELINE.board drawn as a 9:16 key frame with its notes.
+//  The panels ARE the piece: each one is renderFrame(t) at the beat's key time, so an approved board
+//  carries straight into the video.  TIMELINE.board = [{ t, title, sound, next }]
+//  Render: node tools/storyboard.mjs <piece dir> [out.png] [panel numbers...]
+// =====================================================================
+function drawPanel(k) { renderFrame(TIMELINE.board[k].t, ctx.canvas); }
+function renderBoard() {
+  const BD = TIMELINE.board || [], COLS = 5, PW = 360, PH = Math.round(PW * H / W), GAP = 30, NOTE = 130, HEAD = 150;
+  const rows = Math.ceil(BD.length / COLS), bc = document.createElement('canvas');
+  bc.width = GAP + COLS * (PW + GAP); bc.height = HEAD + rows * (PH + NOTE + GAP);
+  const g = bc.getContext('2d'), SANS = '"Segoe UI", Arial, sans-serif';
+  g.fillStyle = '#2a211b'; g.fillRect(0, 0, bc.width, bc.height);
+  g.fillStyle = '#efe5cf'; g.font = `400 60px ${HAND}`; g.fillText(`${document.title}: storyboard`, GAP, 80);
+  g.font = `600 22px ${SANS}`; g.fillStyle = '#d9c9a8';
+  g.fillText(`${TIMELINE.duration}s · ${W}×${H} · ${TIMELINE.bpm} BPM · ${BD.length} beats. Thumbs up or down by panel number.`, GAP, 122);
+  const wrap = (str, x, y, maxW, lh) => { let line = ''; for (const w of str.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; };
+  const pc = document.createElement('canvas'); pc.width = W; pc.height = H;
+  BD.forEach((b, k) => {
+    renderFrame(b.t, pc);
+    const x = GAP + (k % COLS) * (PW + GAP), y = HEAD + Math.floor(k / COLS) * (PH + NOTE + GAP);
+    g.drawImage(pc, x, y, PW, PH);
+    g.fillStyle = '#f0b27c'; g.font = `700 26px ${SANS}`; g.fillText(`${k + 1}`, x, y + PH + 32);
+    g.fillStyle = '#efe5cf'; g.font = `600 20px ${SANS}`;
+    let ttl = `${b.t.toFixed(1)}s · ${b.title || ''}`; while (ttl.length > 4 && g.measureText(ttl).width > PW - 44) ttl = ttl.slice(0, -2) + '…';   // fits the panel
+    g.fillText(ttl, x + 40, y + PH + 30);
+    g.font = `400 18px ${SANS}`; g.fillStyle = '#cdbd9c';
+    const yy = b.sound ? wrap('sound: ' + b.sound, x, y + PH + 58, PW, 22) : y + PH + 58;
+    if (b.next) { g.fillStyle = '#a8977a'; wrap('→ ' + b.next, x, yy + 2, PW, 22); }
+  });
+  return bc;
+}
+window.renderBoard = renderBoard; window.drawPanel = drawPanel;
+// =====================================================================
+//  kit/score-head.js — live preview (click to hear), noise/impulse/WAV helpers, and the synth.
+//  buildScore() opens here; the piece's score body follows (src/score.js), then kit/score-tail.js closes it.
+//  Helpers inside buildScore: pluck, noiseHit, sub, sweep, riser, chime, bass, blip, pad, drone, out, osc, env.
+//  Set `to = 'm'` (music bus) or `to = 's'` (sfx bus) before calling them. Notes: nz('D4').
+// =====================================================================
+// live preview: rAF on the 24fps grid; click to hear the score (?t=1.5 freezes a frame)
+const QS = new URLSearchParams(location.search);
+const LIVE = { audio: null, t0: 0, start: performance.now() };
+if (!QS.has('export')) {
+  const cv = document.getElementById('c');
+  if (QS.has('t')) renderFrame(parseFloat(QS.get('t')));
+  else {
+    const tick = () => {
+      const sec = LIVE.audio ? LIVE.audio.currentTime - LIVE.t0 : (performance.now() - LIVE.start) / 1000;
+      const t = ((sec % LOOP_T) + LOOP_T) % LOOP_T;
+      renderFrame(Math.floor(t * FPS) / FPS);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  cv.addEventListener('click', async () => {
+    if (LIVE.audio || typeof buildScore !== 'function') return;
+    const ac = new AudioContext(), score = await buildScore(ac.sampleRate);
+    const buf = ac.createBuffer(2, score.left.length, score.sampleRate);
+    buf.copyToChannel(score.left, 0); buf.copyToChannel(score.right, 1);
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(ac.destination);
+    LIVE.t0 = ac.currentTime + 0.05; src.start(LIVE.t0); LIVE.audio = ac;
+  });
+}
+
+const HZ = {
+  A1: 55.0, D2: 73.42, F2: 87.31, A2: 110.0, D3: 146.83, F3: 174.61, A3: 220.0, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+  Fs4: 369.99, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, Fs5: 739.99, A5: 880.0, D6: 1174.66, A6: 1760.0,
+};
+function makeNoise(ac, sec) {
+  const b = ac.createBuffer(1, Math.floor(sec * ac.sampleRate), ac.sampleRate), d = b.getChannelData(0), R = RNG('noise');
+  for (let i = 0; i < d.length; i++) d[i] = R.f() * 2 - 1;
+  return b;
+}
+function makeImpulse(ac, sec, decay) {
+  const n = Math.floor(sec * ac.sampleRate), b = ac.createBuffer(2, n, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c), R = RNG('ir', c); for (let i = 0; i < n; i++) d[i] = (R.f() * 2 - 1) * Math.pow(1 - i / n, decay); }
+  return b;
+}
+function encodeWav(left, right, sr) {
+  const n = left.length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true);
+  ws(36, 'da' + 'ta'); v.setUint32(40, n * 4, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) { v.setInt16(o, Math.round(clamp(left[i], -1, 1) * 32767), true); v.setInt16(o + 2, Math.round(clamp(right[i], -1, 1) * 32767), true); o += 4; }
+  return new Uint8Array(buf);
+}
+
+
+const MIDI = (m) => 440 * 2 ** ((m - 69) / 12);
+const NOTE = { D2: 38, A2: 45, D3: 50, E3: 52, Fs3: 54, A3: 57, D4: 62, E4: 64, Fs4: 66, G4: 67, A4: 69, B4: 71, Cs5: 73, D5: 74, E5: 76, Fs5: 78, A5: 81, B5: 83, D6: 86, E6: 88, Fs6: 90, A6: 93 };
+// any note name: 'D4', 'Fs4' / 'F#4' (sharp), 'Bb3' (flat); the table above is the fast path
+function noteNum(n) {
+  if (NOTE[n] != null) return NOTE[n];
+  const m = /^([A-G])(s|#|b)?(-?\d)$/.exec(n); if (!m) throw new Error(`unknown note "${n}"`);
+  return 12 * (Number(m[3]) + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0);
+}
+const nz = (n) => MIDI(noteNum(n));
+async function buildScore(sampleRate = 48000, part = 'mix', normIn = null) {
+  const TAIL = 3.0, len = Math.ceil((LOOP_T + TAIL) * sampleRate);
+  const ac = new OfflineAudioContext(2, len, sampleRate);
+  const master = ac.createGain(); master.gain.value = 0.8;
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3.5; comp.attack.value = 0.004; comp.release.value = 0.2;
+  master.connect(comp); comp.connect(ac.destination);
+  const musicBus = ac.createGain(), sfxBus = ac.createGain();
+  musicBus.gain.value = part === 'sfx' ? 0 : 1; sfxBus.gain.value = part === 'music' ? 0 : 1;
+  musicBus.connect(master); sfxBus.connect(master);
+  // ducking + presence dip, driven by the narration (lines closer than 0.29s are merged)
+  const duck = ac.createGain(), dip = ac.createBiquadFilter();
+  dip.type = 'peaking'; dip.frequency.value = 2500; dip.Q.value = 1;
+  duck.connect(dip); dip.connect(musicBus);
+  const lines = [];
+  for (const n of TIMELINE.narration) { const L = lines[lines.length - 1]; if (L && n.t0 - L.t1 < 0.29) L.t1 = n.t1; else lines.push({ t0: n.t0, t1: n.t1 }); }
+  const DUCK = 10 ** (-3 / 20);
+  duck.gain.setValueAtTime(1, 0); dip.gain.setValueAtTime(0, 0);
+  for (const L of lines) {
+    duck.gain.setValueAtTime(1, Math.max(0, L.t0 - 0.1)); duck.gain.linearRampToValueAtTime(DUCK, L.t0);
+    duck.gain.setValueAtTime(DUCK, L.t1 + 0.03); duck.gain.linearRampToValueAtTime(1, L.t1 + 0.18);
+    dip.gain.setValueAtTime(0, Math.max(0, L.t0 - 0.1)); dip.gain.linearRampToValueAtTime(-6, L.t0);
+    dip.gain.setValueAtTime(-6, L.t1 + 0.03); dip.gain.linearRampToValueAtTime(0, L.t1 + 0.18);
+  }
+  const mkVerb = (dest, sec = 1.6, decay = 2.8, level = 0.3) => { const v = ac.createConvolver(); v.buffer = makeImpulse(ac, sec, decay); const g = ac.createGain(); g.gain.value = level; v.connect(g); g.connect(dest); return v; };
+  const verbs = { m: mkVerb(duck), s: mkVerb(sfxBus) }, shortVerb = verbs.m, longVerb = mkVerb(duck, 3.6, 1.6, 0.55);
+  const noise = makeNoise(ac, 3.0);
+  let to = 'm';   // which bus the helpers below write to
+
+  // the gain is silent until the envelope starts (a GainNode defaults to 1: a note whose oscillator starts first would click)
+  const env = (g, t, a, peak, d) => { g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const out = (node, pan = 0, send = 0) => {
+    const p = ac.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); node.connect(p); p.connect(to === 'm' ? duck : sfxBus);
+    if (send) { const s = ac.createGain(); s.gain.value = send; node.connect(s); s.connect(verbs[to]); }
+  };
+  const osc = (type, f, t, stop) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(stop); return o; };
+  function pluck(t, f, vel, pan = 0, dur = 0.32, bright = 3200, send = 0.25) {
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2.5;
+    lp.frequency.setValueAtTime(bright, t); lp.frequency.exponentialRampToValueAtTime(380, t + dur);
+    const g = ac.createGain(); env(g, t, 0.003, vel, dur);
+    const g2 = ac.createGain(); g2.gain.value = 0.3;
+    osc('triangle', f, t, t + dur + 0.05).connect(lp);
+    osc('sine', f * 2.004, t, t + dur + 0.05).connect(g2); g2.connect(lp);
+    lp.connect(g); out(g, pan, send);
+  }
+  function noiseHit(t, dur, type, freq, q, vel, pan = 0, send = 0, sweepTo = 0) {
+    const src = ac.createBufferSource(); src.buffer = noise;
+    const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t);
+    if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+    const g = ac.createGain(); env(g, t, Math.min(0.004, dur * 0.3), vel, dur);
+    src.connect(f); f.connect(g); out(g, pan, send);
+    src.start(t, (t * 7.31) % 2.0); src.stop(t + dur + 0.05);
+  }
+  function sub(t, vel) {
+    const o = osc('sine', 120, t, t + 0.8); o.frequency.exponentialRampToValueAtTime(36, t + 0.3);
+    const g = ac.createGain(); env(g, t, 0.004, vel, 0.6); o.connect(g); out(g);
+    noiseHit(t, 0.07, 'lowpass', 1100, 0.7, vel * 0.45);
+  }
+  function sweep(t0, t1, vel, f0, f1, pan = 0) {
+    const src = ac.createBufferSource(); src.buffer = noise; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t1);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vel, t1 - 0.03); g.gain.linearRampToValueAtTime(0.0001, t1 + 0.005);
+    src.connect(f); f.connect(g); out(g, pan, 0.2); src.start(t0, (t0 * 3.1) % 1.0); src.stop(t1 + 0.05);
+  }
+  function riser(t0, t1, vel) {
+    const o = osc('sawtooth', 110, t0, t1 + 0.02); o.frequency.exponentialRampToValueAtTime(1320, t1);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(300, t0); lp.frequency.exponentialRampToValueAtTime(5000, t1);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vel, t1 - 0.01); g.gain.linearRampToValueAtTime(0.0001, t1 + 0.01);
+    o.connect(lp); lp.connect(g); out(g, 0, 0.3);
+    sweep(t0, t1, vel * 0.9, 400, 7000);
+  }
+  function chime(t, freqs, vel, pan = 0) {
+    freqs.forEach((f, i) => { const g = ac.createGain(), ti = t + i * 0.012; env(g, ti, 0.002, vel / (1 + i * 0.4), 1.3); osc('sine', f, ti, ti + 1.5).connect(g); out(g, pan + (i - 1) * 0.25, 0.6); });
+  }
+  function bass(t, f, vel) { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; const g = ac.createGain(); env(g, t, 0.006, vel, 0.28); osc('triangle', f, t, t + 0.35).connect(lp); lp.connect(g); out(g); }
+  function blip(t, f0, f1, dur, vel, pan = 0) { const o = osc('sine', f0, t, t + dur + 0.05); o.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = ac.createGain(); env(g, t, 0.002, vel, dur); o.connect(g); out(g, pan, 0.2); }
+
+  // ---- v2 instruments built from the helpers above
+  function pad(t0, t1, notes, peak, o = {}) {
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.cut ?? 1200; lp.Q.value = 0.7;
+    const g = ac.createGain(), hold = o.swellTo ?? peak;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + (o.att ?? 0.4));
+    if (o.swellTo) g.gain.linearRampToValueAtTime(o.swellTo, o.swellAt);
+    g.gain.setValueAtTime(hold, t1 - (o.rel ?? 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t1);
+    notes.forEach((n, i) => { for (const det of [-7, 7]) { const oo = osc(o.type ?? 'sawtooth', nz(n), t0, t1 + 0.05); oo.detune.value = det + i; oo.connect(lp); } });
+    lp.connect(g); out(g, o.pan ?? 0, o.send ?? 0.4);
+  }
+  function drone(t0, t1, f, peak, o = {}) {
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + (o.att ?? 0.5));
+    g.gain.setValueAtTime(peak, t1 - (o.rel ?? 0.4)); g.gain.exponentialRampToValueAtTime(0.0001, t1);
+    osc('sine', f, t0, t1 + 0.05).connect(g); out(g, 0, 0);
+  }
+  const claudeMotif = (t, notes, vel) => notes.forEach(([n, dt], i) => pluck(t + dt, nz(n), vel, -0.15 + i * 0.1, 0.6, 1300, 0.35));
+  const childMotif = (t, notes, vel, bright = 5200, send = 0.3) => notes.forEach(([n, dt], i) => pluck(t + dt, nz(n), vel, 0.2 - i * 0.1, 0.32, bright, send));
+
+  // ---- Procedural Foley & Tactile Sound FX (Style-matched acoustic design)
+  function foleyPaper(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.6, pan = o.pan ?? 0;
+    if (o.type === 'snip') {
+      noiseHit(t, 0.045, 'bandpass', 3400, 3.2, vel * 0.9, pan);
+      noiseHit(t + 0.02, 0.035, 'highpass', 4800, 2.0, vel * 0.7, pan + 0.1);
+    } else if (o.type === 'thud') {
+      const o1 = osc('sine', 160, t, t + 0.22); o1.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+      const g = ac.createGain(); env(g, t, 0.003, vel * 0.85, 0.2); o1.connect(g); out(g, pan);
+      noiseHit(t, 0.06, 'lowpass', 650, 1.2, vel * 0.5, pan);
+    } else { // 'slide' default
+      sweep(t, t + (o.dur ?? 0.22), vel * 0.6, 900, 2400, pan);
+    }
+    to = prevTo;
+  }
+  function foleyPencil(t, o = {}) {
+    const prevTo = to; to = 's';
+    const dur = o.dur ?? 0.2, vel = o.vel ?? 0.55, pan = o.pan ?? 0;
+    const n = Math.floor(dur / 0.04);
+    for (let i = 0; i < n; i++) {
+      const ti = t + i * 0.038 + (Math.sin(i * 99) * 0.004);
+      noiseHit(ti, 0.028, 'bandpass', 2800 + (i % 3) * 600, 4.5, vel * (0.6 + 0.4 * Math.cos(i * 1.5)), pan);
+    }
+    to = prevTo;
+  }
+  function foleyInk(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.5, pan = o.pan ?? 0;
+    blip(t, 2200, 1400, 0.025, vel * 0.7, pan);
+    noiseHit(t + 0.015, 0.08, 'bandpass', 3200, 2.5, vel * 0.5, pan);
+    to = prevTo;
+  }
+  function foleyStamp(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.75, pan = o.pan ?? 0;
+    const o1 = osc('triangle', 180, t, t + 0.18); o1.frequency.exponentialRampToValueAtTime(55, t + 0.15);
+    const g = ac.createGain(); env(g, t, 0.002, vel * 0.8, 0.16); o1.connect(g); out(g, pan);
+    noiseHit(t, 0.04, 'bandpass', 1200, 1.8, vel * 0.9, pan);
+    to = prevTo;
+  }
+  function foleyBit(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.6, pan = o.pan ?? 0, type = o.type ?? 'coin';
+    if (type === 'coin') {
+      const o1 = osc('square', 987.77, t, t + 0.08); // B5
+      const o2 = osc('square', 1318.51, t + 0.08, t + 0.32); // E6
+      const g1 = ac.createGain(); env(g1, t, 0.002, vel * 0.6, 0.075); o1.connect(g1); out(g1, pan);
+      const g2 = ac.createGain(); env(g2, t + 0.08, 0.002, vel * 0.75, 0.22); o2.connect(g2); out(g2, pan);
+    } else if (type === 'laser') {
+      const o1 = osc('sawtooth', 1200, t, t + 0.14); o1.frequency.exponentialRampToValueAtTime(110, t + 0.13);
+      const g = ac.createGain(); env(g, t, 0.002, vel * 0.7, 0.12); o1.connect(g); out(g, pan);
+    } else { // 'hit'
+      const o1 = osc('triangle', 240, t, t + 0.15); o1.frequency.exponentialRampToValueAtTime(60, t + 0.12);
+      const g = ac.createGain(); env(g, t, 0.002, vel * 0.8, 0.14); o1.connect(g); out(g, pan);
+      noiseHit(t, 0.08, 'lowpass', 1800, 1.2, vel * 0.7, pan);
+    }
+    to = prevTo;
+  }
+  function foleyPing(t, o = {}) {
+    const prevTo = to; to = 's';
+    const f = o.f ?? 960, vel = o.vel ?? 0.5, pan = o.pan ?? 0, dur = o.dur ?? 0.6;
+    const o1 = osc('sine', f, t, t + dur + 0.05);
+    const g = ac.createGain(); env(g, t, 0.002, vel * 0.7, dur); o1.connect(g); out(g, pan, 0.4);
+    to = prevTo;
+  }
+  function foleyRelay(t, o = {}) {
+    const prevTo = to; to = 's';
+    const vel = o.vel ?? 0.6, pan = o.pan ?? 0;
+    blip(t, 3800, 1900, 0.015, vel * 0.8, pan);
+    blip(t + 0.025, 2400, 800, 0.02, vel * 0.6, pan);
+    to = prevTo;
+  }
+// =====================================================================
+//  SCORE — Procedural Score & Foley for Appointment in Samarra
+// =====================================================================
+
+// 1. Ominous D-Minor Phrygian Cello Pad Bed (continuous across Acts 1-3, modest median in Act 4)
+pad(0.0, 34.7222, ['D2', 'A2', 'D3'], 0.048, { type: 'sawtooth', cut: 520, att: 1.2, rel: 1.4 });
+
+// 2. Eastern Modal String Plucks (Oud / Harp Motifs)
+pluck(0.8, nz('D4'), 0.14, -0.15, 0.45, 1800);
+pluck(1.4, nz('E4'), 0.12, 0.1, 0.40, 1900);
+pluck(2.0, nz('F4'), 0.15, -0.05, 0.50, 1600);
+
+// Gallop Phase Plucks (Driving 8th notes)
+for (let ti = 10.8; ti < 17.5; ti += 0.55) {
+  pluck(ti, nz('D3'), 0.12, (ti % 2 === 0 ? -0.2 : 0.2), 0.25, 1200);
+}
+
+// Confrontation Chord
+chime(18.5, [nz('D4'), nz('F4'), nz('A4')], 0.16, 0.0);
+
+// Act 3 -> Act 4 transition & Samarra Gates Revelation Finale (34.7222s - 49.8s, loud peaks via chimes/hits, steady pad median)
+chime(26.67, [nz('D4'), nz('Fs4'), nz('A4')], 0.18, 0.0);
+drone(26.67, 34.7222, 73.42, 0.040, { att: 0.8, rel: 1.0 });
+
+pad(34.7222, 49.8, ['D2', 'A2', 'D3', 'F3'], 0.058, { type: 'sawtooth', cut: 700, att: 0.8, rel: 1.5 });
+drone(34.7222, 49.8, 73.42, 0.052, { att: 0.6, rel: 1.2 });
+chime(35.0, [nz('D4'), nz('Fs4'), nz('A4'), nz('D5')], 0.36, 0.0);
+chime(38.5, [nz('D4'), nz('F4'), nz('A4'), nz('D5')], 0.34, 0.0);
+chime(41.5, [nz('D4'), nz('A4'), nz('D5')], 0.36, 0.0);
+chime(45.5, [nz('D4'), nz('Fs4'), nz('A4'), nz('D5')], 0.38, 0.0);
+
+// 3. Tactile Foley Layer
+// Act 1: Market Encounter (Fabric brush & Gaze snap)
+foleyPaper(0.4, { type: 'slide', vel: 0.4 });
+foleyPaper(5.0, { type: 'snip', vel: 0.5 }); // Gaze lock
+
+// Act 2: Desert Flight (Hoofbeats & Sand wind)
+foleyPaper(10.6, { type: 'slide', vel: 0.5 });
+for (let ht = 11.0; ht < 17.2; ht += 0.55) {
+  foleyPaper(ht, { type: 'thud', vel: 0.42, pan: (ht % 2 === 0 ? -0.15 : 0.15) });
+}
+
+// Act 3: Stone Courtyard Plaque
+foleyStamp(18.6, { vel: 0.45 });
+
+// Act 4: The Revelation at the Gates
+foleyStamp(34.8, { vel: 0.85 }); // Heavy gate closure
+foleyPaper(42.5, { type: 'slide', vel: 0.75 }); // Cold night wind sweep
+  // =====================================================================
+  //  kit/score-tail.js — render, fold the tail over the loop point, loudness stage
+  //  (RMS-normalise to -17 dBFS, look-ahead limiter at -1 dBFS; stems share the mix gain curve)
+  // =====================================================================
+  const buf = await ac.startRendering();
+  // fold the tail over the loop point so the loop is seamless
+  const N = Math.round(LOOP_T * sampleRate), L = new Float32Array(N), Rr = new Float32Array(N);
+  const c0 = buf.getChannelData(0), c1 = buf.getChannelData(1);
+  for (let i = 0; i < N; i++) { L[i] = c0[i] + (i + N < len ? c0[i + N] : 0); Rr[i] = c1[i] + (i + N < len ? c1[i + N] : 0); }
+  // loudness for a phone (subagents-short): RMS-normalise to -17 dBFS, then a look-ahead limiter at -1 dBFS.
+  // Stems reuse the mix's gain and gain curve, so they sum back to the mix.
+  let k = normIn?.k, g = normIn?.g;
+  if (!g) {
+    let sum = 0; for (let i = 0; i < N; i++) sum += (L[i] * L[i] + Rr[i] * Rr[i]) / 2;
+    k = 10 ** (-17 / 20) / Math.sqrt(sum / N || 1e-12);
+    const ceil = 0.89; g = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const p = Math.max(Math.abs(L[i]), Math.abs(Rr[i])) * k; g[i] = p > ceil ? ceil / p : 1; }
+    const att = Math.exp(-1 / (0.0015 * sampleRate)), rel = Math.exp(-1 / (0.09 * sampleRate));
+    for (let i = N - 2; i >= 0; i--) g[i] = Math.min(g[i], 1 - (1 - g[i + 1]) * att);
+    let r = 1; for (let i = 0; i < N; i++) { r = Math.min(g[i], 1 - (1 - r) * rel); g[i] = r; }
+  }
+  for (let i = 0; i < N; i++) { L[i] *= k * g[i]; Rr[i] *= k * g[i]; }
+  return { left: L, right: Rr, sampleRate, norm: { k, g } };
+}
+function wavB64(s) {
+  const bytes = encodeWav(s.left, s.right, s.sampleRate);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function renderAudioWav() { return wavB64(await buildScore(48000, 'mix')); }
+async function renderAudioStems() {
+  const mix = await buildScore(48000, 'mix');
+  const music = await buildScore(48000, 'music', mix.norm), sfx = await buildScore(48000, 'sfx', mix.norm);
+  return { music: wavB64(music), sfx: wavB64(sfx) };
+}
+window.renderAudioWav = renderAudioWav;
+window.renderAudioStems = renderAudioStems;
+</script>
+</body>
+</html>

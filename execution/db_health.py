@@ -24,7 +24,7 @@ import sqlite3
 import argparse
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DB_PATH  = os.path.join(BASE_DIR, "execution", "openmemory.db")
+DB_PATH  = os.environ.get("JACK_OPENMEMORY_DB", os.path.join(BASE_DIR, "openmemory.db"))
 
 REQUIRED_TABLES  = {"memories"}
 REQUIRED_COLUMNS = {
@@ -138,9 +138,13 @@ def check_db(fix_orphans: bool = False) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="Memory DB Health Check")
+    parser.add_argument("--db", default=None, help="Path to SQLite openmemory DB")
     parser.add_argument("--fix-orphans", action="store_true",
                         help="Automatically delete orphaned vector rows")
     args = parser.parse_args()
+    if args.db:
+        global DB_PATH
+        DB_PATH = os.path.abspath(args.db)
 
     result = check_db(fix_orphans=args.fix_orphans)
     print(json.dumps(result, indent=2))

@@ -1,59 +1,55 @@
 ---
 name: repo-analyzer
 description: >
-  Standardized repository analysis workflow to generate overview, feasibility, and agent-skill integration reports.
-  Produces reports matching the 'Repository Analysis' template.
+  Standardized repository analysis workflow to evaluate GitHub/GitLab repositories, check Windows feasibility and security risks, detect overlaps against all workspace skill roots and openmemory.db, and guide non-destructive staging or deep merges.
 ---
 
-# Repository Analysis Skill
+# Repository Analysis & Overlap Evaluation Skill
 
-Use this skill when the user requests a "repository analysis report", "analyze repo", "feasibility check on repo", or similar analysis for any codebase.
+Use this skill when the user requests a "repository analysis report", "analyze repo", "feasibility check on repo", or wants to evaluate/import a GitHub repository into Jack's skill vault cleanly without duplicating existing skills.
 
 ## 1. Output Format Contract
 
-Every repo analysis report must follow the structures below.
+Every repository analysis must include a concise **5-Part Evaluation Brief** covering:
+- **What is it similar to:** Existing local skills matched across all roots + `openmemory.db`.
+- **Task achieved:** What workflow or capability the repo unlocks.
+- **New & important vs. already exists:** Net-new value separated from overlapping coverage, noting Windows/security risks.
+- **Different approaches moving forward:** Option paths (`SKIP` / selective `IMPORT_NEW` / `MERGE` net-new).
+- **Recommended approach:** Best single path plus a brief explanation of the logic behind that recommendation (utility vs. bloat, overlap, and maintainability), and a **Value Rating (`X/10`)** on each option (`0–2/10` if complete duplicate/already integrated, `3–6/10` for selective merge/niche gaps, `7–10/10` for high-impact net-new capability).
 
-### Option A: Basic Overview (Default)
+Full structured report template:
 
 ```markdown
 # Repository Analysis: [Repo Name]
 
-## 1. What it does
-[Provide a clear, high-level summary of what the repository does, what problem it solves, and its core features/mechanisms.]
+## 1. What it does & What it is similar to
+[Summary of purpose, task achieved, and matching local skills across all roots + openmemory.db.]
 
-## 2. Compatibility & Resources
--   **OS/Hardware:** [List compatible OS, architectures, and performance profiles]
--   **Dependencies:** [List essential packages, languages, runtimes, and external dependencies]
--   **Feasibility:** [Analyze the ease of local setup, environment constraints (e.g. Windows/macOS support), and build steps]
+## 2. Compatibility, Dependencies & Security
+- **OS/Hardware:** [Compatible OS, architectures, GPU/runtime requirements]
+- **Dependencies:** [Detected Python/Node/system packages from requirements.txt / package.json / pyproject.toml]
+- **Windows Feasibility:** [Native Windows CMD/PowerShell support vs Linux/Docker-only blockers]
+- **Security Scan:** [Findings from static security pattern scan or 0 warnings confirmed]
 
-## 3. Skills Integration
--   **Existing Skills:** [Compare with current workspace skills to check for overlap or redundancy]
--   **Recommendation:** [Specify whether to create a new skill, extend an existing one, or map to a new plugin]
--   **Global Subfolder:** [Recommended subfolder inside the agent's customization directory]
--   **Proposed Use Case:** [Primary action-value trigger for the agent workspace]
+## 3. New & Important vs. Already Exists
+- **Already Covered:** [Existing workspace/global skills and overlapping coverage]
+- **New & Important:** [Net-new headings, checklists, or domains not yet in vault]
+
+## 4. Moving Forward & Recommendation
+- **Options:** [Selective import vs. Deep Merge vs. Skip/Purge]
+- **Recommended Approach:** [Chosen path and concrete next command]
 ```
 
-### Option B: Detailed Version (Triggered on 'detailed analysis' or large repos)
+### Detailed Extension (for large repos)
+When asked for a detailed architecture breakdown, append:
+- **Architecture & Data Flow:** Entry points, module relationships, and runtime flow.
+- **Implementation Roadmap:** Setup/validation -> `execution/` script integration -> automated testing.
+- **Risks & Limitations:** Licensing, rate limits, platform assumptions, and maintenance burden.
 
-Add the following sections after Section 3:
+## 2. Execution SOP (Deterministic Pipeline)
 
-```markdown
-## 4. Architecture & Data Flow
-[Explain the directory structure, main entry points, module relationships, and execution timeline.]
-
-## 5. Implementation Roadmap
--   **Phase 1 (Setup & Validation):** First steps to run tests locally.
--   **Phase 2 (Porting / Integration):** How to package the code as executable scripts in `execution/`.
--   **Phase 3 (Testing & Automation):** Diagnostic integration.
-
-## 6. Risks & Limitations
--   [API rate limits, licensing boundaries, platform locks, or security considerations.]
-```
-
-## 2. Step-by-Step Workflow
-
-1. **Locate Target Code**: If target repository is cloneable, clone it to `.tmp/repo-analysis-target/` to analyze contents locally.
-2. **Scan Codebase**: Parse top-level directories, look for configuration files (e.g. `package.json`, `requirements.txt`, `Cargo.toml`), and inspect setup/installation docs.
-3. **Formulate Feasibility**: Evaluate setup complexity, runtimes, and platform compatibility (specifically native Windows Command Prompt/PowerShell feasibility vs. bash/WSL).
-4. **Skills Matching**: Compare the codebase's main utility with skills registered in `skills/skills.json` and standard plugin folders to find overlaps.
-5. **Write Report**: Generate the markdown report to the workspace root or requested output path. Clean up any temporary clones.
+- **Step 1: Stage & Preflight (`--analyze`)**: Run `python execution/import_git_skill.py "<URL>" --analyze` to clone into `.tmp/git_imports/`, inspect dependencies, run the static security scan, and copy candidate skills into `.tmp/staging/git_imports/<staging_id>/` without modifying `skills/`.
+- **Step 2: Overlap Sweep Across All Roots + Vector Memory**: Run `python execution/skill_overlap.py --query "<summary>" --name "<candidate>" --top 5 --json` to score overlaps against every indexed local root and `openmemory.db` instead of relying only on `skills/skills.json`.
+- **Step 3: Review Net-New Concepts & Approval Gate**: Present findings (including `SKIP | MERGE | IMPORT_NEW` recommendation and net-new headings) to the user before mutating production files.
+- **Step 4: Apply Safely From Staging**: After approval, execute `python execution/import_git_skill.py --apply --staging-id <id> --mode <import_new|merge|skip> [--merge-target <name>]` so merges weave only net-new sections cleanly.
+- **Step 5: Lock, Embed & Graph Sync**: Confirm 100/100 skill audit compliance, update `skills-lock.json` SHA-256 baseline, run `python execution/embed_local_skills.py`, and run `graphify update .` when code files changed.

@@ -38,3 +38,6 @@ openwiki
 *.wav
 references/
 
+# Local native binaries downloaded at runtime
+.agent/skills/impeccable/scripts/bin/
+

@@ -216,3 +216,11 @@ Common patterns to watch for:
 Unfinishedness is a tool, not a virtue.
 
 Use this skill to test whether the design leaves players with compelling momentum or just a backpack full of psychological clutter.
+
+## Product UX Open-Loop & Interruption Recovery Rules (Merged from Owl-Listener/designer-skills)
+
+For non-game product flows (onboarding, forms, drafts, checkout recovery), enforce three operational constraints:
+
+1. **Auto-save before progress cues**: Persist partial state automatically before signaling incompletion (`"60% done"` or draft badges only work if resumption restores exact mental context).
+2. **Deep-link resume**: Re-entry prompts (unsaved drafts, abandoned steps) must land at the exact uncompleted step rather than a generic home screen.
+3. **Cap concurrent loops at 1–2**: Surface at most one or two genuine unfinished items; never show progress bars on tasks lacking a clear completion route.

@@ -201,3 +201,15 @@ Common patterns to watch for:
 The experience players remember is often not the one designers think they shipped.
 
 Use this skill to identify which moments actually own the memory and whether that memory helps or hurts the design.
+
+## Product UX & Duration Neglect Reference (Merged from Owl-Listener/designer-skills)
+
+Apply Peak-End beyond game loops to web/app workflows where **duration neglect** causes a slow flow with a smooth resolution to outscore a faster flow with an unclear exit:
+
+| Product Flow | Peak to Design | End to Design |
+|---|---|---|
+| Checkout | Order confirmed — named, visual, immediate reassurance | Warm confirmation with clear next steps |
+| Onboarding | First meaningful user output delivered | Saved-state view proving work is preserved |
+| Signup | First high-value landing inside product | Dashboard showing immediate utility |
+| Complex data workflows | Completion of hardest required step | Unambiguous summary of what saved |
+| Error recovery | The fix moment (turns unavoidable spike into positive recovery peak) | Explicit confirmation issue is resolved |

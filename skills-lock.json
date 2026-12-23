@@ -81,6 +81,279 @@
       "sourceType": "github",
       "computedHash": "93ef93dddaa461f5a14444e4946c6e4fb2f6475e83d83aa56c2c75171f07812c",
       "approved_at": "2026-06-20T12:47:36"
+    },
+    "offensive-ai-security": {
+      "source": "https://github.com/SnailSploit/Claude-Red",
+      "sourceType": "github",
+      "skillPath": "skills/offensive-ai-security/SKILL.md",
+      "computedHash": "10ced16f7f53198c821932991c2da4f8645b238ba295334e16902f64b89a3c46",
+      "approved_at": "2026-12-22T17:15:14"
+    },
+    "offensive-cicd-pipeline": {
+      "source": "https://github.com/SnailSploit/Claude-Red",
+      "sourceType": "github",
+      "skillPath": "skills/offensive-cicd-pipeline/SKILL.md",
+      "computedHash": "4eddeeffa6bae4922c1688f2ee97bb2d5859c3fa1fe0606930f493732793fd0d",
+      "approved_at": "2026-12-22T17:15:14"
+    },
+    "offensive-cloud": {
+      "source": "https://github.com/SnailSploit/Claude-Red",
+      "sourceType": "github",
+      "skillPath": "skills/offensive-cloud/SKILL.md",
+      "computedHash": "9eca0e8c95398ba2bbaa255a562eae79f09ac0d304e92b9871ad0b4ca18cadb4",
+      "approved_at": "2026-12-22T17:15:14"
+    },
+    "offensive-api-abuse": {
+      "source": "https://github.com/SnailSploit/Claude-Red",
+      "sourceType": "github",
+      "skillPath": "skills/offensive-api-abuse/SKILL.md",
+      "computedHash": "e7b2cec6eed8e902897f90a482ff4f8f1455d5563cfd2b71f51b0bb32e9818dc",
+      "approved_at": "2026-12-22T17:15:14"
+    },
+    "design-system": {
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github",
+      "skillPath": "skills/design-system/SKILL.md",
+      "computedHash": "b335d0e957a8241c28e5c2a6c3341fbedd6252a0f5356ccbb52e1ec84db3a00d",
+      "approved_at": "2026-12-22T17:47:00"
+    },
+    "android-design-guidelines": {
+      "source": "https://github.com/ehmo/platform-design-skills",
+      "sourceType": "github",
+      "skillPath": "skills/android-design-guidelines/SKILL.md",
+      "computedHash": "63bc6501c88679d8de0c17ae95b940cea94c517b5be0b9d555c3dc131714520c",
+      "approved_at": "2026-12-22T18:47:21"
+    },
+    "ios-design-guidelines": {
+      "source": "https://github.com/ehmo/platform-design-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ios-design-guidelines/SKILL.md",
+      "computedHash": "ef31e93ca4d33bf74b333237f3a73bfbcf16ca262298daa2573930025b00efa3",
+      "approved_at": "2026-12-22T18:47:20"
+    },
+    "nothing-design": {
+      "source": "https://github.com/dominikmartn/nothing-design-skill",
+      "sourceType": "github",
+      "skillPath": "skills/nothing-design/SKILL.md",
+      "computedHash": "23f7a7f49f687f5c39df9c2394b26ca1d22887ad09c853429503fd4c29415b85",
+      "approved_at": "2026-12-22T18:04:21"
+    },
+    "logo-design": {
+      "source": "https://github.com/kaankiziltug/logo-design-skill",
+      "sourceType": "github",
+      "skillPath": "skills/logo-design/SKILL.md",
+      "computedHash": "e78ba6a5cf33757f2fdadd0426fa6c235c607b8c9dbbb9123fe5395651d97d4b",
+      "approved_at": "2026-12-22T18:07:50"
+    },
+    "impeccable": {
+      "source": "https://github.com/pbakaus/impeccable",
+      "sourceType": "github",
+      "skillPath": ".agent/skills/impeccable/SKILL.md",
+      "computedHash": "50879673f37ff27c5f18dad85027932d5dc57f5487ab118d77a4c2f85fd4ad24",
+      "approved_at": "2026-12-22T18:11:08"
+    },
+    "seo-aeo-geo": {
+      "source": "https://github.com/rampstackco/claude-skills",
+      "sourceType": "github",
+      "skillPath": "skills/seo-aeo-geo/SKILL.md",
+      "computedHash": "813fb96dafaba986eaf1d564b6c0194e58f7161181f802406165d0f7d68c8d56",
+      "approved_at": "2026-12-22T18:33:05"
+    },
+    "backup-and-disaster-recovery": {
+      "source": "https://github.com/rampstackco/claude-skills",
+      "sourceType": "github",
+      "skillPath": "skills/backup-and-disaster-recovery/SKILL.md",
+      "computedHash": "ac0e58600d3332a87b64d06f91f13385eb74a599242a2c3634517479dff5dbd9",
+      "approved_at": "2026-12-22T18:33:05"
+    },
+    "feature-flagging": {
+      "source": "https://github.com/rampstackco/claude-skills",
+      "sourceType": "github",
+      "skillPath": "skills/feature-flagging/SKILL.md",
+      "computedHash": "597cb210221fb090a77eb207ac4212caa57b96d58051b9fe31049aed6bb24f11",
+      "approved_at": "2026-12-22T18:33:05"
+    },
+    "analytics-strategy": {
+      "source": "https://github.com/rampstackco/claude-skills",
+      "sourceType": "github",
+      "skillPath": "skills/analytics-strategy/SKILL.md",
+      "computedHash": "b2ff85444d7abcf38354a30a98f127ef4be1093797152cfd39ae7f28e68a9245",
+      "approved_at": "2026-12-22T18:35:24"
+    },
+    "flow-test": {
+      "source": "https://github.com/Trystan-SA/product-engineer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/flow-test/SKILL.md",
+      "computedHash": "8ca5e89ec93ccc5f990eb8d5ccc38948765daf1862ae746e668319c98a2e9419",
+      "approved_at": "2026-12-22T18:35:24"
+    },
+    "happy-path-audit": {
+      "source": "https://github.com/Trystan-SA/product-engineer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/happy-path-audit/SKILL.md",
+      "computedHash": "d8fe54c0bf901608ee7207010e6580ea6eb861b3122fc7fb25210c7fd0097769",
+      "approved_at": "2026-12-22T18:35:24"
+    },
+    "unhappy-paths": {
+      "source": "https://github.com/Trystan-SA/product-engineer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/unhappy-paths/SKILL.md",
+      "computedHash": "c68510739c68e303a247abfab88f31deb4b3f45651532c66de3d792277af0add",
+      "approved_at": "2026-12-22T18:35:24"
+    },
+    "experiment-readout": {
+      "source": "https://github.com/Trystan-SA/product-engineer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/experiment-readout/SKILL.md",
+      "computedHash": "a5a18dd8635fe75adf71b8eb2284dd00724eb5bcc20c39f321760854d4a904ca",
+      "approved_at": "2026-12-22T18:35:24"
+    },
+    "beautiful-article": {
+      "source": "https://github.com/ConardLi/garden-skills",
+      "sourceType": "github",
+      "skillPath": "skills/beautiful-article/SKILL.md",
+      "computedHash": "8303b1ae3cb46dcae3f776dcacbd1f4bdf6c02926552e1859d4d814892a81ac3",
+      "approved_at": "2026-12-22T18:38:13"
+    },
+    "figure-studio": {
+      "source": "https://github.com/ConardLi/garden-skills",
+      "sourceType": "github",
+      "skillPath": "skills/figure-studio/SKILL.md",
+      "computedHash": "6837a88292e9374f6d755e34fd8f8e0663c59ddbfb4a929579b8d2427c11da05",
+      "approved_at": "2026-12-22T18:38:14"
+    },
+    "gpt-image-2": {
+      "source": "https://github.com/ConardLi/garden-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gpt-image-2/SKILL.md",
+      "computedHash": "345ea63093c1b428e90771e66ada02a25260eec3baada211835cf49a24c2a5be",
+      "approved_at": "2026-12-22T18:38:14"
+    },
+    "kb-retriever": {
+      "source": "https://github.com/ConardLi/garden-skills",
+      "sourceType": "github",
+      "skillPath": "skills/kb-retriever/SKILL.md",
+      "computedHash": "b9ab66142c15bf33955fec4f0cac50b6e9268de753ba86630bcef174c7388479",
+      "approved_at": "2026-12-22T18:38:14"
+    },
+    "motion-showreel": {
+      "source": "https://github.com/ConardLi/garden-skills",
+      "sourceType": "github",
+      "skillPath": "skills/motion-showreel/SKILL.md",
+      "computedHash": "e3917eb93d3b993561d82259b8971756e1669e41ebcb3d32290a1661ff1a3f6e",
+      "approved_at": "2026-12-22T18:38:14"
+    },
+    "sound-studio": {
+      "source": "https://github.com/ConardLi/garden-skills",
+      "sourceType": "github",
+      "skillPath": "skills/sound-studio/SKILL.md",
+      "computedHash": "58dc615b38b3e2f68d654bb5d567367d5b7a1a35235880a8d55c11fbb036455c",
+      "approved_at": "2026-12-22T18:38:15"
+    },
+    "web-design-engineer": {
+      "source": "https://github.com/ConardLi/garden-skills",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-engineer/SKILL.md",
+      "computedHash": "92ee8ff732eb1915280e062e5d290ca279006a6954e032db0970329726a1b715",
+      "approved_at": "2026-12-22T18:38:15"
+    },
+    "web-video-presentation": {
+      "source": "https://github.com/ConardLi/garden-skills",
+      "sourceType": "github",
+      "skillPath": "skills/web-video-presentation/SKILL.md",
+      "computedHash": "27af19f203ca3fa67fcf5c87645b6be037bc25c30b14e964e745f1a8153a7ae4",
+      "approved_at": "2026-12-22T18:38:15"
+    },
+    "behavioural-analytics": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/behavioural-analytics/SKILL.md",
+      "computedHash": "43749e8c5956100058f9946d6ee3de3644ad35e2e6309e3025f3c769167adab3",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "qual-quant-triangulation": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/qual-quant-triangulation/SKILL.md",
+      "computedHash": "40524c61f891fdbba2c636e96be1990ac1ed30261040126d758866b2a869cffc",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "jakobs-law": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/jakobs-law/SKILL.md",
+      "computedHash": "dd8ef9da14f0e48dded03f068f6faecf8da668048873c8a38ef8cc04cee49648",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "serial-position-effect": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/serial-position-effect/SKILL.md",
+      "computedHash": "05e4cf72d18feede37113df23e805741f69b0fedee9521693ef4ebdaef5d7d95",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "teslers-law": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/teslers-law/SKILL.md",
+      "computedHash": "6b215b31fb9f47acd4fa8d352eac0a27baf6ee0e723676b8cf4b535b35c91d5d",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "concept-selection": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/concept-selection/SKILL.md",
+      "computedHash": "ed1fabc72da98ec2afbe41698328687cbdc5edefa9385c93a0b319ee301de1ca",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "parallel-concepts": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/parallel-concepts/SKILL.md",
+      "computedHash": "9ece5b12434e9ca4cf6c4b774ac523b5ec4fe914d27d378cd5d0da0dd1bd4fb9",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "law-of-closure": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/law-of-closure/SKILL.md",
+      "computedHash": "d3a19f0efd14c8bcfa433aecc9b32fa68257f52cbb4d1198f9215777845184f5",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "law-of-continuity": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/law-of-continuity/SKILL.md",
+      "computedHash": "de6f5bca04b314de5fc3832521a26658680ab8d9d893384ed18326a0c5a501e7",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "law-of-figure-ground": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/law-of-figure-ground/SKILL.md",
+      "computedHash": "5604df78e5398d8fe6b61789834a2bf5d0ab67cf6b3c1dd6b0d0762ec3fb5d04",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "law-of-similarity": {
+      "source": "https://github.com/Owl-Listener/designer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/law-of-similarity/SKILL.md",
+      "computedHash": "f11ce24578133ed923aa6b64195153a37b50903ba9be678a7b3e8aa3861a324e",
+      "approved_at": "2026-12-22T18:47:19"
+    },
+    "agents-md-sync": {
+      "source": "https://github.com/Signet-AI/signetai",
+      "sourceType": "github",
+      "skillPath": "skills/agents-md-sync/SKILL.md",
+      "computedHash": "3c48958f801ee904ca6e1bf6716388b57e773271958bdb632921bc0e78dce16a",
+      "approved_at": "2026-12-23T17:46:53"
+    },
+    "claude-reflect": {
+      "source": "https://github.com/BayramAnnakov/claude-reflect",
+      "sourceType": "github",
+      "skillPath": "skills/claude-reflect/SKILL.md",
+      "computedHash": "dd39633b39959b222dd523c945d9cc9c787783dc024f0e5e138e71e48604210c",
+      "approved_at": "2026-12-23T17:09:01"
     }
   }
 }

@@ -84,6 +84,17 @@ def init_db(db_path: Optional[str] = None) -> str:
                 ("v2_telemetry_columns", time.time()),
             )
 
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS rate_cards (
+                provider TEXT NOT NULL,
+                model TEXT NOT NULL,
+                input_per_1m_usd REAL NOT NULL,
+                output_per_1m_usd REAL NOT NULL,
+                source_note TEXT,
+                updated_at REAL NOT NULL,
+                PRIMARY KEY (provider, model)
+            )
+        """)
         cur.execute("CREATE INDEX IF NOT EXISTS idx_token_usage_ts ON token_usage(timestamp)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_token_usage_model ON token_usage(model)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_token_usage_mission ON token_usage(mission_id)")
@@ -92,6 +103,52 @@ def init_db(db_path: Optional[str] = None) -> str:
     finally:
         conn.close()
     return path
+
+
+def set_rate_card(
+    provider: str,
+    model: str,
+    input_per_1m_usd: float,
+    output_per_1m_usd: float,
+    source_note: Optional[str] = None,
+    db_path: Optional[str] = None,
+) -> Dict[str, Any]:
+    path = init_db(db_path)
+    now = time.time()
+    conn = sqlite3.connect(path)
+    try:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO rate_cards (provider, model, input_per_1m_usd, output_per_1m_usd, source_note, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (provider.lower(), model, float(input_per_1m_usd), float(output_per_1m_usd), source_note, now),
+        )
+        conn.commit()
+        return {
+            "provider": provider.lower(),
+            "model": model,
+            "input_per_1m_usd": float(input_per_1m_usd),
+            "output_per_1m_usd": float(output_per_1m_usd),
+            "source_note": source_note,
+        }
+    finally:
+        conn.close()
+
+
+def _load_rate_cards(conn: sqlite3.Connection) -> Dict[tuple, Dict[str, Any]]:
+    try:
+        cur = conn.execute("SELECT provider, model, input_per_1m_usd, output_per_1m_usd, source_note FROM rate_cards")
+        return {
+            (str(r["provider"]).lower(), str(r["model"])): {
+                "input_per_1m_usd": float(r["input_per_1m_usd"]),
+                "output_per_1m_usd": float(r["output_per_1m_usd"]),
+                "source_note": r["source_note"],
+            }
+            for r in cur.fetchall()
+        }
+    except sqlite3.OperationalError:
+        return {}
 
 
 def log_tokens(
@@ -325,13 +382,27 @@ def query_token_telemetry(
             """,
             params,
         )
+        rate_map = _load_rate_cards(conn)
         by_model = []
+        any_priced = False
+        total_cost_usd = 0.0
         for row in cur.fetchall():
             d = dict(row)
             countable_execs = int(d["executions"] or 0) - int(d["unavailable_records"] or 0)
             d["avg_tokens_per_execution"] = (
                 round(d["total_tokens"] / countable_execs, 1) if countable_execs > 0 else None
             )
+            prov_key = str(d.get("provider") or "").lower()
+            rc = rate_map.get((prov_key, d["model"]))
+            if rc and countable_execs > 0:
+                cost = (d["prompt_tokens"] / 1_000_000.0) * rc["input_per_1m_usd"] + (
+                    d["completion_tokens"] / 1_000_000.0
+                ) * rc["output_per_1m_usd"]
+                d["cost_usd"] = round(cost, 6)
+                any_priced = True
+                total_cost_usd += cost
+            else:
+                d["cost_usd"] = None
             by_model.append(d)
 
         cur.execute(
@@ -406,8 +477,14 @@ def query_token_telemetry(
             "recent": recent,
             "today_models": today_telemetry,
             "cost_tracking": {
-                "available": False,
-                "reason": "Provider billing rate cards not configured; dollar cost is not invented from token counts.",
+                "available": len(rate_map) > 0 and any_priced,
+                "configured_rate_cards": len(rate_map),
+                "total_cost_usd": round(total_cost_usd, 6) if any_priced else None,
+                "reason": (
+                    f"{len(rate_map)} provider rate card(s) configured"
+                    if len(rate_map) > 0
+                    else "Provider billing rate cards not configured; dollar cost is not invented from token counts."
+                ),
             },
         }
     finally:
@@ -449,12 +526,16 @@ if __name__ == "__main__":
     parser.add_argument("--model", default=None)
     parser.add_argument("--mission", default=None)
     parser.add_argument("--include-mock", action="store_true")
+    parser.add_argument("--set-rate", nargs=4, metavar=("PROVIDER", "MODEL", "IN_PER_1M", "OUT_PER_1M"))
     parser.add_argument("--db", default=None)
     args = parser.parse_args()
 
     db = init_db(args.db)
 
-    if args.telemetry:
+    if args.set_rate:
+        prov, mod, in_rate, out_rate = args.set_rate
+        print(json.dumps(set_rate_card(prov, mod, float(in_rate), float(out_rate), source_note="cli", db_path=db)))
+    elif args.telemetry:
         print(
             json.dumps(
                 query_token_telemetry(

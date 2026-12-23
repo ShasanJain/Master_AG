@@ -1,47 +1,59 @@
-# Repo Analysis Workflow
+# Repo Analysis & Git Skill Ingestion Workflow
 
-**Trigger:** When a user attaches or links a new GitHub repository and requests integration or analysis.
+**Trigger:** When a user links or pastes a GitHub/GitLab repository URL and requests analysis or skill integration.
 
-## Phase 1: Ingestion
-1. **Clone to Scratchpad**: Never clone directly into the production source. Use the `run_command` tool to execute `git clone <URL> .tmp/<repo-name>`.
-2. **Initial Scan**: Use `list_dir` to view the repository structure.
+## Phase 1: Deterministic Ingestion & Security Preflight
 
-## Phase 2: Core Analysis
-Use `view_file` to read the `README.md`, `package.json`, `pyproject.toml`, or `requirements.txt`.
-Answer the following questions:
-1. **Purpose**: What does this repository do? What problem does it solve?
-2. **Requirements**: What are the OS, Hardware (GPU/CPU), and Software dependencies?
-3. **Compatibility**: Does this run natively on the current host OS (e.g., Windows)? Does it require Linux, Docker, or heavy GPU compute that is not locally available?
+1. **Never clone directly into `skills/`.** Run the deterministic Layer-3 analyzer so the repo clones into `.tmp/git_imports/` and copies candidate skills into `.tmp/staging/git_imports/<staging_id>/`:
+   ```bash
+   python execution/import_git_skill.py "<URL>" --analyze
+   ```
+2. This single pass automatically extracts:
+   - Manifest & dependency inventory (`README.md`, `package.json`, `requirements.txt`, `pyproject.toml`).
+   - Native Windows compatibility assessment (`windows_compatible`, `portability_notes`).
+   - Static security scan (`security_warnings` for shell pipes, destructive deletes, `eval`/`exec`, or hardcoded secrets).
 
-## Phase 3: Skill Integration Strategy
-Review the current `skills/` folder to determine the integration path.
-1. **Compare**: Do we already have a skill that does something similar?
-2. **Append vs. Create**: 
-   - If the repository provides an incremental enhancement to an existing capability, **Append** it to the existing skill.
-   - If it provides a wholly new capability (e.g., video rendering when we only have audio), **Create** a new skill.
+## Phase 2: Multi-Root Overlap & Semantic Matching
 
-## Phase 4: Reporting
-Create a markdown Artifact (`repo_analysis_<name>.md`) presenting the findings to the user. Use the following format:
-```markdown
-# Repository Analysis: [Repo Name]
+Do NOT rely solely on `skills/skills.json`. Run overlap detection across **all 4 skill roots** (`skills/`, `.agent/skills/`, `.agents/skills/`, `~/.gemini/skills/`) **plus `openmemory.db`**:
 
-## 1. What it does
-[Summary of purpose and capabilities]
-
-## 2. Compatibility & Resources
-- **OS/Hardware:** [Requirements]
-- **Feasibility:** [Can we run this right now? Why or why not?]
-
-## 3. Skills Integration
-- **Existing Skills:** [Comparison to current capabilities]
-- **Recommendation:** [Create NEW skill vs. Append to EXISTING skill]
-- **Proposed Use Case:** [How it fits into the broader system]
+```bash
+python execution/skill_overlap.py --query "<purpose + description>" --name "<candidate>" --top 5 --json
 ```
-Do NOT proceed with actual code integration until the user explicitly approves the analysis artifact.
 
-## Phase 5: Meticulous Merge Protocol
-Once the user approves the merge:
-1. **Never do a lazy copy/overwrite.** Changes are made rarely but used regularly, so structural integrity is paramount.
-2. **Stage the files:** Copy all incoming skills/files to a temporary `staging/` directory first.
-3. **Deep Merge:** Load the staged file alongside the existing skill file. Manually read both, extract *only* the net-new concepts from the incoming file, and weave them carefully and seamlessly into the existing documentation.
-4. **Generalize:** When creating new skills, rewrite their prompts to expand their scope beyond the original repository's narrow use-case, empowering them as system-wide primitives.
+Evaluate the returned `similarity`, `match_type`, and `net_new_sections`:
+
+- **`SKIP` (`EXACT_MATCH` / >=85%):** Already covered in vault; avoid duplicate bloat.
+- **`MERGE` (`NAME_COLLISION` / `HIGH_OVERLAP` >=50%):** Incremental enhancement to an existing workspace skill.
+- **`IMPORT_NEW` (<50%):** Distinct capability not yet covered.
+
+## Phase 3: Reporting & Human Approval Gate
+
+Present a concise **5-Part Evaluation Brief** to the user (or save as `repo_analysis_<name>.md`, or review in `/skills` -> **Import External Skill**):
+
+1. **What it is similar to:** Top overlapping skills across `skills/`, `.agent/skills/`, `.agents/skills/`, `~/.gemini/skills/`, and `openmemory.db`.
+2. **Task it achieves:** Core capabilities, workflows, and deliverables of the repo/skill.
+3. **New & important vs. already exists:** Explicit split between redundant domains vs. genuinely net-new techniques, scripts, or headings (plus host OS/AV or security flags).
+4. **Different approaches moving forward:** `IMPORT_NEW` (full or selective), `MERGE` (net-new sections into existing skills), or `SKIP` (purge staging).
+5. **Recommended approach:** Clear recommendation with a brief rationale explaining the logic behind it (weighing overlap, utility gain vs. workspace/memory bloat, and platform fit) plus a **Value Rating (`X/10`)** per option (`0–2/10` for duplicates/already integrated, `3–6/10` for selective merges/niche utility, `7–10/10` for high-impact net-new gaps).
+
+Do NOT mutate `skills/` or merge code until the user explicitly chooses `IMPORT_NEW`, `MERGE`, or `SKIP`.
+
+## Phase 4: Meticulous Merge & Lock Sync
+
+1. **Apply from staging (no lazy overwrites):**
+   - For **New Skill:**
+     ```bash
+     python execution/import_git_skill.py --apply --staging-id <id> --mode import_new
+     ```
+   - For **Deep Merge (extracts ONLY net-new headings/bullets into existing workspace skill and keeps non-colliding helpers):**
+     ```bash
+     python execution/import_git_skill.py --apply --staging-id <id> --mode merge --merge-target <existing-skill>
+     ```
+   - For **Cancel / Duplicate:**
+     ```bash
+     python execution/import_git_skill.py --apply --staging-id <id> --mode skip
+     ```
+2. **Post-Merge Sync:** Ensure `100/100` audit score via `execution/skill_audit.py`, SHA-256 baseline lock in `skills-lock.json`, vector re-embedding via `python execution/embed_local_skills.py`, and knowledge-graph refresh via `graphify update .`.
+3. **Every-3-Skills Functional Diagnostic Gate:** After every ~3 added/upgraded skills, run functional smoke tests on newly added scripts (where executable) + `python execution/skills_lock_verify.py` + `python execution/db_health.py` + `python -m unittest discover -s execution -p "test_*.py"`.
+

@@ -33,8 +33,25 @@ for _proxy_var in ("NO_PROXY", "no_proxy"):
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(message)s')
 
+def _patch_httpx_timeout():
+    """Raise OpenMemory's default 5s Ollama httpx timeout to prevent cold-load ReadTimeouts."""
+    try:
+        import httpx
+        if not getattr(httpx.AsyncClient.__init__, "_jack_patched", False):
+            _orig_init = httpx.AsyncClient.__init__
+            def _patched_init(self, *args, **kwargs):
+                if kwargs.get("timeout") is None:
+                    kwargs["timeout"] = httpx.Timeout(30.0, connect=5.0)
+                return _orig_init(self, *args, **kwargs)
+            _patched_init._jack_patched = True
+            httpx.AsyncClient.__init__ = _patched_init
+    except Exception:
+        pass
+
+
 def get_memory():
     """Initialize OpenMemory client."""
+    _patch_httpx_timeout()
     from openmemory.client import Memory
     return Memory()
 
@@ -101,11 +118,87 @@ async def list_memories(user_id: str = "jack"):
     results = await mem.search("*", user_id=user_id, limit=100)
     return results
 
+def _lexical_fallback_search(query: str, user_id: str = "jack", limit: int = 100):
+    """Keyword scoring fallback over openmemory.db when Ollama embeddings are unavailable."""
+    import sqlite3
+    if not os.path.exists(DB_PATH):
+        return []
+    terms = [t.strip().lower() for t in query.split() if len(t.strip()) >= 2]
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT id, content, primary_sector, meta FROM memories WHERE user_id = ? LIMIT 3000",
+            (user_id,),
+        )
+        scored = []
+        for mid, content, sector, meta_raw in cur.fetchall():
+            hay_content = (content or "").lower()
+            hay_meta = (meta_raw or "").lower()
+            if not terms:
+                score = 1
+            else:
+                score = sum((2 if t in hay_meta else 0) + (1 if t in hay_content else 0) for t in terms)
+            if score > 0:
+                try:
+                    meta = json.loads(meta_raw) if meta_raw else {}
+                except Exception:
+                    meta = {}
+                if "sector" not in meta and sector:
+                    meta["sector"] = sector
+                dist = round(max(0.05, 1.0 - min(0.95, score / max(1, len(terms) * 3))), 4)
+                scored.append((score, {"id": mid, "content": content, "meta": meta, "metadata": meta, "distance": dist}))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [item for _, item in scored[:limit]]
+    finally:
+        conn.close()
+
+
 async def recall_memory(query: str, user_id: str = "jack", limit: int = 100):
-    """Semantic search for memories."""
+    """Semantic search with retry on cold timeout and lexical SQLite fallback."""
     mem = get_memory()
-    results = await mem.search(query, user_id=user_id, limit=limit)
-    return results
+    for attempt in range(2):
+        try:
+            return await mem.search(query, user_id=user_id, limit=limit)
+        except Exception as exc:
+            if attempt == 0 and "timeout" in type(exc).__name__.lower():
+                continue
+            logging.warning(f"Semantic search unavailable ({type(exc).__name__}); falling back to SQLite lexical index.")
+            return _lexical_fallback_search(query, user_id=user_id, limit=limit)
+    return _lexical_fallback_search(query, user_id=user_id, limit=limit)
+
+
+def dedupe_memories(apply: bool = False, user_id: str = "jack"):
+    """Identify or remove exact duplicate memory content rows in openmemory.db."""
+    import sqlite3
+    import hashlib
+    if not os.path.exists(DB_PATH):
+        return {"error": "openmemory.db missing", "duplicates": 0, "removed": 0}
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        cur = conn.cursor()
+        rows = cur.execute(
+            "SELECT id, content, created_at FROM memories WHERE user_id = ? ORDER BY created_at DESC, rowid DESC",
+            (user_id,),
+        ).fetchall()
+        seen = {}
+        dup_ids = []
+        for mid, content, _ in rows:
+            digest = hashlib.sha256((content or "").strip().encode("utf-8")).hexdigest()
+            if digest in seen:
+                dup_ids.append(mid)
+            else:
+                seen[digest] = mid
+        removed = 0
+        if apply and dup_ids:
+            placeholders = ",".join("?" * len(dup_ids))
+            cur.execute(f"DELETE FROM vectors WHERE id IN ({placeholders})", dup_ids)
+            cur.execute(f"DELETE FROM memories WHERE id IN ({placeholders})", dup_ids)
+            conn.commit()
+            removed = len(dup_ids)
+        return {"scanned": len(rows), "unique": len(seen), "duplicates": len(dup_ids), "removed": removed}
+    finally:
+        conn.close()
 
 async def purge_memories(sector: str = None, user_id: str = "jack"):
     """Purge memories. If sector is None, purge all."""
@@ -239,6 +332,9 @@ if __name__ == "__main__":
     p_search = sub.add_parser("search")
     p_search.add_argument("query")
     p_search.add_argument("--limit", type=int, default=100)
+
+    p_dedupe = sub.add_parser("dedupe")
+    p_dedupe.add_argument("--apply", action="store_true")
     
     args = parser.parse_args()
     
@@ -281,3 +377,5 @@ if __name__ == "__main__":
             "content": r.get("content"),
             "metadata": r.get("metadata") or r.get("meta") or {}
         } for r in res]))
+    elif args.command == "dedupe":
+        print(json.dumps(dedupe_memories(apply=args.apply)))

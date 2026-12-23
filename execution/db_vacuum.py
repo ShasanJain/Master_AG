@@ -25,7 +25,7 @@ import time
 import argparse
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DB_PATH  = os.path.join(BASE_DIR, "execution", "openmemory.db")
+DB_PATH  = os.environ.get("JACK_OPENMEMORY_DB", os.path.join(BASE_DIR, "openmemory.db"))
 
 # Size thresholds
 WARN_SIZE_MB   = 50.0   # Warn when DB exceeds this

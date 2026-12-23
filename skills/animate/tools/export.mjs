@@ -187,6 +187,14 @@ if (!flag('no-mux') && !onlyAudio && full) {
   if (r.status !== 0) { console.error('ffmpeg failed'); process.exit(1); }
   console.log('wrote', out);
 
+  // Prune raw PNG frame cache after successful MP4 mux unless --keep-frames is requested
+  if (!flag('keep-frames') && !flag('skip-frames') && fs.existsSync(FR)) {
+    try {
+      fs.rmSync(FR, { recursive: true, force: true });
+      console.log('pruned raw frame cache:', FR);
+    } catch (e) { /* ignore frame cleanup error */ }
+  }
+
   if (meta.narration && meta.narration.length && !flag('no-captions')) {
     const ts = (s) => { const ms = Math.round(s * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
     const srt = meta.narration.map((n, i) => `${i + 1}\n${ts(n.t0)} --> ${ts(n.t1)}\n${n.text}\n`).join('\n');

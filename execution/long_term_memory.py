@@ -27,7 +27,7 @@ import math
 from collections import Counter, defaultdict
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DB_PATH  = os.path.join(BASE_DIR, "execution", "openmemory.db")
+DB_PATH  = os.environ.get("JACK_OPENMEMORY_DB", os.path.join(BASE_DIR, "openmemory.db"))
 DEFER_LOG_PATH = os.path.join(BASE_DIR, "config", "ltm_defer_log.json")
 
 # ── Tunables ────────────────────────────────────────────────────────────────

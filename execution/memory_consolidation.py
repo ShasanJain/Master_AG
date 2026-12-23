@@ -139,11 +139,13 @@ def deduplicate_memories(conn, threshold=3, dry_run=False):
 
                     if not dry_run:
                         cur.execute("DELETE FROM memories WHERE id = ?", (drop["id"],))
-                        # Also clean up vectors table if it exists
-                        try:
-                            cur.execute("DELETE FROM vectors WHERE memory_id = ?", (drop["id"],))
-                        except:
-                            pass
+                        # Also clean up vectors table (column may be 'id' or 'memory_id')
+                        for vec_col in ("id", "memory_id"):
+                            try:
+                                cur.execute(f"DELETE FROM vectors WHERE {vec_col} = ?", (drop["id"],))
+                                break
+                            except sqlite3.OperationalError:
+                                continue
 
                     deleted_ids.add(drop["id"])
                     merged += 1
@@ -170,10 +172,12 @@ def prune_low_salience(conn, floor=0.05, dry_run=False):
         print(f"  [PRUNE] [{sector}] '{content[:50]}...' (salience={salience:.4f})")
         if not dry_run:
             cur.execute("DELETE FROM memories WHERE id = ?", (mem_id,))
-            try:
-                cur.execute("DELETE FROM vectors WHERE memory_id = ?", (mem_id,))
-            except:
-                pass
+            for vec_col in ("id", "memory_id"):
+                try:
+                    cur.execute(f"DELETE FROM vectors WHERE {vec_col} = ?", (mem_id,))
+                    break
+                except sqlite3.OperationalError:
+                    continue
         pruned += 1
 
     if not dry_run:

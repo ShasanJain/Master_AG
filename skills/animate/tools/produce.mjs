@@ -182,11 +182,22 @@ updateExec({
   event_type: 'EXECUTION_COMPLETED',
 });
 
-// Run review.mjs to generate structured report.json and record VALIDATION_PASSED / VALIDATION_FAILED
+// Run review.mjs to generate structured report.json and enforce final QA gate
 const reviewTool = path.join(TOOLS_DIR, 'review.mjs');
 const reviewArgs = [reviewTool, piecePath];
 if (execId) reviewArgs.push('--execution-id', execId);
-spawnSync(process.execPath, reviewArgs, { stdio: 'inherit' });
+const reviewRes = spawnSync(process.execPath, reviewArgs, { stdio: 'inherit' });
+if (reviewRes.status !== 0) {
+  updateExec({
+    status: 'COMPLETED',
+    duration_ms: Date.now() - tStart,
+    validation_status: 'FAIL',
+    error_message: 'review.mjs QA checks failed after render',
+    event_type: 'VALIDATION_FAILED',
+  });
+  console.error('\n[QA GATE REJECTED] review.mjs failed. Inspect review/report.json before handoff.');
+  process.exit(reviewRes.status || 1);
+}
 
 // 6. Automated Key Stills Extraction
 console.log(`\n[Stage 5/6] Extracting Key Stills...`);

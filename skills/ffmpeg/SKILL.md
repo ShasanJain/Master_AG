@@ -392,6 +392,26 @@ echo "Exported:"
 ls -lh out/video-*.mp4
 ```
 
+## Dual-Video Split-Screen Stacking (Merged from Geeoon/ffmpeg-tiktok-formatter)
+
+For top/bottom (`vstack`) or side-by-side (`hstack`) Shorts/TikTok formatting where a secondary filler clip auto-loops silently to match primary duration while preserving primary audio and subtitles, run `execution/dual_stack_video.py`:
+
+```bash
+# Vertical 1080x1920 stack with auto faster-whisper subtitles and +120px primary bias
+python execution/dual_stack_video.py primary.mp4 secondary.mp4 --output out.mp4 -a -o 120 --max_words 5
+
+# Swapped layout (secondary on top) with existing .srt subtitles
+python execution/dual_stack_video.py primary.mp4 secondary.mp4 --output out.mp4 -s -l subs.srt
+```
+
+Direct FFmpeg filter template (even-dimension cover crop + secondary loop):
+
+```bash
+ffmpeg -y -i primary.mp4 -stream_loop -1 -i secondary.mp4 \
+  -filter_complex "[0:v]fps=30,scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960,setsar=1[pri];[1:v]fps=30,scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960,setsar=1[sec];[pri][sec]vstack=inputs=2[v]" \
+  -map "[v]" -map 0:a? -t <primary_duration_s> -c:v libx264 -b:v 2M -preset medium -c:a aac -b:a 192k -pix_fmt yuv420p -movflags +faststart out.mp4
+```
+
 ## Error Handling
 
 Common errors and fixes when processing video:

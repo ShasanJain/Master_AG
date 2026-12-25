@@ -347,6 +347,29 @@ def get_health_telemetry() -> Dict[str, Any]:
         "remediation": "None required." if skill_dir_count > 0 else "Restore workspace skills/ directory.",
     })
 
+    try:
+        from root_budget_check import check_root_budget
+        rb = check_root_budget(base_dir=BASE_DIR)
+        checks.append({
+            "id": "root_instruction_budget",
+            "name": "Always-Loaded Root Token Budget",
+            "category": "Efficiency",
+            "status": "OK" if rb["status"] == "ok" else "WARN",
+            "last_checked": checked_iso,
+            "details": f"{rb['combined_words']}/{rb['max_combined_words']} words, duplicates={len(rb['duplicates'])}, dead_paths={len(rb['dead_paths'])}",
+            "remediation": "None required." if rb["status"] == "ok" else "; ".join(rb["violations"][:3]),
+        })
+    except Exception as exc:
+        checks.append({
+            "id": "root_instruction_budget",
+            "name": "Always-Loaded Root Token Budget",
+            "category": "Efficiency",
+            "status": "UNAVAILABLE",
+            "last_checked": checked_iso,
+            "details": f"root_budget_check unavailable: {exc}",
+            "remediation": "Ensure execution/root_budget_check.py is present.",
+        })
+
     lock_sum = lock_result.get("summary") or {}
     if lock_result.get("status") == "ok":
         lock_status = "OK"

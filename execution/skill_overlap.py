@@ -213,28 +213,30 @@ def scan_all_skill_roots(roots: list[tuple[str, str]] | None = None) -> list[dic
 
 
 def _get_query_embedding(text: str) -> np.ndarray | None:
-    """Embed query text once via local Ollama; returns L2-normalized float32 vector or None on failure."""
+    """Embed query text once via local Ollama; retries once cleanly if VRAM swaps models."""
     snippet = (text or "").strip()[:3000]
     if not snippet:
         return None
-    try:
-        resp = _HTTP_SESSION.post(
-            OLLAMA_EMBED_URL,
-            json={"model": EMBED_MODEL, "prompt": snippet},
-            timeout=2.5,
-        )
-        if not resp.ok:
-            return None
-        emb = resp.json().get("embedding")
-        if not emb:
-            return None
-        arr = np.asarray(emb, dtype=np.float32)
-        norm = float(np.linalg.norm(arr))
-        if norm <= 0.0:
-            return None
-        return arr / norm
-    except Exception:
-        return None
+    for timeout_s in (4.5, 8.0):
+        try:
+            resp = _HTTP_SESSION.post(
+                OLLAMA_EMBED_URL,
+                json={"model": EMBED_MODEL, "prompt": snippet},
+                timeout=timeout_s,
+            )
+            if not resp.ok:
+                continue
+            emb = resp.json().get("embedding")
+            if not emb:
+                continue
+            arr = np.asarray(emb, dtype=np.float32)
+            norm = float(np.linalg.norm(arr))
+            if norm <= 0.0:
+                return None
+            return arr / norm
+        except Exception:
+            continue
+    return None
 
 
 def load_openmemory_skill_index() -> dict[str, Any]:

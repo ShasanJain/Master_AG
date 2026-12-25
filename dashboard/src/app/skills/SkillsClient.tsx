@@ -52,32 +52,92 @@ export default function SkillsClient({ initialSkills }: { initialSkills: Skill[]
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [importUrl, setImportUrl] = useState('');
   const [importSkillName, setImportSkillName] = useState('');
-  const [importStatus, setImportStatus] = useState<'IDLE' | 'LOADING' | 'SUCCESS' | 'ERROR'>('IDLE');
+  const [importStatus, setImportStatus] = useState<'IDLE' | 'LOADING' | 'ANALYZED' | 'SUCCESS' | 'ERROR'>('IDLE');
   const [importMessage, setImportMessage] = useState('');
+  const [importAnalysis, setImportAnalysis] = useState<any>(null);
   const [importResult, setImportResult] = useState<any>(null);
+  const [selectedImportMode, setSelectedImportMode] = useState<'import_new' | 'merge'>('import_new');
+  const [selectedMergeTarget, setSelectedMergeTarget] = useState<string>('');
 
-  const handleGitImport = async (e: React.FormEvent) => {
+  const handleGitAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!importUrl) return;
     setImportStatus('LOADING');
-    setImportMessage('Cloning repository, running audit, elevating to 100/100...');
+    setImportMessage('Cloning to staging, running security & overlap analysis...');
+    setImportAnalysis(null);
+    setImportResult(null);
 
     try {
       const res = await fetch('/api/skills/import-git', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: importUrl, name: importSkillName.trim() || undefined })
+        body: JSON.stringify({
+          action: 'analyze',
+          url: importUrl,
+          name: importSkillName.trim() || undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok || data.status === 'error') {
-        throw new Error(data.message || data.error || 'Failed to import skill');
+        throw new Error(data.message || data.error || 'Failed to analyze repository');
+      }
+      setImportAnalysis(data);
+      const firstSkill = data.skills?.[0];
+      const topMatch = firstSkill?.overlaps?.[0];
+      if (firstSkill?.recommendation === 'MERGE' && topMatch?.name) {
+        setSelectedImportMode('merge');
+        setSelectedMergeTarget(topMatch.name);
+      } else {
+        setSelectedImportMode('import_new');
+        setSelectedMergeTarget(topMatch?.name || '');
+      }
+      setImportStatus('ANALYZED');
+    } catch (err: any) {
+      setImportStatus('ERROR');
+      setImportMessage(err.message || 'Analysis failed');
+    }
+  };
+
+  const handleGitApply = async (modeOverride?: 'import_new' | 'merge' | 'skip') => {
+    if (!importAnalysis?.staging_id) return;
+    const mode = modeOverride ?? selectedImportMode;
+    setImportStatus('LOADING');
+    setImportMessage(
+      mode === 'skip'
+        ? 'Cleaning staging folder...'
+        : mode === 'merge'
+          ? `Deep-merging net-new sections into ${selectedMergeTarget || 'target'} & re-indexing...`
+          : 'Installing from staging, elevating to 100/100 & syncing openmemory.db...'
+    );
+
+    try {
+      const res = await fetch('/api/skills/import-git', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'apply',
+          stagingId: importAnalysis.staging_id,
+          mode,
+          mergeTarget: mode === 'merge' ? selectedMergeTarget : undefined,
+          name: importSkillName.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.status === 'error') {
+        throw new Error(data.message || data.error || 'Failed to apply staged import');
+      }
+      if (mode === 'skip' || data.status === 'skipped') {
+        setImportAnalysis(null);
+        setImportStatus('IDLE');
+        setImportMessage('');
+        return;
       }
       setImportStatus('SUCCESS');
       setImportResult(data);
       router.refresh();
     } catch (err: any) {
       setImportStatus('ERROR');
-      setImportMessage(err.message || 'Import failed');
+      setImportMessage(err.message || 'Apply failed');
     }
   };
   const [browserDeployableOnly, setBrowserDeployableOnly] = useState(false);
@@ -487,7 +547,7 @@ export default function SkillsClient({ initialSkills }: { initialSkills: Skill[]
         {/* Git Skill Importer Modal */}
         {isImportModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-8 max-w-xl w-full shadow-2xl relative space-y-6">
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative space-y-6">
               <button 
                 onClick={() => setIsImportModalOpen(false)}
                 className="absolute top-6 right-6 text-[var(--faint)] hover:text-[var(--foreground)] text-sm font-bold uppercase tracking-widest"
@@ -498,13 +558,13 @@ export default function SkillsClient({ initialSkills }: { initialSkills: Skill[]
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
                   <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-lg text-[10px] font-bold uppercase tracking-widest">
-                    100/100 AUDIT STANDARD
+                    STAGED OVERLAP + AUDIT GATE
                   </span>
                   <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Git Pipeline</span>
                 </div>
                 <h3 className="text-3xl font-bold tracking-tight text-[var(--foreground)]">Import External Skill</h3>
                 <p className="text-xs text-[var(--muted)] leading-relaxed">
-                  Drop any GitHub repository or skill tree URL. The automated engine clones, audits completeness, elevates formatting to the 100/100 standard, auto-embeds into vector memory, and locks the hash.
+                  Analyze first in staging: scans compatibility, security flags, and semantic/lexical overlap against all indexed skills in openmemory.db before choosing Import New or Deep Merge.
                 </p>
               </div>
 
@@ -513,14 +573,17 @@ export default function SkillsClient({ initialSkills }: { initialSkills: Skill[]
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">✓</span>
                     <div>
-                      <h4 className="text-sm font-bold text-emerald-400 uppercase tracking-widest">Import & Elevation Successful</h4>
+                      <h4 className="text-sm font-bold text-emerald-400 uppercase tracking-widest">Import & Sync Successful</h4>
                       <p className="text-xs text-[var(--muted)]">{importResult.repo}</p>
                     </div>
                   </div>
                   <div className="space-y-2 pt-3 border-t border-emerald-500/20">
                     {importResult.skills?.map((s: any, idx: number) => (
                       <div key={idx} className="flex items-center justify-between text-xs font-mono bg-[var(--background)] p-3 rounded-xl border border-[var(--border)]">
-                        <span className="font-bold text-[var(--foreground)]">{s.name}</span>
+                        <div>
+                          <span className="font-bold text-[var(--foreground)]">{s.name}</span>
+                          <span className="ml-2 text-[10px] text-[var(--muted)] uppercase">({s.mode || 'imported'})</span>
+                        </div>
                         <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-[10px] font-bold">
                           {s.score}/100 AUDIT PASS
                         </span>
@@ -528,17 +591,157 @@ export default function SkillsClient({ initialSkills }: { initialSkills: Skill[]
                     ))}
                   </div>
                   <p className="text-[11px] text-[var(--muted)]">
-                    Skill registered in skills/, injected into openmemory.db, and baseline locked in skills-lock.json.
+                    Skill registered in skills/, embedded into openmemory.db, and SHA-256 locked in skills-lock.json.
                   </p>
                   <button
-                    onClick={() => { setIsImportModalOpen(false); router.refresh(); }}
+                    onClick={() => { setIsImportModalOpen(false); setImportStatus('IDLE'); setImportAnalysis(null); router.refresh(); }}
                     className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-black font-bold uppercase tracking-widest text-xs rounded-xl transition-all"
                   >
                     Complete & Refresh Armory
                   </button>
                 </div>
+              ) : importStatus === 'ANALYZED' && importAnalysis ? (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-mono font-bold text-[var(--foreground)]">{importAnalysis.repo}</span>
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${importAnalysis.compatibility?.windows_compatible ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}`}>
+                          {importAnalysis.compatibility?.windows_compatible ? 'Windows Ready' : 'Unix/Docker Notes'}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${(importAnalysis.security_warnings?.length || 0) === 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}`}>
+                          {importAnalysis.security_warnings?.length || 0} Security Warnings
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-[var(--muted)]">{importAnalysis.compatibility?.portability_notes}</p>
+                    {importAnalysis.compatibility?.dependencies?.length > 0 && (
+                      <p className="text-[10px] font-mono text-[var(--faint)]">
+                        Deps: {importAnalysis.compatibility.dependencies.slice(0, 8).join(', ')}
+                      </p>
+                    )}
+                    {importAnalysis.security_warnings?.length > 0 && (
+                      <div className="mt-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 space-y-1">
+                        {importAnalysis.security_warnings.slice(0, 4).map((w: any, i: number) => (
+                          <div key={i} className="text-[10px] font-mono text-red-300">
+                            [{w.severity}] {w.file}: {w.reason}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-3">
+                    {importAnalysis.skills?.map((s: any, idx: number) => (
+                      <div key={idx} className="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="text-sm font-bold font-mono text-[var(--foreground)]">{s.name}</div>
+                            <div className="text-[10px] font-mono text-[var(--faint)]">{s.source_file}</div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 text-[10px] font-mono font-bold">
+                              RAW {s.raw_score}/100
+                            </span>
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
+                              s.recommendation === 'SKIP'
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : s.recommendation === 'MERGE'
+                                  ? 'bg-cyan-500/20 text-cyan-300'
+                                  : 'bg-emerald-500/20 text-emerald-300'
+                            }`}>
+                              {s.recommendation}
+                            </span>
+                          </div>
+                        </div>
+
+                        {s.overlaps?.length > 0 ? (
+                          <div className="space-y-1.5 border-t border-[var(--border)] pt-2">
+                            <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--faint)]">
+                              Existing Skill Overlaps ({s.indexed_skills_checked} indexed)
+                            </div>
+                            {s.overlaps.slice(0, 3).map((ov: any, oIdx: number) => (
+                              <div key={oIdx} className="flex items-center justify-between text-[11px] font-mono bg-[var(--surface)] px-3 py-1.5 rounded-lg border border-[var(--border)]">
+                                <span className="text-[var(--foreground)]">{ov.name} <span className="text-[10px] text-[var(--faint)]">({ov.root})</span></span>
+                                <span className="text-amber-300 font-bold">{ov.similarity}% · {ov.match_type}</span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-[11px] font-mono text-emerald-400">
+                            No existing overlap detected across {s.indexed_skills_checked} indexed skills.
+                          </div>
+                        )}
+
+                        {s.net_new_sections?.length > 0 && (
+                          <div className="text-[10px] font-mono text-cyan-300">
+                            Net-new sections for Deep Merge: {s.net_new_sections.map((ns: any) => ns.heading).slice(0, 4).join(' | ')}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedImportMode('import_new')}
+                        className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all ${
+                          selectedImportMode === 'import_new'
+                            ? 'bg-emerald-500 text-black border-emerald-400'
+                            : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]'
+                        }`}
+                      >
+                        Import as New
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedImportMode('merge')}
+                        className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all ${
+                          selectedImportMode === 'merge'
+                            ? 'bg-cyan-500 text-black border-cyan-400'
+                            : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]'
+                        }`}
+                      >
+                        Deep Merge Net-New
+                      </button>
+                    </div>
+                    {selectedImportMode === 'merge' && (
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-[var(--faint)] uppercase tracking-widest">
+                          Target Workspace Skill Name to Merge Into
+                        </label>
+                        <input
+                          type="text"
+                          value={selectedMergeTarget}
+                          onChange={(e) => setSelectedMergeTarget(e.target.value)}
+                          placeholder="e.g. frontend-design"
+                          className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs font-mono text-[var(--foreground)] outline-none"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleGitApply('skip')}
+                      className="px-5 py-3 bg-[var(--background)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] font-bold uppercase tracking-widest text-xs rounded-xl transition-all"
+                    >
+                      Cancel & Purge Staging
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleGitApply()}
+                      className="flex-1 py-3 bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 font-bold uppercase tracking-widest text-xs rounded-xl transition-all shadow-xl cursor-pointer"
+                    >
+                      {selectedImportMode === 'merge' ? 'Confirm Deep Merge & Lock' : 'Confirm Import, Audit & Lock'}
+                    </button>
+                  </div>
+                </div>
               ) : (
-                <form onSubmit={handleGitImport} className="space-y-5">
+                <form onSubmit={handleGitAnalyze} className="space-y-5">
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold text-[var(--faint)] uppercase tracking-widest">
                       GitHub Repository or Subfolder URL
@@ -584,7 +787,7 @@ export default function SkillsClient({ initialSkills }: { initialSkills: Skill[]
                       type="submit"
                       className="w-full py-4 bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 font-bold uppercase tracking-widest text-xs rounded-xl transition-all shadow-xl cursor-pointer"
                     >
-                      Import & Elevate to 100/100
+                      Analyze Repo, Check Overlap & Stage
                     </button>
                   )}
                 </form>

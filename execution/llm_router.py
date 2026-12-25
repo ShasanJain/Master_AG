@@ -46,9 +46,17 @@ def _http_json(
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _ollama_root() -> str:
+    raw = (os.environ.get("OLLAMA_URL") or os.environ.get("OLLAMA_BASE_URL") or "http://127.0.0.1:11434").strip().rstrip("/")
+    for suffix in ("/v1", "/api"):
+        if raw.endswith(suffix):
+            raw = raw[:-len(suffix)]
+    return raw.rstrip("/")
+
+
 def available_providers() -> Dict[str, Dict[str, Any]]:
     """Inspect configured local and paid AI providers without exposing secret values."""
-    ollama_url = os.environ.get("OLLAMA_URL") or os.environ.get("OLLAMA_BASE_URL") or "http://127.0.0.1:11434"
+    ollama_url = _ollama_root()
     ollama_online = False
     try:
         req = urllib.request.Request(f"{ollama_url.rstrip('/')}/api/tags", method="GET")
@@ -88,7 +96,7 @@ def available_providers() -> Dict[str, Dict[str, Any]]:
 
 
 def _call_ollama(messages: List[Dict[str, str]], model: str, system: Optional[str], temperature: float, timeout: int):
-    url = (os.environ.get("OLLAMA_URL") or os.environ.get("OLLAMA_BASE_URL") or "http://127.0.0.1:11434").rstrip("/") + "/api/chat"
+    url = f"{_ollama_root()}/api/chat"
     full_msgs = ([{"role": "system", "content": system}] if system else []) + messages
     data = _http_json(
         url,

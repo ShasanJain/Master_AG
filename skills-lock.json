@@ -5,8 +5,8 @@
       "source": "cth9191/animate",
       "sourceType": "github",
       "skillPath": "skills/animate/SKILL.md",
-      "computedHash": "d2d8066e4c52e79cc03829a9f3c58a37ce37a652db9b568defb9eb812474e9ae",
-      "approved_at": "2026-12-10T20:57:31"
+      "computedHash": "3ae214d94d538bde4a0de39b528311284bbee66291b371b803de4327569d918a",
+      "approved_at": "2026-12-24T16:47:47"
     },
     "agent-performance-engineer": {
       "source": "tony363/superclaude",
@@ -156,22 +156,22 @@
       "source": "https://github.com/rampstackco/claude-skills",
       "sourceType": "github",
       "skillPath": "skills/seo-aeo-geo/SKILL.md",
-      "computedHash": "813fb96dafaba986eaf1d564b6c0194e58f7161181f802406165d0f7d68c8d56",
-      "approved_at": "2026-12-22T18:33:05"
+      "computedHash": "3f2fdb702b3c4312377467614b8eb3b9e98d54dfc041470232dc2274f1cdf076",
+      "approved_at": "2026-12-23T18:25:57"
     },
     "backup-and-disaster-recovery": {
       "source": "https://github.com/rampstackco/claude-skills",
       "sourceType": "github",
       "skillPath": "skills/backup-and-disaster-recovery/SKILL.md",
-      "computedHash": "ac0e58600d3332a87b64d06f91f13385eb74a599242a2c3634517479dff5dbd9",
-      "approved_at": "2026-12-22T18:33:05"
+      "computedHash": "259e9bd241db214bbb45ecab93df928a7f4b7897b1dd8b4494176344295d397d",
+      "approved_at": "2026-12-23T18:26:00"
     },
     "feature-flagging": {
       "source": "https://github.com/rampstackco/claude-skills",
       "sourceType": "github",
       "skillPath": "skills/feature-flagging/SKILL.md",
-      "computedHash": "597cb210221fb090a77eb207ac4212caa57b96d58051b9fe31049aed6bb24f11",
-      "approved_at": "2026-12-22T18:33:05"
+      "computedHash": "c4cfee693f1c19bb2f6e02b2ea23113879d32a0d0dcd20eecb2daaebeeca4d46",
+      "approved_at": "2026-12-23T18:26:02"
     },
     "analytics-strategy": {
       "source": "https://github.com/rampstackco/claude-skills",
@@ -184,8 +184,8 @@
       "source": "https://github.com/Trystan-SA/product-engineer-skills",
       "sourceType": "github",
       "skillPath": "skills/flow-test/SKILL.md",
-      "computedHash": "8ca5e89ec93ccc5f990eb8d5ccc38948765daf1862ae746e668319c98a2e9419",
-      "approved_at": "2026-12-22T18:35:24"
+      "computedHash": "41c498aa6565d0f1f578df093f9ef7f181a350c97fbd937844ecd919a3bf93ce",
+      "approved_at": "2026-12-23T18:26:05"
     },
     "happy-path-audit": {
       "source": "https://github.com/Trystan-SA/product-engineer-skills",
@@ -345,8 +345,8 @@
       "source": "https://github.com/Signet-AI/signetai",
       "sourceType": "github",
       "skillPath": "skills/agents-md-sync/SKILL.md",
-      "computedHash": "3c48958f801ee904ca6e1bf6716388b57e773271958bdb632921bc0e78dce16a",
-      "approved_at": "2026-12-23T17:46:53"
+      "computedHash": "3aeacaa6f09674095ba2dd0e09a9bfbf88262a0fcd5078199e4b856a19c43457",
+      "approved_at": "2026-12-23T18:26:54"
     },
     "claude-reflect": {
       "source": "https://github.com/BayramAnnakov/claude-reflect",
@@ -354,6 +354,489 @@
       "skillPath": "skills/claude-reflect/SKILL.md",
       "computedHash": "dd39633b39959b222dd523c945d9cc9c787783dc024f0e5e138e71e48604210c",
       "approved_at": "2026-12-23T17:09:01"
+    },
+    "hallmark": {
+      "source": "https://github.com/Nutlope/hallmark",
+      "sourceType": "github",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "computedHash": "25a1ff92d925b2389e8409f42fb8ad7e033fceca8b5d1f07ed4ca4c28da53dc3",
+      "approved_at": "2026-12-24T17:55:38"
+    },
+    "awwwards": {
+      "source": "https://github.com/juliobsz/skills",
+      "sourceType": "github",
+      "skillPath": "skills/awwwards/SKILL.md",
+      "computedHash": "134bcae9b8c49b5e06cd38475b44876f7e0ca9744074f0aaf4140f5505364d0b",
+      "approved_at": "2026-12-24T18:09:37"
+    },
+    "jury": {
+      "source": "https://github.com/juliobsz/skills",
+      "sourceType": "github",
+      "skillPath": "skills/jury/SKILL.md",
+      "computedHash": "5a6d6e1e0837a12b746ae37792ad4702939600658de0be98331b4c615244936a",
+      "approved_at": "2026-12-24T18:09:37"
+    },
+    "i-have-adhd": {
+      "source": "https://github.com/ayghri/i-have-adhd",
+      "sourceType": "github",
+      "skillPath": "skills/i-have-adhd/SKILL.md",
+      "computedHash": "a88d87f19981469119a79d73c793cdae708742f12cbf555e8d9345aff27f9f97",
+      "approved_at": "2026-12-25T16:01:00"
+    },
+    "author-response-builder": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/author-response-builder/SKILL.md",
+      "computedHash": "5a488a6de2ea80ae11b14918045d76e97a1b648dc3466b4e2f843b8bd876ed8d",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "claim-strength-calibrator": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/claim-strength-calibrator/SKILL.md",
+      "computedHash": "01efbcb4cbf11fbc4b4a4ea21942024fec511ccd1c27addfc1692da37f505c66",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "conference-abstract-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/conference-abstract-writer/SKILL.md",
+      "computedHash": "078313563b625039b26886cc9d45e31661fafb9c57b7c19199a25bcbe50ebf12",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "consistency-checker-across-manuscript": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/consistency-checker-across-manuscript/SKILL.md",
+      "computedHash": "05e323cabde38d2ee883a8717e06a2c9d7d0e73153f662462ef6c50eb2398501",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "discussion-composer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/discussion-composer/SKILL.md",
+      "computedHash": "30d276b520bd4f84d9abc7b0462c50dad93f26e60ffa90ad4e9a376c6813c487",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "figure-legend-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/figure-legend-writer/SKILL.md",
+      "computedHash": "c0e9129c2103601ac8c00115afcb7745cb8cf5899df5f71ea84a1d6196513517",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "grant-specific-aims-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/grant-specific-aims-writer/SKILL.md",
+      "computedHash": "3e5ed1ecfd3205c7423d6803f3d796a06eb56cb3e2ac3cf75eda504e7603779a",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "graphical-abstract-generator": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/graphical-abstract-generator/SKILL.md",
+      "computedHash": "c9164af242568f8be9f81d003b3198b0c604f0d79604794256e10e869a792574",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "introduction-logic-builder": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/introduction-logic-builder/SKILL.md",
+      "computedHash": "1a6dd71601a219c9b97ed050ce91a7cb433a6b6f3240c062956db45b6cb9a3fb",
+      "approved_at": "2026-12-25T16:36:26"
+    },
+    "introduction-section-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/introduction-section-writer/SKILL.md",
+      "computedHash": "5a2552da315a8bb265a2c501d31afbf83f5b4927d91b3a5bd138da7caa7038fe",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "lay-summary-for-cross-disciplinary-teams": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/lay-summary-for-cross-disciplinary-teams/SKILL.md",
+      "computedHash": "dc2bf871cbbd3eb5c895c1d7668ed60f5660f72018307e3750dd5dc34fe75d90",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "limitation-and-risk-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/limitation-and-risk-writer/SKILL.md",
+      "computedHash": "6dcec851c341930b17cef2c236cb63cdb3daccba7e9a67e419971ebe1c67c7ac",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "methods-section-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/methods-section-writer/SKILL.md",
+      "computedHash": "a5ccd5442040b99bc90d9cb9d74a5bc9d51fa6bae33cedc5bf0ed65a66840535",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "paper-sprint-review": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/paper-sprint-review/SKILL.md",
+      "computedHash": "6b7f9e5e25b4ae8666aa7eab56f43980dc9940d0181e7af968d31fc69c00c112",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "poster-storyline-builder": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/poster-storyline-builder/SKILL.md",
+      "computedHash": "ebeb3dc40e6a1f799cbad2f6dd11135227deb38003c2d0a4e31536daa2cb9376",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "reference-integrity-checker": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/reference-integrity-checker/SKILL.md",
+      "computedHash": "a6c45b593beca8167736f84ac6bb495fd799482520e02d05e77d2721806cb3a1",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "reporting-guideline-compliance-checker": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/reporting-guideline-compliance-checker/SKILL.md",
+      "computedHash": "f7af9c38603e175955b0cc799d5eac3b94e7322aa91207d130903dea43fa4d37",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "results-section-structurer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/results-section-structurer/SKILL.md",
+      "computedHash": "7d863f1611dc66908ef250878a77d9d90cc618344cd7fd49ca88efe1a74b9162",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "results-section-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/results-section-writer/SKILL.md",
+      "computedHash": "963784f05f1ce8fd4a4d683731e0669022ac67f9f9959e5e380320424b8f541c",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "revision-strategy-planner": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/revision-strategy-planner/SKILL.md",
+      "computedHash": "ae89be49be90980713ffbdfda556628b6b54cb6e183d10afb3094e3c9073402f",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "table-narrative-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/table-narrative-writer/SKILL.md",
+      "computedHash": "4faa7d2ecb49d6819574cc4a14900e234ea0ec23f6da798d4a5007f9d0043412",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "target-journal-matcher": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/target-journal-matcher/SKILL.md",
+      "computedHash": "d6a522ebcda7d5954a760733dfe2cabfde72ea934ecdd13e083cd4f47e66fadc",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "title-and-abstract-optimizer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/title-and-abstract-optimizer/SKILL.md",
+      "computedHash": "a7419e079986421ea92689ae38dbb9ded46a73895fea9ffa0afd19c1fdf99dff",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "contradictory-findings-resolver": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/contradictory-findings-resolver/SKILL.md",
+      "computedHash": "7e27e1ef0639f62d9a7ceac0b41808e400f38adbf2d1f29a746b6ccb367984c3",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "evidence-level-ranker": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/evidence-level-ranker/SKILL.md",
+      "computedHash": "40fe4651cb17fe2a933881558dd79a8de1f72a05bdaa36a0ba35ed14e38548ad",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "figure-first-paper-reader": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/figure-first-paper-reader/SKILL.md",
+      "computedHash": "b669bc6389674aaa348f43b78ff38aeb48d41d473e2a77eacad22a0691f845b1",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "high-value-paper-screener": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/high-value-paper-screener/SKILL.md",
+      "computedHash": "fc2b2fe1032d6aeed613b9c8896c1b0f8cdea7c5ab85d4713fb78eff1349027f",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "litbase": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/litbase/SKILL.md",
+      "computedHash": "26a0a87955905490854f6a6be1134413595d9737a475a13d7fc6b7c27c61d854",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "method-gap-detector": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/method-gap-detector/SKILL.md",
+      "computedHash": "ca72b500eace7fe85fe12bc068ab89883be5bccc08a4d700589aef6b93485ce5",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "novelty-vs-feasibility-assessor": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/novelty-vs-feasibility-assessor/SKILL.md",
+      "computedHash": "7b8b27e747d87a96c87facdfed3d6f4b640e0db578582fddb9205ec68c84cb64",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "paper-to-claim-verifier": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/paper-to-claim-verifier/SKILL.md",
+      "computedHash": "3a441fc0ba8e617480536573a47b6cbdd15e5042bb028ccd44f0bd77f3fc67f5",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "result-reliability-checker": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/result-reliability-checker/SKILL.md",
+      "computedHash": "9649d9ca34964f3b3d413f9a7e5f81d965fde776bb7e4963cba55c535879d675",
+      "approved_at": "2026-12-25T16:36:27"
+    },
+    "study-design-identifier": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/study-design-identifier/SKILL.md",
+      "computedHash": "b26e4e5d7534225980380aa9006324cd923e04b4df8272423494fd18533124f1",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "topic-evidence-mapper": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/topic-evidence-mapper/SKILL.md",
+      "computedHash": "b668f66099ef21b3b3d684e8c9a04002ea6df573d7b819086536a148dc4b16a4",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "graph-interpretation": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/graph-interpretation/SKILL.md",
+      "computedHash": "90bf4b6b66df9bc90546347f3745b05fc4074a164cb2448dd02c01dcdf6d0190",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "paper-2-web": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/paper-2-web/SKILL.md",
+      "computedHash": "62a16dc163adfc72e5d3011f9b83ebe1669382c0463c3d80fbec5ec50e382cb8",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "data-transform": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/data-transform/SKILL.md",
+      "computedHash": "dfdde1732dfb1c9ea3979c5a63cce1899716840706bed30dcf9d4f66cacf29d1",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "experimental-data-analysis": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/experimental-data-analysis/SKILL.md",
+      "computedHash": "dd2d296e40bb0b51cdf0eddcf407766444c13ea3c02d0afc2aaeda9bad25e489",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "exploratory-data-analysis": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/exploratory-data-analysis/SKILL.md",
+      "computedHash": "480b9d225292aeef618231e9335507389d2d91b695c87679313b6a02de600171",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "matplotlib": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/matplotlib/SKILL.md",
+      "computedHash": "f822eb18ed77eaec83de600ba7edf48b3d881badd7050f3f05296bcc5abc1d4e",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "scikit-survival": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/scikit-survival/SKILL.md",
+      "computedHash": "f9046fb2a23c27595d43131dc6f245ebd1a63c6ca32da1641e85a0836675cf76",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "seaborn": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/seaborn/SKILL.md",
+      "computedHash": "61871f34650f36a1c7b2d0fa5bb61b32c8b0e6630a86cccf6fd50fd6696f6f4b",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "shap": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/shap/SKILL.md",
+      "computedHash": "0840421807da1e8aa13d1327184b8d66733ad639c73a26350fd5d1667a1c7d20",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "statistical-analysis-advisor": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/statistical-analysis-advisor/SKILL.md",
+      "computedHash": "fa5b0f4ce4333da22d8d488f87f51f950f7a0cb2f35da44c543476ec828250be",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "upset-plot-converter": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/upset-plot-converter/SKILL.md",
+      "computedHash": "64159aa97f6329e6a61554a01725b27699046840018d33d85fcb0ea1d66e116e",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "key-takeaways": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/key-takeaways/SKILL.md",
+      "computedHash": "07b64955cb7ba9f8a62338802654720702cedc82ba3b044d0484f427cfa31be4",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "literature-close-read": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/literature-close-read/SKILL.md",
+      "computedHash": "cac9dad5cf3cc6e0d77553d9d85c32f49ac8cc9b66711ace2d6102dcb1450e12",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "literature-extensive-read": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/literature-extensive-read/SKILL.md",
+      "computedHash": "222d911d30e66c07a7789558d4a85feafd04bd0fafbf51b61d920227ceac2a4f",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "methodology-extractor": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/methodology-extractor/SKILL.md",
+      "computedHash": "f4dec723bb6550aa9c598d7b12bd87b40bc7078ab80e01a625b9967d2e02e481",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "retraction-watcher": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/retraction-watcher/SKILL.md",
+      "computedHash": "b27abdc5526850658e157a95c66533a6c93fdfe113d9be6d1fa77a883f48cc4d",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "scholar-evaluation": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/scholar-evaluation/SKILL.md",
+      "computedHash": "faae01295c8f49f6f5493ddd6dc3c3ffc2f1ad6c585d3c54c685717a35c6271d",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "scientific-critical-thinking": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/scientific-critical-thinking/SKILL.md",
+      "computedHash": "c743fb28a9c2783eb0dda61e4ae3014e3be11050fc4cce34298fa26fde1baf49",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "expert-interview-generator": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/expert-interview-generator/SKILL.md",
+      "computedHash": "ce218a14b7a1d7ba34e202826a44c940c28c00e179f4d5e3b3b0ac7d0180e86a",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "expert-interview-topics": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/expert-interview-topics/SKILL.md",
+      "computedHash": "9ea01848284a706ac178797e714c3a3df652ce9c69e9a2a9205d6a529b7776f5",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "market-research-report-generator": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/market-research-report-generator/SKILL.md",
+      "computedHash": "5c5e5641e1163e45cd846ee133dbd8ff23b81283529cf74bc5438fd7d3ff88d1",
+      "approved_at": "2026-12-25T16:36:28"
+    },
+    "multi-source-news-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/multi-source-news-writer/SKILL.md",
+      "computedHash": "3f74676d53c5c88bd1eff3a0765bfa25cf8d8a6cf265396198bc97c424e2cd56",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "plotly": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/plotly/SKILL.md",
+      "computedHash": "5a236ff76666a28dd9d6c6364fa44b412db94ac958bd4e5a9c8918593644d7dd",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "reproducibility-check": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/reproducibility-check/SKILL.md",
+      "computedHash": "3c9b158e66d235a70945d40cd7a2b87a967a9c76a239ea524c3785f74f07fb6a",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "sci-paper-reviewer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/sci-paper-reviewer/SKILL.md",
+      "computedHash": "ccacfacf17761b4b2cdf79c317413f2c2be9281142ee9fb09fd717bcb41d2009",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "science-popularization-article": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/science-popularization-article/SKILL.md",
+      "computedHash": "debceff81c3078dfa3ed549c0fd1378831838bf25736db687df7472589442f11",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "scientific-schematics": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/scientific-schematics/SKILL.md",
+      "computedHash": "7b85a996085877048442cbf464f0d1ce2c726d330dd5efa714e7060f28ccb08e",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "soft-article-writer": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/soft-article-writer/SKILL.md",
+      "computedHash": "6ae8bb3955b641853468325ee6c5259915517c7e0e75f458a705c94a6ace06f5",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "text-to-technical-roadmap": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/text-to-technical-roadmap/SKILL.md",
+      "computedHash": "99a62e4fc7768d6d8aca43c8dc5d14f9ef7561abc04f2d1b4aa04ee8bdf80eb8",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "skill-auditor": {
+      "source": "https://github.com/aipoch/medical-research-skills",
+      "sourceType": "github",
+      "skillPath": "skills/skill-auditor/SKILL.md",
+      "computedHash": "0e0ebe07f21f80a7d70ade5ecc1e3506b5e1e04b0013c666c53a044268ae2737",
+      "approved_at": "2026-12-25T16:36:29"
+    },
+    "security-audit": {
+      "source": "https://github.com/cloudflare/security-audit-skill",
+      "sourceType": "github",
+      "skillPath": "skills/security-audit/SKILL.md",
+      "computedHash": "aaa50f472a339eb6ee810d9f7e6fb695f93c0c33bb426b816e2de62dc1445165",
+      "approved_at": "2026-12-25T16:43:14"
     }
   }
 }

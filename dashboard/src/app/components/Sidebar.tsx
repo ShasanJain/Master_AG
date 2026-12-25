@@ -11,7 +11,7 @@ import {
   Radio, Brain, Palette, Search, Globe, CalendarClock,
   MonitorPlay, Mic2, Clapperboard, Frame, Activity,
   ScrollText, Stethoscope, Cpu, Database, MessageSquare,
-  ChevronDown, ChevronRight, Pin, Star, Scale, Wand2, TrendingUp, Video, ArrowRightLeft, BookOpen, CreditCard
+  ChevronDown, ChevronRight, Pin, Star, Scale, Wand2, TrendingUp, Video, Scissors, ArrowRightLeft, BookOpen, CreditCard
 } from "lucide-react";
 
 interface SidebarProps {
@@ -105,6 +105,7 @@ export default function Sidebar({ pinnedSkills = [], togglePin }: SidebarProps) 
     { label: "Audio Studio", href: "/audio-studio", icon: <Mic2 className="w-4 h-4" />, colorClass: "group-hover:text-pink-400", key: "audio" },
     { label: "Reel Studio", href: "/reel-studio", icon: <Clapperboard className="w-4 h-4" />, colorClass: "group-hover:text-orange-400", key: "reel" },
     { label: "Video Gen", href: "/video-generator", icon: <Video className="w-4 h-4" />, colorClass: "group-hover:text-sky-400", key: "video-generator" },
+    { label: "OpenCut", href: "/opencut", icon: <Scissors className="w-4 h-4" />, colorClass: "group-hover:text-emerald-400", key: "opencut" },
     { label: "Canvas", href: "/open-design", icon: <Frame className="w-4 h-4" />, colorClass: "group-hover:text-sky-400", key: "canvas" },
     { label: "Skill Studio", href: "/skill-studio", icon: <Wand2 className="w-4 h-4" />, colorClass: "group-hover:text-violet-400", key: "skill-studio" },
     { label: "Fincept Terminal", href: "/fincept", icon: <TrendingUp className="w-4 h-4" />, colorClass: "group-hover:text-amber-500", key: "fincept" },
@@ -265,6 +266,7 @@ export default function Sidebar({ pinnedSkills = [], togglePin }: SidebarProps) 
                 {renderNavItem("Audio Studio", "/audio-studio", <Mic2 className="w-4 h-4" />, "group-hover:text-pink-400", "audio")}
                 {renderNavItem("Reel Studio", "/reel-studio", <Clapperboard className="w-4 h-4" />, "group-hover:text-orange-400", "reel")}
                 {renderNavItem("Video Gen", "/video-generator", <Video className="w-4 h-4" />, "group-hover:text-sky-400", "video-generator")}
+                {renderNavItem("OpenCut", "/opencut", <Scissors className="w-4 h-4" />, "group-hover:text-emerald-400", "opencut")}
                 {renderNavItem("Canvas", "/open-design", <Frame className="w-4 h-4" />, "group-hover:text-sky-400", "canvas")}
                 {renderNavItem("App Sandbox", "/incubator/sandbox", <Radio className="w-4 h-4" />, "group-hover:text-amber-400")}
               </div>

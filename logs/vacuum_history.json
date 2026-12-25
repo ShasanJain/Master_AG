@@ -18,5 +18,25 @@
     },
     "health": "ok",
     "timestamp": "2026-06-30T17:47:05"
+  },
+  {
+    "size_before_mb": 17.32,
+    "size_after_mb": 15.34,
+    "reclaimed_mb": 1.98,
+    "elapsed_s": 0.31,
+    "row_counts": {
+      "_migrations": 1,
+      "memories": 1462,
+      "vectors": 1464,
+      "users": 2,
+      "stats": 0,
+      "sqlite_sequence": 0,
+      "embed_logs": 1466,
+      "waypoints": 1389,
+      "temporal_facts": 0,
+      "temporal_edges": 0
+    },
+    "health": "ok",
+    "timestamp": "2026-12-22T17:31:38"
   }
 ]

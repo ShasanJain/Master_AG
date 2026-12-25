@@ -136,3 +136,9 @@ Then the critical unhappy paths listed in `unhappy-paths.md`. Simulate failures 
 ## Output
 
 The fixture, the flow tests and the budgets committed to the repo, with a run that passes — or that fails on an existing regression, which you report. Summarize: flows covered, budgets set (current and target), and any flow already over its target.
+
+## Playwright Windows & Locator Reliability Rules (Relocated from AGENTS.md)
+
+- **Avoid Strict Mode Locator Violations**: Always scope multi-match locators by element type (`locator('h3:has-text("Name")')`, `getByRole`, or `.first()`).
+- **Prefer Substring Matching**: Avoid exact `text="Title"` quotes when dynamic badges append to headings; use `text=Title` or regex matching.
+- **Windows Shell Execution**: If global scripts (`npm`, `npx`) hit PowerShell execution policy blocks, invoke via `cmd.exe /c` (e.g. `cmd.exe /c npm run build`).

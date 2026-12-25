@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { execFile } from 'child_process';
-import { resolvePythonBin } from '@/lib/python';
+import { resolvePythonBin, runPythonJson } from '@/lib/python';
 
 const BASE_DIR = path.resolve(process.cwd(), '..');
 const CONFIG_FILE = path.join(BASE_DIR, 'config', 'schedule.json');
@@ -100,18 +100,59 @@ export async function triggerTaskImmediately(taskId: string): Promise<{ success:
     }
 
     const bin = isPython ? resolvePythonBin() : 'node';
-    execFile(bin, [resolvedTarget, ...parts.slice(2)], { cwd: BASE_DIR, timeout: 120000, windowsHide: true }, (err, _stdout, stderr) => {
-      const now = new Date().toISOString();
-      const statusLog = err 
-        ? `[ERROR] Manual trigger of task [${taskId}] failed: ${stderr || err.message}` 
-        : `[INFO] Manual trigger of task [${taskId}] completed.`;
-      
-      fs.appendFileSync(LOG_FILE, `\n${now} ${statusLog}\n`, 'utf8');
-      
-      // Update last run time
-      task.last_run = now;
-      saveTasks(tasks);
-    });
+    const startMs = Date.now();
+    let execId: string | null = null;
+    try {
+      const created = await runPythonJson<{ execution_id?: string }>('execution_ledger.py', [
+        '--mode',
+        'write',
+        '--payload',
+        JSON.stringify({
+          mission_name: `Scheduler Task: ${taskId}`,
+          user_command: task.command,
+          agent_name: 'Jack-Scheduler',
+          skill_name: path.basename(resolvedTarget),
+          status: 'RUNNING',
+          validation_status: 'UNVERIFIED',
+          event_type: 'EXECUTION_STARTED',
+        }),
+      ]);
+      execId = created?.execution_id || null;
+    } catch {
+      // Non-fatal if telemetry ledger is busy
+    }
+
+    const childEnv = execId ? { ...process.env, JACK_EXECUTION_ID: execId } : process.env;
+    execFile(
+      bin,
+      [resolvedTarget, ...parts.slice(2)],
+      { cwd: BASE_DIR, timeout: 120000, windowsHide: true, env: childEnv },
+      (err, _stdout, stderr) => {
+        const now = new Date().toISOString();
+        const statusLog = err
+          ? `[ERROR] Manual trigger of task [${taskId}] failed: ${stderr || err.message}`
+          : `[INFO] Manual trigger of task [${taskId}] completed.`;
+
+        fs.appendFileSync(LOG_FILE, `\n${now} ${statusLog}\n`, 'utf8');
+        task.last_run = now;
+        saveTasks(tasks);
+
+        if (execId) {
+          runPythonJson('execution_ledger.py', [
+            '--mode',
+            'update',
+            '--payload',
+            JSON.stringify({
+              execution_id: execId,
+              status: err ? 'FAILED' : 'COMPLETED',
+              duration_ms: Date.now() - startMs,
+              error_message: err ? (stderr || err.message).slice(0, 600) : null,
+              event_type: err ? 'EXECUTION_FAILED' : 'EXECUTION_COMPLETED',
+            }),
+          ]).catch(() => {});
+        }
+      }
+    );
 
     return { success: true, message: `Task [${taskId}] triggered in background.` };
   } catch (error) {

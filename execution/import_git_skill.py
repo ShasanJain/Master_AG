@@ -112,7 +112,7 @@ def _clone_repo(repo_url_clean: str, branch: str | None, clone_target: str) -> t
         base = ["git", "-c", "core.longpaths=true"]
         if openssl_backend:
             base.extend(["-c", "http.sslBackend=openssl"])
-        base.extend(["clone", "--depth", "1"])
+        base.extend(["clone", "--depth", "1", "--single-branch"])
         if branch:
             base.extend(["-b", branch])
         base.extend([repo_url_clean, clone_target])
@@ -120,17 +120,17 @@ def _clone_repo(repo_url_clean: str, branch: str | None, clone_target: str) -> t
 
     print(f"[IMPORT] Cloning {repo_url_clean}...", file=sys.stderr)
     try:
-        subprocess.run(_build_cmd(use_openssl), check=True, capture_output=True, text=True, timeout=90)
+        subprocess.run(_build_cmd(use_openssl), check=True, capture_output=True, text=True, timeout=240)
         return True, None
     except subprocess.TimeoutExpired:
-        return False, "Git clone timed out after 90s"
+        return False, "Git clone timed out after 240s"
     except subprocess.CalledProcessError as e:
         err_text = (e.stderr or "").strip() or str(e)
         # Retry with OpenSSL if Windows schannel failed certificate chain verification
         if not use_openssl and "SEC_E_UNTRUSTED_ROOT" in err_text:
             shutil.rmtree(clone_target, ignore_errors=True)
             try:
-                subprocess.run(_build_cmd(True), check=True, capture_output=True, text=True, timeout=90)
+                subprocess.run(_build_cmd(True), check=True, capture_output=True, text=True, timeout=240)
                 return True, None
             except subprocess.CalledProcessError as e2:
                 err_text = (e2.stderr or "").strip() or str(e2)

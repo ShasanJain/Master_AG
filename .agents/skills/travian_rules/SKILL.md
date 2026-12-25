@@ -54,6 +54,8 @@ This skill provides the permanent logic and structure for parsing, calculation, 
 ## 6. Parsing Strategy (OCR & Clipboard Text)
 - **Strict Headers**: The top lines of a copy-paste usually contain Gold, Silver, and Resource stocks in sequence.
 - **Inventory/Trade Items**: Resource counts under "Trade items" represent the resources inside the Hero's bag, followed immediately by consumable counts.
+- **Split Screenshot Uploads (Relocated from AGENTS.md)**: Always upload screenshots split by page context (`dorf1`, `dorf2`, `hero attributes`, `hero inventory`) with slot-specific instructions instead of one generic upload box.
+- **No Hardcoded Values**: Never hardcode gold, silver, or resource amounts in regex parsers; normalize Unicode hyphens (`\u2011`, `\u2212`) to ASCII `-`.
 
 ## 7. x_world map.sql — Tile Type Codes (VERIFIED from live server ts31.x3.international.travian.com)
 

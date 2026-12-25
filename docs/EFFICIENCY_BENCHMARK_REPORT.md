@@ -192,3 +192,21 @@ Moving bloated instructions once fails unless structural separation and automate
 | **P3 — Fix Vector Timeout & Recall Split** | Raise `_get_query_embedding` timeout in `execution/skill_overlap.py` (`2.5 s -> 8.0 s`) + warm/retry fallback so VRAM swaps never silently drop to lexical mode; verify `"prune AGENTS.md..."` resolves `agents-md-sync` #1 alongside `caveman`. | `execution/skill_overlap.py` | All `6/6` recall probes complete with `backend="vector"` and zero `2.5 s` timeout degradation even after running `llama3.2`. |
 | **P4 — Live Telemetry & Pre-Render QA Gate** | 1. Route `execution/ollama_inference.py` through `execution/llm_router.py` so real `reported` tokens write to `tokens.db`.<br>2. Configure `rate_cards` for local (`$0.00`) and active paid providers.<br>3. Enforce `textcheck.mjs` + fast frame preflight *before* `214 s` video exports in `skills/animate/tools/produce.mjs`. | `execution/ollama_inference.py`, `execution/token_tracker.py`, `skills/animate/tools/produce.mjs` | `telemetry_engine.py --endpoint overview` shows `reported_records > 0`; media QA failures fail fast `< 15 s` instead of burning `214 s`. |
 | **P5 — Host Cleanup & Runtime Deps** | Free disk space below `85%` (`>38 GB` free from `14.42 GB`) by cleaning stale build/media intermediates; install `faster_whisper` if audio transcription stays enabled. | Host env / `.tmp/` / `pieces/` | `telemetry_engine.py --endpoint health` flips from `DEGRADED (10/12 OK)` to `HEALTHY (12/12 OK)`. |
+
+---
+
+## 9. Verified Outcomes After Executing `P1–P5`
+
+All five phases (`P1–P5`) were executed after pushing git snapshot `backup/pre-efficiency-p1-p5` (`f1304cc`) and verified post-edit:
+
+| Check / Metric | Before `P1–P5` | After `P1–P5` | Verified Delta |
+|---|---|---|---|
+| **`AGENTS.md` Footprint** | `2,638 tok` (`1,590 w` / `11,695 B`) | **`645 tok`** (`290 w` / `2,667 B`) | **`-1,993` tok/turn (`-75.5%`)** |
+| **`GEMINI.md` (Workspace) Footprint** | `488 tok` (`285 w` / `2,123 B`) | **`302 tok`** (`159 w` / `1,244 B`) | **`-186` tok/turn (`-38.1%`)** |
+| **Total Always-Loaded Root Stack** | **`3,711 tok/turn`** (`74,220` tok / `20` turns) | **`1,532 tok/turn`** (`30,640` tok / `20` turns) | **`-2,179` tok/turn (`-58.7%`)** |
+| **Always-Loaded `T1` Probe (`AGENTS+GEMINI+caveman`)** | `3,737 in` / `100 out` *(after Option B, with `503` hedge)* | **`1,383 in` / `32 out`** *(no `503` hallucination)* | **`-2,354 in` (`-63.0%`), `-68 out`** |
+| **CI Budget Gate (`root_budget_check.py`)** | Not implemented (`5` dead paths, `2` duplicate blocks) | **`status: ok` (`576/1000 w`, `0` dupes, `0` dead paths)** | Permanent guardrail wired into `unittest` + `telemetry_engine` |
+| **Vector Recall Under VRAM Contention (`P3`)** | Timed out at `2.5 s` -> lexical fallback (`2,538–2,570 ms`) | **`timeout=(4.5, 8.0)` retry:** Q1 survived `2,992.1 ms` swap (`0.737`), Q2 `agents-md-sync` **`#1` (`0.686`, `70.2 ms`)**, Q3–Q6 `54.5–69.5 ms` | Zero silent lexical degradation; `agents-md-sync` restored `#1` |
+| **Live Token Telemetry & Rate Cards (`P4`)** | `0` reported records, `0` rate cards, `llm_router` 404 on `/v1` | Fixed `_ollama_root()` + `ollama_inference` proxy bypass; **`1` `reported` call (`32` tok)** + **`5` local Ollama rate cards (`$0.00`)**; `produce.mjs` aborts on `review.mjs` fail | Live tracking operational (`cost_tracking.available: true`) |
+| **Host Health & Deps (`P5`)** | `10/12 OK` (`faster_whisper` missing; disk `93.9%` / `14.42 GB` free) | **`12/13 OK` (`python_deps 9/9 OK` via `faster-whisper 1.2.1`)**; cleared `238.81 MB` `.tmp/git_imports` -> disk `93.7%` (`14.87 GB` free) | Only `storage_disk: WARN` remains (requires cleanup outside workspace volume) |
+| **Integrity & Regression Suite** | `7` unit tests, `51/51` locks | **`Ran 9 tests in 2.150s — OK`**, **`db_health 6/6 OK`** (`1,496` memories, `0` orphans), **`51/51` SHA-256 locks OK** | Zero errors, zero `ResourceWarning` |

@@ -1,6 +1,6 @@
 ---
 name: agents-md-sync
-description: "Prune and route AGENTS.md trees for durable, high-signal context."
+description: "Prune and route AGENTS.md trees for durable, high-signal context, minimizing always-loaded input-token overhead and enforcing cost-to-green rules."
 ---
 
 # Maintain agent guidance

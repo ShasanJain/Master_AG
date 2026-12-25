@@ -41,3 +41,6 @@ references/
 # Local native binaries downloaded at runtime
 .agent/skills/impeccable/scripts/bin/
 
+# Standalone sidecar apps embedded by Jack Dashboard
+.apps/
+

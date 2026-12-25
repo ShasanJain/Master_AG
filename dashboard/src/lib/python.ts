@@ -173,7 +173,7 @@ export function resolveWorkspaceScript(relScriptPath: string): string {
   }
   const root = resolveWorkspaceRoot();
   const normalized = path.normalize(relScriptPath);
-  const full = path.resolve(root, normalized);
+  const full = path.resolve(/*turbopackIgnore: true*/ root, normalized);
   const rel = path.relative(root, full);
   if (rel.startsWith('..') || path.isAbsolute(rel) || !full.endsWith('.py')) {
     throw new Error(`Script path escapes workspace or is not .py: ${relScriptPath}`);
@@ -234,8 +234,8 @@ export function resolveWorkspacePath(userPath: string, allowedSubdirs?: string[]
   }
   const root = path.resolve(resolveWorkspaceRoot());
   const candidate = path.isAbsolute(userPath)
-    ? path.resolve(userPath)
-    : path.resolve(root, userPath);
+    ? path.resolve(/*turbopackIgnore: true*/ userPath)
+    : path.resolve(/*turbopackIgnore: true*/ root, userPath);
 
   const relFromRoot = path.relative(root, candidate);
   if (relFromRoot === '' || relFromRoot.startsWith('..') || path.isAbsolute(relFromRoot)) {
@@ -317,6 +317,29 @@ export function telemetrySuccess<T>(
     },
     { status }
   );
+}
+
+const telemetryMemoryCache = new Map<string, { expiresAt: number; value: unknown }>();
+
+/**
+ * Deduplicate rapid identical Python telemetry spawns with short-lived in-memory TTL cache.
+ */
+export async function getOrSetTelemetryCache<T>(
+  key: string,
+  ttlMs: number,
+  loader: () => Promise<T>,
+  bypass = false
+): Promise<T> {
+  const now = Date.now();
+  if (!bypass && ttlMs > 0) {
+    const hit = telemetryMemoryCache.get(key);
+    if (hit && hit.expiresAt > now) {
+      return hit.value as T;
+    }
+  }
+  const value = await loader();
+  telemetryMemoryCache.set(key, { expiresAt: now + ttlMs, value });
+  return value;
 }
 
 export function telemetryError(

@@ -71,7 +71,7 @@ Master_AG/
 ├── CLAUDE.md                 # Claude Code system rules, commands & invariants
 ├── GEMINI.md                 # Jack orchestration persona & runtime defaults
 ├── README.md                 # Workspace overview, architecture & folder guide
-├── .gitmodules               # Submodule URL mappings for apps/* & global_skills_backup
+├── .gitmodules               # Submodule URL mappings for apps/*
 ├── .graphifyignore           # Excludes apps/, node_modules/, venv/, scratch/ from graphify AST
 ├── .gitignore                # Ignores DBs, secrets, caches, .claude/, and sidecar apps
 ├── docker-compose.yml        # Containerized runtime definition
@@ -120,7 +120,6 @@ Master_AG/
 ├── config/                   # Memory, schedule, hardware & JSON schema configs
 ├── graphify-out/             # Codebase knowledge graph (graph.json, GRAPH_REPORT.md, cache)
 ├── skill_vault/              # DeepLake vector storage shards synced with skill index
-├── global_skills_backup/     # Mirror submodule of global (~/.gemini/skills) + workspace/ skills
 ├── logs/                     # Audit reports, vacuum history & scheduler logs
 └── scratch/                  # Gitignored one-off test logs, intermediates & temporary scripts
 ```
@@ -140,7 +139,6 @@ Master_AG/
 | `assets/`, `styles/`, `pieces/`, `references/`, `output/` | Media production pipeline inputs, 2D/3D explainer kits, per-piece builds, reference shots, and exported renders. |
 | `openmemory.db`, `tokens.db`, `skill_vault/` | Local SQLite/vector databases backing semantic skill retrieval, token telemetry, and QA trend history. |
 | `graphify-out/` | Local AST codebase graph (`42k+` nodes) queried before broad file reads; updated via `graphify update . --force`. |
-| `global_skills_backup/` | Synced backup repo combining `~/.gemini/skills` (`ShasanJain/skills-registry.git`) and `workspace/` skill snapshots. |
 
 ---
 

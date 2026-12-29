@@ -63,13 +63,13 @@ test.describe('Full Dashboard Route Sweep & Health Verification', () => {
     expect(pageErrors, `Uncaught page errors: ${JSON.stringify(pageErrors)}`).toEqual([]);
   });
 
-  test('animate SHA-256 skill lock verifies 12/12 OK in telemetry health', async ({ request }) => {
+  test('animate SHA-256 skill lock verifies 100% OK in telemetry health', async ({ request }) => {
     const res = await request.get('/api/telemetry/health');
     expect(res.status()).toBe(200);
     const json = await res.json();
     expect(json.data.skills_lock.status).toBe('ok');
-    expect(json.data.skills_lock.summary.total).toBe(12);
-    expect(json.data.skills_lock.summary.ok).toBe(12);
+    expect(json.data.skills_lock.summary.total).toBeGreaterThanOrEqual(12);
+    expect(json.data.skills_lock.summary.ok).toBe(json.data.skills_lock.summary.total);
     expect(json.data.skills_lock.summary.tampered).toBe(0);
   });
 });

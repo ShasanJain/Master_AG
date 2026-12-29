@@ -19,6 +19,3 @@
 [submodule "apps/gcp-promptwars-hvt-finlit-agent"]
 	path = apps/gcp-promptwars-hvt-finlit-agent
 	url = https://github.com/hvt77/gcp-promptwars-hvt-finlit-agent.git
-[submodule "global_skills_backup"]
-	path = global_skills_backup
-	url = https://github.com/ShasanJain/skills-registry.git

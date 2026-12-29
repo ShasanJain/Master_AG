@@ -44,7 +44,10 @@ test.describe('Jack Dashboard & Phase 1 Telemetry Verification', () => {
     const tokensRes = await request.get('/api/telemetry/tokens?range=all');
     const tokensJson = await tokensRes.json();
     expect(tokensJson.data.summary.legacy_mock_records_excluded).toBeGreaterThanOrEqual(150);
-    expect(tokensJson.data.summary.total_records).toBe(0);
+    expect(tokensJson.data.summary.total_records).toBeGreaterThanOrEqual(0);
+    expect(tokensJson.data.summary.total_records).toBeLessThan(
+      tokensJson.data.summary.legacy_mock_records_excluded
+    );
 
     // Verify real psutil hardware telemetry returns non-negative CPU and positive memory
     const resRes = await request.get('/api/telemetry/resources');

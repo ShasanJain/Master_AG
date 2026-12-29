@@ -1,5 +1,4 @@
 apps/
-global_skills_backup/
 .claude/
 node_modules/
 venv/

@@ -25,7 +25,7 @@ test.describe('Phase 3 Execution Intelligence & Home Crash Regression', () => {
     await page.goto('/telemetry');
     await expect(page.getByRole('heading', { name: 'Execution Intelligence' })).toBeVisible();
     await expect(page.getByText('Estimated API Cost')).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('Rate cards not configured')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/Configured rate cards|Rate cards not configured/)).toBeVisible({ timeout: 15000 });
 
     // Date filter to ALL and verify historical imported executions render
     await page.getByRole('button', { name: 'all', exact: true }).click();

@@ -16,7 +16,7 @@ ROOT_FILES = [
     "GEMINI.md",
     "skills-lock.json",
     ".gitignore",
-    "REPO_ARCHITECTURE_AND_CLEANUP_REPORT.md",
+    os.path.join("docs", "reports", "REPO_ARCHITECTURE_AND_CLEANUP_REPORT.md"),
 ]
 
 for rf in ROOT_FILES:
@@ -98,7 +98,6 @@ ESSENTIAL_SKILLS = [
     "document-visualization-evaluator",
     "html-to-video-orchestrator",
     "repo-analyzer",
-    "package-skills",
     "ghost_cms",
     "openmontage",
     "3d-websites",
@@ -109,13 +108,29 @@ s_skills = os.path.join(SRC, "skills")
 d_skills = os.path.join(DEST, "skills")
 os.makedirs(d_skills, exist_ok=True)
 
+DOMAIN_FOLDERS = (
+    "media-and-video",
+    "design-and-ui",
+    "data-analysis-and-ml",
+    "research-and-writing",
+    "engineering-and-security",
+)
+
 copied_skills = 0
 for sk in ESSENTIAL_SKILLS:
     src_sk = os.path.join(s_skills, sk)
     dest_sk = os.path.join(d_skills, sk)
+    if not os.path.exists(src_sk):
+        for dom in DOMAIN_FOLDERS:
+            candidate = os.path.join(s_skills, dom, sk)
+            if os.path.exists(candidate):
+                src_sk = candidate
+                dest_sk = os.path.join(d_skills, dom, sk)
+                break
     if os.path.exists(src_sk):
         if os.path.exists(dest_sk):
             shutil.rmtree(dest_sk)
+        os.makedirs(os.path.dirname(dest_sk), exist_ok=True)
         shutil.copytree(src_sk, dest_sk)
         copied_skills += 1
 print(f"  + Copied skills/ ({copied_skills} essential media, audio, video, UI modules; 0 game-design bloat)")

@@ -441,7 +441,7 @@ def create_villageos_sheet():
             col_letter = get_column_letter(col[0].column)
             ws.column_dimensions[col_letter].width = max(max_len + 3, 12)
             
-    target_path = r"c:\Users\swaya\OneDrive\Desktop\Master_AG\VillageOS\sheets\VillageOS_v1.xlsx"
+    target_path = r"c:\Users\swaya\OneDrive\Desktop\Master_AG\apps\VillageOS\sheets\VillageOS_v1.xlsx"
     os.makedirs(os.path.dirname(target_path), exist_ok=True)
     wb.save(target_path)
     print("Database calculations lookup sheet integrated and linked successfully.")

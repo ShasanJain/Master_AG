@@ -23,7 +23,7 @@ const APPS: AppMeta[] = [
     tech: 'Next.js 15, TSX, Firebase',
     emoji: '🎓',
     repo: 'Local Workspace',
-    path: 'hackkit'
+    path: 'apps/hackkit'
   },
   {
     id: 'finswipe',
@@ -33,7 +33,7 @@ const APPS: AppMeta[] = [
     tech: 'React 19, Vite, Tailwind CSS',
     emoji: '💸',
     repo: 'aryan-sharma21/FinSwipe',
-    path: 'FinSwipe'
+    path: 'apps/FinSwipe'
   },
   {
     id: 'finbuddy',
@@ -43,7 +43,7 @@ const APPS: AppMeta[] = [
     tech: 'Next.js 16, TSX, Translate API',
     emoji: '🤖',
     repo: 'Adides21/FinBuddy_PromptWarsMUM',
-    path: 'FinBuddy_PromptWarsMUM'
+    path: 'apps/FinBuddy_PromptWarsMUM'
   },
   {
     id: 'finlit-agent',
@@ -53,7 +53,7 @@ const APPS: AppMeta[] = [
     tech: 'Python Flask, Text-To-Speech',
     emoji: '🚀',
     repo: 'hvt77/gcp-promptwars-hvt-finlit-agent',
-    path: 'gcp-promptwars-hvt-finlit-agent'
+    path: 'apps/gcp-promptwars-hvt-finlit-agent'
   },
   {
     id: 'caresync',
@@ -63,7 +63,7 @@ const APPS: AppMeta[] = [
     tech: 'React 18, Express, Zustand',
     emoji: '🏥',
     repo: 'Programmer-NITIN/CareSync-AI',
-    path: 'CareSync-AI'
+    path: 'apps/CareSync-AI'
   },
   {
     id: 'ecopulse',
@@ -73,7 +73,7 @@ const APPS: AppMeta[] = [
     tech: 'Next.js 16, TSX, Recharts',
     emoji: '🌱',
     repo: 'vindhya-hv/EcoPulse-AI',
-    path: 'EcoPulse-AI'
+    path: 'apps/EcoPulse-AI'
   }
 ];
 
@@ -179,19 +179,19 @@ export default function SandboxPage() {
               <div className="bg-[var(--surface)] p-3 rounded font-mono text-[9px] text-[var(--foreground)] space-y-2 border border-[var(--border)] overflow-x-auto">
                 <div>
                   <p className="text-[var(--primary)] font-bold mb-0.5"># FinSwipe (Port 5174)</p>
-                  <p className="select-all">cd FinSwipe && npm run dev -- --port 5174</p>
+                  <p className="select-all">cd apps/FinSwipe && npm run dev -- --port 5174</p>
                 </div>
                 <div>
                   <p className="text-[var(--primary)] font-bold mb-0.5"># FinBuddy (Port 3001)</p>
-                  <p className="select-all">cd FinBuddy_PromptWarsMUM && npm run dev -- --port 3001</p>
+                  <p className="select-all">cd apps/FinBuddy_PromptWarsMUM && npm run dev -- --port 3001</p>
                 </div>
                 <div>
                   <p className="text-[var(--primary)] font-bold mb-0.5"># CareSync AI (Port 5173)</p>
-                  <p className="select-all">cd CareSync-AI/caresync-ai/frontend && npm run dev</p>
+                  <p className="select-all">cd apps/CareSync-AI/caresync-ai/frontend && npm run dev</p>
                 </div>
                 <div>
                   <p className="text-[var(--primary)] font-bold mb-0.5"># EcoPulse AI (Port 3002)</p>
-                  <p className="select-all">cd EcoPulse-AI && npm run dev -- --port 3002</p>
+                  <p className="select-all">cd apps/EcoPulse-AI && npm run dev -- --port 3002</p>
                 </div>
               </div>
             </div>

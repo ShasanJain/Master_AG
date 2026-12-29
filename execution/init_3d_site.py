@@ -14,7 +14,7 @@ def init_site(name, path, template_type, test_mode=False):
 
     # Resolve source directories
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    template_src_dir = os.path.join(base_dir, "skills", "3d-websites", "examples")
+    template_src_dir = os.path.join(base_dir, "skills", "design-and-ui", "3d-websites", "examples")
 
     if not os.path.exists(template_src_dir):
         print(f"[-] Source template directory not found: {template_src_dir}")

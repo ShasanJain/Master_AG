@@ -63,7 +63,7 @@ def configure_env(provider, api_key, model_id=None, base_url=None, langsmith_key
     print(f"[OpenWiki Runner] Configured {env_path}")
 
 def run_cli(command_args):
-    openwiki_dir = Path(__file__).parent.parent / "openwiki"
+    openwiki_dir = Path(__file__).parent.parent / "apps" / "openwiki"
     cmd = ["cmd.exe", "/c", "npx", "tsx", "src/cli.tsx"] + command_args
     print(f"[OpenWiki Runner] Executing: {' '.join(cmd)} in {openwiki_dir}")
     

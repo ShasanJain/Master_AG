@@ -102,7 +102,7 @@ class TestSkillOverlapAndImport(unittest.TestCase):
         self.assertEqual(ctx["security_warnings"][0]["severity"], "HIGH")
 
     def test_repo_analyzer_skill_passes_100_audit(self):
-        path = os.path.join(BASE_DIR, "skills", "repo-analyzer", "SKILL.md")
+        path = os.path.join(BASE_DIR, "skills", "engineering-and-security", "repo-analyzer", "SKILL.md")
         with open(path, "r", encoding="utf-8") as f:
             score, reasons = audit_skill_content(f.read())
         self.assertEqual(score, 100, f"Expected 100/100 score, got {score}: {reasons}")

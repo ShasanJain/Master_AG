@@ -12,8 +12,10 @@ try:
 except ImportError:
     pass
 
-# Add the local directory to python path just in case
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Add the local tradingagents app directory to python path
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(BASE_DIR, "apps", "tradingagents"))
+sys.path.append(BASE_DIR)
 
 try:
     from tradingagents.default_config import DEFAULT_CONFIG

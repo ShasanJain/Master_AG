@@ -20,15 +20,14 @@ scratch/seo-skill-repo/
 graphify-out/
 
 # Cloned libraries
-tradingagents/
+apps/tradingagents/
 
 # Node & Next.js builds
 .next/
 node_modules/
 test-results/
 .claude/
-openwiki/
-openwiki
+apps/openwiki/
 
 # Video & audio render caches
 **/frames/
@@ -43,4 +42,5 @@ references/
 
 # Standalone sidecar apps embedded by Jack Dashboard
 .apps/
+apps/opencut-web/
 

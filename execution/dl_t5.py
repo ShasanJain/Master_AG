@@ -3,7 +3,7 @@ import os
 import sys
 
 URL = "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/umt5-xxl-enc-fp8_e4m3fn.safetensors?download=true"
-OUT_PATH = r"C:\Users\swaya\OneDrive\Desktop\Master_AG\ComfyUI\models\text_encoders\umt5-xxl-enc-fp8_e4m3fn.safetensors"
+OUT_PATH = r"C:\Users\swaya\OneDrive\Desktop\Master_AG\apps\ComfyUI\models\text_encoders\umt5-xxl-enc-fp8_e4m3fn.safetensors"
 
 def reporthook(blocknum, blocksize, totalsize):
     readsofar = blocknum * blocksize

@@ -64,8 +64,8 @@ When an execution step or script breaks:
 - Playwright E2E tests: `cd dashboard && npx playwright test`
 
 ### VillageOS Web (Next.js, Travian Automation & Intelligence)
-- Web portal: `cd VillageOS/web && npm run dev`
-- Build verification: `cd VillageOS/web && npm run build`
+- Web portal: `cd apps/VillageOS/web && npm run dev`
+- Build verification: `cd apps/VillageOS/web && npm run build`
 
 ### Python Tools (`execution/`)
 - Skills lock verification: `python execution/skills_lock_verify.py`
@@ -87,7 +87,7 @@ When an execution step or script breaks:
 - On Windows PowerShell, execute global npm/npx scripts via `cmd.exe /c` (e.g., `cmd.exe /c npm run build`).
 
 ### 3. Media & Video Engineering
-- Programmatic React video rendering uses **Remotion** (`skills/remotion/`, `skills/remotion-official/`).
-- Audio synthesis uses **ElevenLabs** & **AceStep** (`skills/elevenlabs/`, `skills/acestep/`).
-- Video stitching, encoding, filter graphs use **FFmpeg** & **MoviePy** (`skills/ffmpeg/`, `skills/moviepy/`).
+- Programmatic React video rendering uses **Remotion** (`skills/media-and-video/remotion/`, `skills/media-and-video/remotion-official/`).
+- Audio synthesis uses **ElevenLabs** & **AceStep** (`skills/media-and-video/elevenlabs/`, `skills/media-and-video/acestep/`).
+- Video stitching, encoding, filter graphs use **FFmpeg** & **MoviePy** (`skills/media-and-video/ffmpeg/`, `skills/media-and-video/moviepy/`).
 

@@ -1,643 +1,565 @@
 {
   "entries": [
     {
-      "path": "skills/repo-analyzer"
+      "path": "skills\\data-analysis-and-ml\\analytics-strategy"
     },
     {
-      "path": "skills/3d-websites"
+      "path": "skills\\data-analysis-and-ml\\behavioural-analytics"
     },
     {
-      "path": "skills/3d-websites-settings"
+      "path": "skills\\data-analysis-and-ml\\data-transform"
     },
     {
-      "path": "skills/autonomous-agent-loop"
+      "path": "skills\\data-analysis-and-ml\\experiment-readout"
     },
     {
-      "path": "skills/document-visualization-evaluator"
+      "path": "skills\\data-analysis-and-ml\\experimental-data-analysis"
     },
     {
-      "path": "skills/ghost_cms"
+      "path": "skills\\data-analysis-and-ml\\exploratory-data-analysis"
     },
     {
-      "path": "skills/html-to-video-orchestrator"
+      "path": "skills\\data-analysis-and-ml\\figure-studio"
     },
     {
-      "path": "skills/game-design/emotional-direction/game-design-emotional-canvas"
+      "path": "skills\\data-analysis-and-ml\\graph-interpretation"
     },
     {
-      "path": "skills/game-design/emotional-direction/emotional-canvas-moodboard"
+      "path": "skills\\data-analysis-and-ml\\graphical-abstract-generator"
     },
     {
-      "path": "skills/game-design/planning-strategy/game-dev-first-steps"
+      "path": "skills\\data-analysis-and-ml\\matplotlib"
     },
     {
-      "path": "skills/game-design/planning-strategy/game-dev-team-gap"
+      "path": "skills\\data-analysis-and-ml\\plotly"
     },
     {
-      "path": "skills/game-design/planning-strategy/game-dev-budget-estimator"
+      "path": "skills\\data-analysis-and-ml\\qual-quant-triangulation"
     },
     {
-      "path": "skills/game-design/planning-strategy/game-dev-time-estimator"
+      "path": "skills\\data-analysis-and-ml\\scientific-schematics"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-grow-design"
+      "path": "skills\\data-analysis-and-ml\\scikit-survival"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-goal-framing"
+      "path": "skills\\data-analysis-and-ml\\seaborn"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-option-generation"
+      "path": "skills\\data-analysis-and-ml\\shap"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-five-options"
+      "path": "skills\\data-analysis-and-ml\\statistical-analysis-advisor"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-roadblock-reframing"
+      "path": "skills\\data-analysis-and-ml\\upset-plot-converter"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-ideal-outcome-backcasting"
+      "path": "skills\\design-and-ui\\3d-websites-settings"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-transformative-reuse"
+      "path": "skills\\design-and-ui\\3d-websites"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-feature-prioritization"
+      "path": "skills\\design-and-ui\\android-design-guidelines"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-one-page-design-doc"
+      "path": "skills\\design-and-ui\\awwwards"
     },
     {
-      "path": "skills/game-design/decision-frameworks/game-design-one-thing-to-remove"
+      "path": "skills\\design-and-ui\\design-system"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-player-motivation-audit"
+      "path": "skills\\design-and-ui\\frontend-design"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-player-need-satisfaction-audit"
+      "path": "skills\\design-and-ui\\hallmark"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-bartle-archetype-audit"
+      "path": "skills\\design-and-ui\\ios-design-guidelines"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-granular-player-motivation-audit"
+      "path": "skills\\design-and-ui\\jakobs-law"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-big-five-personality-audit"
+      "path": "skills\\design-and-ui\\jury"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-fantasy-extractor"
+      "path": "skills\\design-and-ui\\law-of-closure"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-player-persona-extractor"
+      "path": "skills\\design-and-ui\\law-of-continuity"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-player-perspective-reframe"
+      "path": "skills\\design-and-ui\\law-of-figure-ground"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-player-segment-perception-audit"
+      "path": "skills\\design-and-ui\\law-of-similarity"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-player-values-mapper"
+      "path": "skills\\design-and-ui\\logo-design"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-thinking-fast-and-slow-audit"
+      "path": "skills\\design-and-ui\\nothing-design"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-zeigarnik-effect-audit"
+      "path": "skills\\design-and-ui\\serial-position-effect"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-peak-end-audit"
+      "path": "skills\\design-and-ui\\teslers-law"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-smart-goal-audit"
+      "path": "skills\\design-and-ui\\web-design-engineer"
     },
     {
-      "path": "skills/game-design/motivation-psychology/game-design-molyneux-lens"
+      "path": "skills\\engineering-and-security\\agents-md-sync"
     },
     {
-      "path": "skills/game-design/multiplayer-social/game-design-multiplayer-feature-audit"
+      "path": "skills\\engineering-and-security\\autonomous-agent-loop"
     },
     {
-      "path": "skills/game-design/multiplayer-social/game-design-social-satisfaction-matrix"
+      "path": "skills\\engineering-and-security\\backup-and-disaster-recovery"
     },
     {
-      "path": "skills/game-design/multiplayer-social/game-design-prosocial-session-chapters"
+      "path": "skills\\engineering-and-security\\claude-reflect"
     },
     {
-      "path": "skills/game-design/multiplayer-social/game-design-leaderboard-audit"
+      "path": "skills\\engineering-and-security\\feature-flagging"
     },
     {
-      "path": "skills/game-design/multiplayer-social/game-design-leaderboard-builder"
+      "path": "skills\\engineering-and-security\\flow-test"
     },
     {
-      "path": "skills/game-design/prototyping-uncertainty/game-design-unknown-unknowns-prototyping"
+      "path": "skills\\engineering-and-security\\happy-path-audit"
     },
     {
-      "path": "skills/game-design/prototyping-uncertainty/game-design-prototype-intent-audit"
+      "path": "skills\\engineering-and-security\\i-have-adhd"
     },
     {
-      "path": "skills/game-design/prototyping-uncertainty/game-design-prototyping-companion"
+      "path": "skills\\engineering-and-security\\kb-retriever"
     },
     {
-      "path": "skills/game-design/behavior-adoption/game-design-fogg-behavior-audit"
+      "path": "skills\\engineering-and-security\\morning-dev-routine"
     },
     {
-      "path": "skills/game-design/behavior-adoption/game-design-friction-journey-audit"
+      "path": "skills\\engineering-and-security\\offensive-ai-security"
     },
     {
-      "path": "skills/game-design/behavior-adoption/game-design-ftue-hero-journey-audit"
+      "path": "skills\\engineering-and-security\\offensive-api-abuse"
     },
     {
-      "path": "skills/game-design/behavior-adoption/game-design-goal-density-and-immediacy-audit"
+      "path": "skills\\engineering-and-security\\offensive-cicd-pipeline"
     },
     {
-      "path": "skills/game-design/behavior-adoption/game-design-premium-pass-audit"
+      "path": "skills\\engineering-and-security\\offensive-cloud"
     },
     {
-      "path": "skills/game-design/randomness-fairness/game-design-perceived-randomness-audit"
+      "path": "skills\\engineering-and-security\\playwright-recording"
     },
     {
-      "path": "skills/game-design/randomness-fairness/game-design-attribution-audit"
+      "path": "skills\\engineering-and-security\\repo-analyzer"
     },
     {
-      "path": "skills/game-design/randomness-fairness/game-design-flow-audit"
+      "path": "skills\\engineering-and-security\\runpod"
     },
     {
-      "path": "skills/game-design/randomness-fairness/game-design-fairness-frustration-audit"
+      "path": "skills\\engineering-and-security\\security-audit"
     },
     {
-      "path": "skills/game-design/audits-general/design-red-team-audit"
+      "path": "skills\\engineering-and-security\\skill-auditor"
     },
     {
-      "path": "skills/game-design/audits-general/game-design-kpi-coverage-audit"
+      "path": "skills\\engineering-and-security\\unhappy-paths"
     },
     {
-      "path": "skills/game-design/audits-general/game-design-novelty-spectrum-audit"
+      "path": "skills\\game-design\\audits-general\\design-red-team-audit"
     },
     {
-      "path": "skills/game-design/audits-general/game-design-pitch-deck-audit"
+      "path": "skills\\game-design\\audits-general\\game-design-kpi-coverage-audit"
     },
     {
-      "path": "skills/game-design/software-management/software-team-conflict-patterns"
+      "path": "skills\\game-design\\audits-general\\game-design-novelty-spectrum-audit"
     },
     {
-      "path": "skills/openmontage/INDEX.md"
+      "path": "skills\\game-design\\audits-general\\game-design-pitch-deck-audit"
     },
     {
-      "path": "skills/openmontage/core/color-grading.md"
+      "path": "skills\\game-design\\behavior-adoption\\game-design-fogg-behavior-audit"
     },
     {
-      "path": "skills/openmontage/core/ffmpeg.md"
+      "path": "skills\\game-design\\behavior-adoption\\game-design-friction-journey-audit"
     },
     {
-      "path": "skills/openmontage/core/hyperframes.md"
+      "path": "skills\\game-design\\behavior-adoption\\game-design-ftue-hero-journey-audit"
     },
     {
-      "path": "skills/openmontage/core/remotion.md"
+      "path": "skills\\game-design\\behavior-adoption\\game-design-goal-density-and-immediacy-audit"
     },
     {
-      "path": "skills/openmontage/core/subtitle-sync.md"
+      "path": "skills\\game-design\\behavior-adoption\\game-design-premium-pass-audit"
     },
     {
-      "path": "skills/openmontage/core/whisperx.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-feature-prioritization"
     },
     {
-      "path": "skills/openmontage/creative/animation-pipeline.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-five-options"
     },
     {
-      "path": "skills/openmontage/creative/bg-remove-usage.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-goal-framing"
     },
     {
-      "path": "skills/openmontage/creative/broll-planning.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-grow-design"
     },
     {
-      "path": "skills/openmontage/creative/cinematic.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-ideal-outcome-backcasting"
     },
     {
-      "path": "skills/openmontage/creative/data-visualization.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-one-page-design-doc"
     },
     {
-      "path": "skills/openmontage/creative/diagram-gen-usage.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-one-thing-to-remove"
     },
     {
-      "path": "skills/openmontage/creative/enhancement-strategy.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-option-generation"
     },
     {
-      "path": "skills/openmontage/creative/face-restore-usage.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-roadblock-reframing"
     },
     {
-      "path": "skills/openmontage/creative/image-gen-usage.md"
+      "path": "skills\\game-design\\decision-frameworks\\game-design-transformative-reuse"
     },
     {
-      "path": "skills/openmontage/creative/image-provider-usage.md"
+      "path": "skills\\game-design\\emotional-direction\\emotional-canvas-moodboard"
     },
     {
-      "path": "skills/openmontage/creative/lip-sync-usage.md"
+      "path": "skills\\game-design\\emotional-direction\\game-design-emotional-canvas"
     },
     {
-      "path": "skills/openmontage/creative/long-form.md"
+      "path": "skills\\game-design\\game-design-brainstorm-methods"
     },
     {
-      "path": "skills/openmontage/creative/manim-usage.md"
+      "path": "skills\\game-design\\game-design-core-loop-extractor"
     },
     {
-      "path": "skills/openmontage/creative/music-gen-usage.md"
+      "path": "skills\\game-design\\game-design-creative-unblocker"
     },
     {
-      "path": "skills/openmontage/creative/scene-detect-usage.md"
+      "path": "skills\\game-design\\game-design-design-pillars-extractor"
     },
     {
-      "path": "skills/openmontage/creative/screen-recording.md"
+      "path": "skills\\game-design\\game-design-failure-loop-audit"
     },
     {
-      "path": "skills/openmontage/creative/short-form.md"
+      "path": "skills\\game-design\\game-design-systematizing-empathizing-audit"
     },
     {
-      "path": "skills/openmontage/creative/sound-design.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-bartle-archetype-audit"
     },
     {
-      "path": "skills/openmontage/creative/stock-sourcing-usage.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-big-five-personality-audit"
     },
     {
-      "path": "skills/openmontage/creative/storytelling.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-fantasy-extractor"
     },
     {
-      "path": "skills/openmontage/creative/talking-head-gen-usage.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-granular-player-motivation-audit"
     },
     {
-      "path": "skills/openmontage/creative/typography.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-molyneux-lens"
     },
     {
-      "path": "skills/openmontage/creative/upscale-usage.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-peak-end-audit"
     },
     {
-      "path": "skills/openmontage/creative/video-editing.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-player-motivation-audit"
     },
     {
-      "path": "skills/openmontage/creative/video-gen-prompting.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-player-need-satisfaction-audit"
     },
     {
-      "path": "skills/openmontage/creative/video-stitching.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-player-persona-extractor"
     },
     {
-      "path": "skills/openmontage/creative/video-understand-usage.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-player-perspective-reframe"
     },
     {
-      "path": "skills/openmontage/creative/prompting/grok-prompting.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-player-segment-perception-audit"
     },
     {
-      "path": "skills/openmontage/creative/prompting/hunyuan-prompting.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-player-values-mapper"
     },
     {
-      "path": "skills/openmontage/creative/prompting/ltx-prompting.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-smart-goal-audit"
     },
     {
-      "path": "skills/openmontage/creative/prompting/seedance-prompting.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-thinking-fast-and-slow-audit"
     },
     {
-      "path": "skills/openmontage/creative/prompting/sora-prompting.md"
+      "path": "skills\\game-design\\motivation-psychology\\game-design-zeigarnik-effect-audit"
     },
     {
-      "path": "skills/openmontage/creative/prompting/veo-prompting.md"
+      "path": "skills\\game-design\\multiplayer-social\\game-design-leaderboard-audit"
     },
     {
-      "path": "skills/openmontage/meta/animation-runtime-selector.md"
+      "path": "skills\\game-design\\multiplayer-social\\game-design-leaderboard-builder"
     },
     {
-      "path": "skills/openmontage/meta/bespoke-composition.md"
+      "path": "skills\\game-design\\multiplayer-social\\game-design-multiplayer-feature-audit"
     },
     {
-      "path": "skills/openmontage/meta/capability-extension.md"
+      "path": "skills\\game-design\\multiplayer-social\\game-design-prosocial-session-chapters"
     },
     {
-      "path": "skills/openmontage/meta/checkpoint-protocol.md"
+      "path": "skills\\game-design\\multiplayer-social\\game-design-social-satisfaction-matrix"
     },
     {
-      "path": "skills/openmontage/meta/creative-intake.md"
+      "path": "skills\\game-design\\planning-strategy\\game-dev-budget-estimator"
     },
     {
-      "path": "skills/openmontage/meta/onboarding.md"
+      "path": "skills\\game-design\\planning-strategy\\game-dev-first-steps"
     },
     {
-      "path": "skills/openmontage/meta/reviewer.md"
+      "path": "skills\\game-design\\planning-strategy\\game-dev-team-gap"
     },
     {
-      "path": "skills/openmontage/meta/skill-creator.md"
+      "path": "skills\\game-design\\planning-strategy\\game-dev-time-estimator"
     },
     {
-      "path": "skills/openmontage/meta/video-reference-analyst.md"
+      "path": "skills\\game-design\\prototyping-uncertainty\\game-design-prototype-intent-audit"
     },
     {
-      "path": "skills/openmontage/meta/voice-performance-director.md"
+      "path": "skills\\game-design\\prototyping-uncertainty\\game-design-prototyping-companion"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/asset-director.md"
+      "path": "skills\\game-design\\prototyping-uncertainty\\game-design-unknown-unknowns-prototyping"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/compose-director.md"
+      "path": "skills\\game-design\\randomness-fairness\\game-design-attribution-audit"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/edit-director.md"
+      "path": "skills\\game-design\\randomness-fairness\\game-design-fairness-frustration-audit"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/executive-producer.md"
+      "path": "skills\\game-design\\randomness-fairness\\game-design-flow-audit"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/idea-director.md"
+      "path": "skills\\game-design\\randomness-fairness\\game-design-perceived-randomness-audit"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/proposal-director.md"
+      "path": "skills\\game-design\\software-management\\software-team-conflict-patterns"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/publish-director.md"
+      "path": "skills\\media-and-video\\acestep"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/research-director.md"
+      "path": "skills\\media-and-video\\animate"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/scene-director.md"
+      "path": "skills\\media-and-video\\elevenlabs"
     },
     {
-      "path": "skills/openmontage/pipelines/animation/script-director.md"
+      "path": "skills\\media-and-video\\ffmpeg"
     },
     {
-      "path": "skills/openmontage/pipelines/avatar-spokesperson/asset-director.md"
+      "path": "skills\\media-and-video\\gpt-image-2"
     },
     {
-      "path": "skills/openmontage/pipelines/avatar-spokesperson/compose-director.md"
+      "path": "skills\\media-and-video\\html-to-video-orchestrator"
     },
     {
-      "path": "skills/openmontage/pipelines/avatar-spokesperson/edit-director.md"
+      "path": "skills\\media-and-video\\ltx2"
     },
     {
-      "path": "skills/openmontage/pipelines/avatar-spokesperson/executive-producer.md"
+      "path": "skills\\media-and-video\\motion-showreel"
     },
     {
-      "path": "skills/openmontage/pipelines/avatar-spokesperson/idea-director.md"
+      "path": "skills\\media-and-video\\moviepy"
     },
     {
-      "path": "skills/openmontage/pipelines/avatar-spokesperson/publish-director.md"
+      "path": "skills\\media-and-video\\openmontage"
     },
     {
-      "path": "skills/openmontage/pipelines/avatar-spokesperson/scene-director.md"
+      "path": "skills\\media-and-video\\qwen-edit"
     },
     {
-      "path": "skills/openmontage/pipelines/avatar-spokesperson/script-director.md"
+      "path": "skills\\media-and-video\\remotion-official"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/asset-director.md"
+      "path": "skills\\media-and-video\\remotion"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/character-design-director.md"
+      "path": "skills\\media-and-video\\sound-studio"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/compose-director.md"
+      "path": "skills\\media-and-video\\web-video-presentation"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/edit-director.md"
+      "path": "skills\\research-and-writing\\author-response-builder"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/executive-producer.md"
+      "path": "skills\\research-and-writing\\beautiful-article"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/proposal-director.md"
+      "path": "skills\\research-and-writing\\claim-strength-calibrator"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/publish-director.md"
+      "path": "skills\\research-and-writing\\concept-selection"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/research-director.md"
+      "path": "skills\\research-and-writing\\conference-abstract-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/rig-plan-director.md"
+      "path": "skills\\research-and-writing\\consistency-checker-across-manuscript"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/scene-director.md"
+      "path": "skills\\research-and-writing\\contradictory-findings-resolver"
     },
     {
-      "path": "skills/openmontage/pipelines/character-animation/script-director.md"
+      "path": "skills\\research-and-writing\\discussion-composer"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/asset-director.md"
+      "path": "skills\\research-and-writing\\document-visualization-evaluator"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/compose-director.md"
+      "path": "skills\\research-and-writing\\evidence-level-ranker"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/edit-director.md"
+      "path": "skills\\research-and-writing\\expert-interview-generator"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/executive-producer.md"
+      "path": "skills\\research-and-writing\\expert-interview-topics"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/idea-director.md"
+      "path": "skills\\research-and-writing\\figure-first-paper-reader"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/proposal-director.md"
+      "path": "skills\\research-and-writing\\figure-legend-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/publish-director.md"
+      "path": "skills\\research-and-writing\\ghost_cms"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/research-director.md"
+      "path": "skills\\research-and-writing\\grant-specific-aims-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/scene-director.md"
+      "path": "skills\\research-and-writing\\high-value-paper-screener"
     },
     {
-      "path": "skills/openmontage/pipelines/cinematic/script-director.md"
+      "path": "skills\\research-and-writing\\introduction-logic-builder"
     },
     {
-      "path": "skills/openmontage/pipelines/clip-factory/asset-director.md"
+      "path": "skills\\research-and-writing\\introduction-section-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/clip-factory/compose-director.md"
+      "path": "skills\\research-and-writing\\key-takeaways"
     },
     {
-      "path": "skills/openmontage/pipelines/clip-factory/edit-director.md"
+      "path": "skills\\research-and-writing\\lay-summary-for-cross-disciplinary-teams"
     },
     {
-      "path": "skills/openmontage/pipelines/clip-factory/executive-producer.md"
+      "path": "skills\\research-and-writing\\limitation-and-risk-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/clip-factory/idea-director.md"
+      "path": "skills\\research-and-writing\\litbase"
     },
     {
-      "path": "skills/openmontage/pipelines/clip-factory/publish-director.md"
+      "path": "skills\\research-and-writing\\literature-close-read"
     },
     {
-      "path": "skills/openmontage/pipelines/clip-factory/scene-director.md"
+      "path": "skills\\research-and-writing\\literature-extensive-read"
     },
     {
-      "path": "skills/openmontage/pipelines/clip-factory/script-director.md"
+      "path": "skills\\research-and-writing\\market-research-report-generator"
     },
     {
-      "path": "skills/openmontage/pipelines/documentary-montage/asset-director.md"
+      "path": "skills\\research-and-writing\\method-gap-detector"
     },
     {
-      "path": "skills/openmontage/pipelines/documentary-montage/compose-director.md"
+      "path": "skills\\research-and-writing\\methodology-extractor"
     },
     {
-      "path": "skills/openmontage/pipelines/documentary-montage/edit-director.md"
+      "path": "skills\\research-and-writing\\methods-section-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/documentary-montage/executive-producer.md"
+      "path": "skills\\research-and-writing\\multi-source-news-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/documentary-montage/idea-director.md"
+      "path": "skills\\research-and-writing\\novelty-vs-feasibility-assessor"
     },
     {
-      "path": "skills/openmontage/pipelines/documentary-montage/scene-director.md"
+      "path": "skills\\research-and-writing\\paper-2-web"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/asset-director.md"
+      "path": "skills\\research-and-writing\\paper-sprint-review"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/compose-director.md"
+      "path": "skills\\research-and-writing\\paper-to-claim-verifier"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/edit-director.md"
+      "path": "skills\\research-and-writing\\parallel-concepts"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/executive-producer.md"
+      "path": "skills\\research-and-writing\\poster-storyline-builder"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/idea-director.md"
+      "path": "skills\\research-and-writing\\reference-integrity-checker"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/proposal-director.md"
+      "path": "skills\\research-and-writing\\reporting-guideline-compliance-checker"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/publish-director.md"
+      "path": "skills\\research-and-writing\\reproducibility-check"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/research-director.md"
+      "path": "skills\\research-and-writing\\result-reliability-checker"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/scene-director.md"
+      "path": "skills\\research-and-writing\\results-section-structurer"
     },
     {
-      "path": "skills/openmontage/pipelines/explainer/script-director.md"
+      "path": "skills\\research-and-writing\\results-section-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/hybrid/asset-director.md"
+      "path": "skills\\research-and-writing\\retraction-watcher"
     },
     {
-      "path": "skills/openmontage/pipelines/hybrid/compose-director.md"
+      "path": "skills\\research-and-writing\\revision-strategy-planner"
     },
     {
-      "path": "skills/openmontage/pipelines/hybrid/edit-director.md"
+      "path": "skills\\research-and-writing\\scholar-evaluation"
     },
     {
-      "path": "skills/openmontage/pipelines/hybrid/executive-producer.md"
+      "path": "skills\\research-and-writing\\sci-paper-reviewer"
     },
     {
-      "path": "skills/openmontage/pipelines/hybrid/idea-director.md"
+      "path": "skills\\research-and-writing\\science-popularization-article"
     },
     {
-      "path": "skills/openmontage/pipelines/hybrid/publish-director.md"
+      "path": "skills\\research-and-writing\\scientific-critical-thinking"
     },
     {
-      "path": "skills/openmontage/pipelines/hybrid/scene-director.md"
+      "path": "skills\\research-and-writing\\seo-aeo-geo"
     },
     {
-      "path": "skills/openmontage/pipelines/hybrid/script-director.md"
+      "path": "skills\\research-and-writing\\soft-article-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/localization-dub/asset-director.md"
+      "path": "skills\\research-and-writing\\study-design-identifier"
     },
     {
-      "path": "skills/openmontage/pipelines/localization-dub/compose-director.md"
+      "path": "skills\\research-and-writing\\table-narrative-writer"
     },
     {
-      "path": "skills/openmontage/pipelines/localization-dub/edit-director.md"
+      "path": "skills\\research-and-writing\\target-journal-matcher"
     },
     {
-      "path": "skills/openmontage/pipelines/localization-dub/executive-producer.md"
+      "path": "skills\\research-and-writing\\text-to-technical-roadmap"
     },
     {
-      "path": "skills/openmontage/pipelines/localization-dub/idea-director.md"
+      "path": "skills\\research-and-writing\\title-and-abstract-optimizer"
     },
     {
-      "path": "skills/openmontage/pipelines/localization-dub/publish-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/localization-dub/scene-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/localization-dub/script-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/podcast-repurpose/asset-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/podcast-repurpose/compose-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/podcast-repurpose/edit-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/podcast-repurpose/executive-producer.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/podcast-repurpose/idea-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/podcast-repurpose/publish-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/podcast-repurpose/scene-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/podcast-repurpose/script-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/screen-demo/asset-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/screen-demo/compose-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/screen-demo/edit-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/screen-demo/executive-producer.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/screen-demo/idea-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/screen-demo/publish-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/screen-demo/scene-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/screen-demo/script-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/talking-head/asset-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/talking-head/compose-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/talking-head/edit-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/talking-head/executive-producer.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/talking-head/idea-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/talking-head/publish-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/talking-head/scene-director.md"
-    },
-    {
-      "path": "skills/openmontage/pipelines/talking-head/script-director.md"
+      "path": "skills\\research-and-writing\\topic-evidence-mapper"
     }
   ]
 }

@@ -1035,7 +1035,7 @@ function QualityAssuranceSection({
           <h3 className="text-base font-bold tracking-tight">Historical QA Pass / Fail Runs</h3>
           {trendData.length === 0 ? (
             <div className="h-[220px] flex items-center justify-center text-xs font-mono text-[var(--muted)] border border-dashed border-[var(--border)] rounded">
-              Run `node skills/animate/tools/review.mjs pieces/&lt;name&gt;` to populate trend history.
+              Run `node skills/media-and-video/animate/tools/review.mjs pieces/&lt;name&gt;` to populate trend history.
             </div>
           ) : (
             <div className="h-[220px]">
@@ -1196,7 +1196,7 @@ function FragmentRow({
             {!rep ? (
               <div className="text-xs font-mono text-[var(--muted)]">
                 Structured QA JSON not yet generated for `{piece.piece}` ({piece.review_sheets.length} JPG sheet(s) on disk). Run{' '}
-                <code>node skills/animate/tools/review.mjs pieces/{piece.piece}</code> to emit <code>review/report.json</code>.
+                <code>node skills/media-and-video/animate/tools/review.mjs pieces/{piece.piece}</code> to emit <code>review/report.json</code>.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">

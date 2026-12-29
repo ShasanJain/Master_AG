@@ -421,6 +421,7 @@ def apply_from_staging(
     skill_name_override: str | None = None,
     merge_target: str | None = None,
     lock: bool = True,
+    category: str | None = None,
 ) -> dict:
     """Apply an analyzed staged import via import_new, merge (net-new only), or skip."""
     clean_id = os.path.basename(staging_id or "")
@@ -442,7 +443,7 @@ def apply_from_staging(
             "message": "Staged import cancelled and temporary files removed.",
         }
 
-    skills_dir = os.path.join(BASE_DIR, "skills")
+    skills_dir = os.path.join(BASE_DIR, "skills", sanitize_name(category)) if category else os.path.join(BASE_DIR, "skills")
     os.makedirs(skills_dir, exist_ok=True)
     results = []
 
@@ -533,6 +534,7 @@ def import_from_git(
     mode: str = "import_new",
     merge_target: str | None = None,
     strict: bool = False,
+    category: str | None = None,
 ) -> dict:
     """Single-shot analyze -> stage -> apply (respecting strict overlap guard if requested)."""
     analysis = analyze_from_git(repo_url, skill_name_override=skill_name_override, branch=branch)
@@ -557,6 +559,7 @@ def import_from_git(
         skill_name_override=skill_name_override,
         merge_target=merge_target,
         lock=lock,
+        category=category,
     )
     if applied.get("status") == "success":
         applied["compatibility"] = analysis.get("compatibility")
@@ -579,6 +582,7 @@ def main():
     parser.add_argument("--mode", choices=["import_new", "merge", "skip"], default="import_new", help="Integration mode")
     parser.add_argument("--merge-target", default=None, help="Existing workspace skill name to merge net-new content into")
     parser.add_argument("--strict", action="store_true", help="Abort direct import if high overlap exists")
+    parser.add_argument("--category", default=None, help="Optional domain subfolder under skills/ (e.g. design-and-ui)")
     parser.add_argument("--no-lock", action="store_true", help="Do not register in skills-lock.json")
     args = parser.parse_args()
 
@@ -589,6 +593,7 @@ def main():
             skill_name_override=args.name,
             merge_target=args.merge_target,
             lock=not args.no_lock,
+            category=args.category,
         )
     elif args.analyze:
         if not args.url:
@@ -607,6 +612,7 @@ def main():
             mode=args.mode,
             merge_target=args.merge_target,
             strict=args.strict,
+            category=args.category,
         )
 
     print(json.dumps(res, indent=2))

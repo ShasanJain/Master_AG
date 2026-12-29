@@ -6,7 +6,7 @@ import urllib.request
 import zipfile
 import shutil
 
-COMFY_DIR = os.path.join(os.path.dirname(__file__), "..", "ComfyUI")
+COMFY_DIR = os.path.join(os.path.dirname(__file__), "..", "apps", "ComfyUI")
 VENV_DIR = os.path.join(COMFY_DIR, "venv")
 PYTHON_EXE = os.path.join(VENV_DIR, "Scripts", "python.exe") if os.name == 'nt' else os.path.join(VENV_DIR, "bin", "python")
 

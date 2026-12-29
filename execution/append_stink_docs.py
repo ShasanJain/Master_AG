@@ -30,7 +30,7 @@ doc_addition = '''
 
 targets = [
     'styles/explainer_2d/STYLE.md',
-    'skills/animate/styles/explainer_2d/STYLE.md'
+    'skills/media-and-video/animate/styles/explainer_2d/STYLE.md'
 ]
 
 for target in targets:

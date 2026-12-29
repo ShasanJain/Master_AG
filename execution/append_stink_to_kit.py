@@ -587,7 +587,7 @@ function drawCalendarCountdown(ctx, dayNum = 1, x = 540, y = 320, opts = {}) {
 
 targets = [
     'styles/explainer_2d/kit.js',
-    'skills/animate/styles/explainer_2d/kit.js'
+    'skills/media-and-video/animate/styles/explainer_2d/kit.js'
 ]
 
 exports_addition = '''  drawThermometerSun,

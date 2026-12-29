@@ -245,7 +245,7 @@ def get_health_telemetry() -> Dict[str, Any]:
     node_bin = shutil.which("node")
     dash_node_modules = os.path.isdir(os.path.join(BASE_DIR, "dashboard", "node_modules"))
     skills_dir = os.path.join(BASE_DIR, "skills")
-    animate_tools_dir = os.path.join(skills_dir, "animate", "tools")
+    animate_tools_dir = os.path.join(skills_dir, "media-and-video", "animate", "tools")
 
     lock_result: Dict[str, Any] = {"status": "unavailable"}
     lock_file = os.path.join(BASE_DIR, "skills-lock.json")
@@ -282,7 +282,13 @@ def get_health_telemetry() -> Dict[str, Any]:
     root_data_dir = os.path.isdir(os.path.join(BASE_DIR, "data"))
     dash_data_dir = os.path.isdir(os.path.join(BASE_DIR, "dashboard", "data"))
     skill_dir_count = (
-        len([d for d in os.listdir(skills_dir) if os.path.isdir(os.path.join(skills_dir, d))])
+        sum(
+            1
+            for r, _, fs in os.walk(skills_dir)
+            if f"{os.sep}sub-skills" not in r
+            and f"{os.sep}examples" not in r
+            and any(f == "SKILL.md" or f.endswith("_skill.md") for f in fs)
+        )
         if os.path.isdir(skills_dir)
         else 0
     )

@@ -101,7 +101,7 @@ def compile_check_execution_python():
 
 
 def syntax_check_animate_mjs():
-    tools_dir = os.path.join(BASE_DIR, "skills", "animate", "tools")
+    tools_dir = os.path.join(BASE_DIR, "skills", "media-and-video", "animate", "tools")
     checked = []
     errors = []
     for fname in sorted(os.listdir(tools_dir)):

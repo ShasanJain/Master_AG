@@ -1,0 +1,24 @@
+[submodule "apps/CareSync-AI"]
+	path = apps/CareSync-AI
+	url = https://github.com/Programmer-NITIN/CareSync-AI.git
+[submodule "apps/ComfyUI"]
+	path = apps/ComfyUI
+	url = https://github.com/comfyanonymous/ComfyUI.git
+[submodule "apps/EcoPulse-AI"]
+	path = apps/EcoPulse-AI
+	url = https://github.com/vindhya-hv/EcoPulse-AI.git
+[submodule "apps/FinBuddy_PromptWarsMUM"]
+	path = apps/FinBuddy_PromptWarsMUM
+	url = https://github.com/Adides21/FinBuddy_PromptWarsMUM.git
+[submodule "apps/FinSwipe"]
+	path = apps/FinSwipe
+	url = https://github.com/aryan-sharma21/FinSwipe.git
+[submodule "apps/finbuddy"]
+	path = apps/finbuddy
+	url = https://github.com/godfather-3/finbuddy.git
+[submodule "apps/gcp-promptwars-hvt-finlit-agent"]
+	path = apps/gcp-promptwars-hvt-finlit-agent
+	url = https://github.com/hvt77/gcp-promptwars-hvt-finlit-agent.git
+[submodule "global_skills_backup"]
+	path = global_skills_backup
+	url = https://github.com/ShasanJain/skills-registry.git

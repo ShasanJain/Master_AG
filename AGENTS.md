@@ -12,7 +12,7 @@
 4. **Semantic Toolkit Retrieval**: Before complex feature builds or fixes, run `python execution/find_skills.py "<task>"` and read matching `skills/` / global skills.
 5. **Layered Implementation**: For complex features, follow [layered-implementation.md](file:///C:/Users/swaya/.gemini/skills/meta/agent/behavioral-modes/sub-skills/layered-implementation.md) in 3 passes (Logic -> UI Skeleton -> Aesthetic Polish) using presets from `C:\Users\swaya\.gemini\skills\design\system`.
 6. **STRICT VALIDATION GATE**: Never declare code/artifacts complete without running native verification (`npm run build`, `npm run lint`, or unit tests) with zero errors.
-   - Domain gates live in skills: `skills/animate/SKILL.md` (`textcheck.mjs` & 9:16 bounds), `skills/flow-test/SKILL.md` (Playwright Windows/locator rules), `.agents/skills/travian_rules/SKILL.md` (Travian parsing).
+   - Domain gates live in skills: `skills/media-and-video/animate/SKILL.md` (`textcheck.mjs` & 9:16 bounds), `skills/engineering-and-security/flow-test/SKILL.md` (Playwright Windows/locator rules), `.agents/skills/travian_rules/SKILL.md` (Travian parsing).
 
 ## Workspace Structure & Slash Commands
 

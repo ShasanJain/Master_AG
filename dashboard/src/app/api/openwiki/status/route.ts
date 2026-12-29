@@ -24,7 +24,7 @@ export async function GET() {
     }
 
     // Check if openwiki dir exists and get its files
-    const openwikiDir = path.join(cwd, 'openwiki');
+    const openwikiDir = path.join(cwd, 'apps', 'openwiki');
     let generatedFiles: { name: string; content: string }[] = [];
 
     if (fs.existsSync(openwikiDir)) {

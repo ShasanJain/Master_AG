@@ -8,7 +8,7 @@ const OPENCUT_URL = `http://127.0.0.1:${OPENCUT_PORT}`;
 
 function getPaths() {
   const repoRoot = path.resolve(process.cwd(), '..');
-  const appDir = path.join(repoRoot, '.apps', 'opencut-web');
+  const appDir = path.join(repoRoot, 'apps', 'opencut-web');
   const scratchDir = path.join(repoRoot, 'scratch');
   const pidPath = path.join(scratchDir, 'opencut_pid.json');
   const logPath = path.join(scratchDir, 'opencut_live.log');

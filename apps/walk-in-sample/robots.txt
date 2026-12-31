@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lanterns-hall.local/sitemap.xml

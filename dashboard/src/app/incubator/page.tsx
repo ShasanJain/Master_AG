@@ -42,7 +42,8 @@ export default function IncubatorPage() {
   const [drafts, setDrafts] = useState<DraftMission[]>([]);
   const [activeMissions, setActiveMissions] = useState<DraftMission[]>([]);
   const [deletedDrafts, setDeletedDrafts] = useState<DraftMission[]>([]);
-  const [prompt, setPrompt] = useState('');
+  const [titleInput, setTitleInput] = useState('');
+  const [descInput, setDescInput] = useState('');
   const [clockIso, setClockIso] = useState('--');
 
   useEffect(() => {
@@ -102,20 +103,47 @@ export default function IncubatorPage() {
     return str.charAt(0).toUpperCase() + str.slice(1);
   };
 
+  const handleDirectAdd = () => {
+    const cleanTitle = titleInput.trim();
+    const cleanDesc = descInput.trim();
+    if (!cleanTitle && !cleanDesc) return;
+
+    const newMission: DraftMission = {
+      id: String(Date.now()),
+      title: capitalizeFirst(cleanTitle || cleanDesc.split(/\s+/).slice(0, 4).join(' ')),
+      desc: capitalizeFirst(cleanDesc || cleanTitle),
+      progress: 0,
+      tags: ['CORE'],
+      difficulty: 'MEDIUM',
+      status: 'DRAFT',
+      version: '1.0.0',
+    };
+    setDrafts(prev => [newMission, ...prev]);
+    setTitleInput('');
+    setDescInput('');
+  };
+
   const handleSubmit = async () => {
-    if (!prompt.trim()) return;
+    const cleanTitle = titleInput.trim();
+    const cleanDesc = descInput.trim();
+    if (!cleanTitle && !cleanDesc) return;
     setIsProcessing(true);
     try {
       const res = await fetch('/api/incubator/draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt })
+        body: JSON.stringify({ title: cleanTitle, desc: cleanDesc })
       });
       const newMission = await res.json();
+      if (!res.ok || newMission.error) {
+        console.error(newMission.error || 'Draft API error');
+        return;
+      }
       if (newMission.title) newMission.title = capitalizeFirst(newMission.title);
       if (newMission.desc) newMission.desc = capitalizeFirst(newMission.desc);
       setDrafts(prev => [newMission, ...prev]);
-      setPrompt('');
+      setTitleInput('');
+      setDescInput('');
     } catch (e) {
       console.error(e);
     } finally {
@@ -288,25 +316,45 @@ export default function IncubatorPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* New Prompt Input */}
-            <div className={`glass-card p-6 border-dashed border-2 border-[var(--border)] flex flex-col justify-between space-y-4 hover:border-[var(--primary)]/30 transition-all ${isMinimized ? 'min-h-[150px]' : 'min-h-[280px]'}`}>
+            {/* New Mission Inputs */}
+            <div className={`glass-card p-6 border-dashed border-2 border-[var(--border)] flex flex-col justify-between space-y-3 hover:border-[var(--primary)]/30 transition-all ${isMinimized ? 'min-h-[150px]' : 'min-h-[280px]'}`}>
               <div>
                 <h3 className="text-sm font-bold text-[var(--foreground)]/70">Incubate New Mission</h3>
-                {!isMinimized && <p className="text-[10px] font-mono text-[var(--faint)] mt-1">NLP Engine linked to Local LLM</p>}
+                {!isMinimized && <p className="text-[10px] font-mono text-[var(--faint)] mt-1">Enter title &amp; description, or let AI tag it</p>}
               </div>
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Describe an idea, capability, or mission..."
-                className={`w-full flex-1 bg-[var(--background)]/50 border border-[var(--border)] rounded-lg p-3 text-xs text-[var(--foreground)] outline-none resize-none placeholder-[var(--faint)] focus:border-[var(--primary)]/50 transition-all ${isMinimized ? 'min-h-[40px]' : 'min-h-[80px]'}`}
-              />
-              <button
-                onClick={handleSubmit}
-                disabled={isProcessing || !prompt.trim()}
-                className="w-full py-3 rounded-lg bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-xs font-bold text-[var(--primary)] uppercase tracking-widest hover:bg-[var(--primary)] hover:text-[var(--background)] transition-all shiny-button disabled:opacity-50"
-              >
-                {isProcessing ? 'ANALYZING...' : 'INITIALIZE'}
-              </button>
+              <div className="space-y-2.5 flex-1 flex flex-col">
+                <input
+                  type="text"
+                  value={titleInput}
+                  onChange={(e) => setTitleInput(e.target.value)}
+                  placeholder="Mission title..."
+                  aria-label="Mission title"
+                  className="w-full bg-[var(--background)]/50 border border-[var(--border)] rounded-lg px-3 py-2 text-xs font-bold text-[var(--foreground)] outline-none placeholder-[var(--faint)] focus:border-[var(--primary)]/50 transition-all"
+                />
+                <textarea
+                  value={descInput}
+                  onChange={(e) => setDescInput(e.target.value)}
+                  placeholder="Mission description, scope, or idea..."
+                  aria-label="Mission description"
+                  className={`w-full flex-1 bg-[var(--background)]/50 border border-[var(--border)] rounded-lg p-3 text-xs text-[var(--foreground)] outline-none resize-none placeholder-[var(--faint)] focus:border-[var(--primary)]/50 transition-all ${isMinimized ? 'min-h-[40px]' : 'min-h-[80px]'}`}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={handleDirectAdd}
+                  disabled={isProcessing || (!titleInput.trim() && !descInput.trim())}
+                  className="w-full py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-bold text-emerald-400 uppercase tracking-widest hover:bg-emerald-500 hover:text-[var(--background)] transition-all disabled:opacity-50"
+                >
+                  ADD DRAFT
+                </button>
+                <button
+                  onClick={handleSubmit}
+                  disabled={isProcessing || (!titleInput.trim() && !descInput.trim())}
+                  className="w-full py-2.5 rounded-lg bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[11px] font-bold text-[var(--primary)] uppercase tracking-widest hover:bg-[var(--primary)] hover:text-[var(--background)] transition-all shiny-button disabled:opacity-50"
+                >
+                  {isProcessing ? 'ANALYZING...' : 'AI DRAFT'}
+                </button>
+              </div>
             </div>
 
             {drafts.map((draft) => (

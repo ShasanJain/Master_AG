@@ -44,3 +44,9 @@ references/
 .apps/
 apps/opencut-web/
 
+# Preserve skill reference guides while ignoring root temporary references
+!skills/**/references/
+!skills/**/references/**
+!skills/**/references/**/*
+
+

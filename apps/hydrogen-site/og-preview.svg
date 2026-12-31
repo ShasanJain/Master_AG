@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <radialGradient id="mist" cx="72%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#c89d54" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#1c232b" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#0c0f12" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0c0f12"/>
+  <rect width="1200" height="630" fill="url(#mist)"/>
+  <g transform="translate(860 315)" fill="none">
+    <circle r="175" stroke="#c89d54" stroke-width="3"/>
+    <ellipse rx="175" ry="72" transform="rotate(-28)" stroke="#ddb873" stroke-width="2.2"/>
+    <ellipse rx="130" ry="52" transform="rotate(34)" stroke="#ebe7de" stroke-width="1.4" opacity="0.5"/>
+    <line x1="0" y1="-210" x2="0" y2="210" stroke="#ebe7de" stroke-width="1.4" opacity="0.4"/>
+    <circle r="14" fill="#c89d54"/>
+  </g>
+  <text x="84" y="258" fill="#ebe7de" font-family="Georgia, serif" font-size="68" font-weight="600">Solvik Observatory</text>
+  <text x="84" y="324" fill="#c89d54" font-family="Segoe UI, sans-serif" font-size="30" font-weight="500">Tidal acoustics and astronomical timepieces</text>
+  <text x="84" y="376" fill="#a8b0b8" font-family="Segoe UI, sans-serif" font-size="22">Bergen, Norway, 60.3913 N, 5.3221 E</text>
+</svg>

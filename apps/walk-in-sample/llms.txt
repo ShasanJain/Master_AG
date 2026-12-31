@@ -1,0 +1,7 @@
+# Lanterns — Haunted Hall
+
+> First-person 3D curved print gallery walk-in site built with WebGL2 raycast picking, smooth camera focus glides, modular archival print customization, and sliding bag drawer.
+
+- Archetype: Ghost Gallery (`skills/design-and-ui/walk-in/references/prompts/ghost-gallery.md`)
+- Tandem Skills: `walk-in` + `hallmark` + `impeccable` + `awwwards` + `3d-websites` + `seo-aeo-geo`
+- Views: 3D Gallery Walkthrough (`#gallery`), Edition List (`#list`), Print Sheet (`#page`), Collection Bag (`#drawer`)

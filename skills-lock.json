@@ -366,8 +366,8 @@
       "source": "https://github.com/juliobsz/skills",
       "sourceType": "github",
       "skillPath": "skills/design-and-ui/awwwards/SKILL.md",
-      "computedHash": "134bcae9b8c49b5e06cd38475b44876f7e0ca9744074f0aaf4140f5505364d0b",
-      "approved_at": "2026-12-24T18:09:37"
+      "computedHash": "304638875cc225afd24ca46c526ba021969768d713a1cb2c0497d92ccda2d8d5",
+      "approved_at": "2026-12-31T13:58:52"
     },
     "jury": {
       "source": "https://github.com/juliobsz/skills",
@@ -837,6 +837,20 @@
       "skillPath": "skills/engineering-and-security/security-audit/SKILL.md",
       "computedHash": "aaa50f472a339eb6ee810d9f7e6fb695f93c0c33bb426b816e2de62dc1445165",
       "approved_at": "2026-12-25T16:43:14"
+    },
+    "cinematic-scroll-websites": {
+      "source": "https://github.com/Motionsites-AI/cinematic-scroll",
+      "sourceType": "github",
+      "skillPath": "skills/design-and-ui/cinematic-scroll-websites/SKILL.md",
+      "computedHash": "d0f6786dfefe586b8c20fbd8495e00c66d272f706cf5bddaa54f54a41b5aecb5",
+      "approved_at": "2026-12-31T13:58:50"
+    },
+    "walk-in": {
+      "source": "https://github.com/Motionsites-AI/walk-in-skill",
+      "sourceType": "github",
+      "skillPath": "skills/design-and-ui/walk-in/SKILL.md",
+      "computedHash": "02b9c2e3dccbd792eefe58db64da2e6d1013beac7f3c6fa135aedee6570a3bcc",
+      "approved_at": "2026-12-31T13:58:48"
     }
   }
 }

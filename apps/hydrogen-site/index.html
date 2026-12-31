@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solvik Observatory | Bergen Tidal Acoustics</title>
+  <meta name="description" content="Coastal tidal acoustics and mechanical astronomical timepieces crafted in brass and basalt at Sandviken Pier, Bergen." />
+  <link rel="canonical" href="https://solvik.local/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Solvik Observatory" />
+  <meta property="og:description" content="Coastal tidal acoustics and mechanical astronomical timepieces in Bergen, Norway." />
+  <meta property="og:image" content="./og-preview.svg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./assets/vendor/three/build/three.module.min.js",
+      "three/addons/": "./assets/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Solvik Observatory",
+        "url": "https://solvik.local/",
+        "description": "Coastal tidal acoustics and astronomical timepiece atelier in Bergen, Norway."
+      },
+      {
+        "@type": "LocalBusiness",
+        "name": "Solvik Observatory",
+        "url": "https://solvik.local/",
+        "description": "Atelier building mechanical tidal astrolabes and coastal acoustic chronometers.",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Sandviken Pier 14",
+          "addressLocality": "Bergen",
+          "addressCountry": "NO"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 60.3913,
+          "longitude": 5.3221
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-nav">
+    <a class="brand-mark" href="#story-track">
+      <svg class="brand-emblem" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.4" />
+        <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-26 12 12)" stroke="currentColor" stroke-width="1.2" />
+        <circle cx="12" cy="12" r="2" fill="currentColor" />
+      </svg>
+      <span>Solvik Observatory</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a class="nav-hide-sm" href="#instruments">Assemblies</a>
+      <a class="nav-hide-sm" href="#specifications">Specifications</a>
+      <a href="#commission" class="btn-primary">Reserve a Private Visit</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <div id="story-track" class="story-track">
+      <div class="stage">
+        <canvas id="story-canvas" role="img" aria-label="Interactive Three.js PBR brass and basalt tidal astrolabe inside a reflective concrete chamber"></canvas>
+
+        <div class="scene-overlay">
+          <article class="scene" data-scene="0" data-in="0.00" data-out="0.33" data-pos="left" data-active="true">
+            <span class="chapter-tag">Threshold, chapter 01 of 04</span>
+            <h1>Tidal brass and Bergen stone</h1>
+            <p>An acoustic observatory translating North Sea swells into mechanical time.</p>
+            <div class="scene-actions">
+              <a href="#commission" class="btn-primary">Reserve a Private Visit</a>
+              <a href="#instruments" class="btn-ghost">Inspect assemblies</a>
+            </div>
+          </article>
+
+          <article class="scene" data-scene="1" data-in="0.34" data-out="0.56" data-pos="right" data-active="false">
+            <span class="chapter-tag">Harmonic gear, chapter 02 of 04</span>
+            <h2>Counter-weighted brass rings</h2>
+            <p>Six concentric gimbals track lunar declination and fjord barometric drift without digital oscillators.</p>
+          </article>
+
+          <article class="scene" data-scene="2" data-in="0.57" data-out="0.79" data-pos="left" data-active="false">
+            <span class="chapter-tag">Tidal resonance, chapter 03 of 04</span>
+            <h2>Basalt chamber acoustics</h2>
+            <p>Below the pier, a flooded gneiss well channels semidiurnal swell pressure into tuned bronze resonator rods.</p>
+          </article>
+
+          <article class="scene" data-scene="3" data-in="0.80" data-out="1.05" data-pos="center" data-active="false">
+            <span class="chapter-tag">Commission, chapter 04 of 04</span>
+            <h2>Built for coastal latitudes</h2>
+            <p>Each observatory chronometer is geared to one harbor tide table and cast in marine bronze and slate.</p>
+            <div class="scene-actions">
+              <a href="#commission" class="btn-primary">Request Dossier</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="stage-hud">
+          <div class="observatory-dock" role="region" aria-label="Astrolabe instrument controls">
+            <label class="dock-control" for="ctrl-latitude">
+              <span>Latitude</span>
+              <input id="ctrl-latitude" type="range" min="45" max="72" step="0.2" value="60.4" />
+              <span class="dock-readout" id="latitude-readout">60.4 N</span>
+            </label>
+
+            <div class="phase-group" role="group" aria-label="Tidal phase">
+              <button type="button" class="dock-btn" data-phase="ebb" aria-pressed="false">Ebb</button>
+              <button type="button" class="dock-btn" data-phase="slack" aria-pressed="true">Slack</button>
+              <button type="button" class="dock-btn" data-phase="flood" aria-pressed="false">Flood</button>
+            </div>
+
+            <button type="button" id="ctrl-orbit" class="dock-btn" aria-pressed="true">Orbit: Calm</button>
+            <button type="button" id="ctrl-reset" class="dock-btn">Reset view</button>
+          </div>
+
+          <div class="progress-rail">
+            <span id="scene-indicator">Scene 1 / 4</span>
+            <div class="progress-bar-wrap" aria-hidden="true">
+              <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="instruments" class="section-band" aria-labelledby="instruments-heading">
+      <h2 id="instruments-heading">Calibrated assemblies</h2>
+      <p class="section-intro">Three mechanical subsystems machined, balanced, and tuned at Sandviken Pier in Bergen.</p>
+      <div class="resonance-showcase">
+        <div class="resonance-stage">
+          <canvas id="resonance-film" role="img" aria-label="Scroll-scrubbed semidiurnal acoustic interference profile inside the Bergen gneiss well"></canvas>
+        </div>
+        <div class="resonance-meta">
+          <span class="chapter-tag">WebCodecs Scrub · 12.42h M2 Harmonic</span>
+          <h3>Harmonic well interferometry</h3>
+          <p>Scroll across this band to scrub decoded interference frames plotting pressure nodes along the 4.2-meter flooded shaft.</p>
+        </div>
+      </div>
+      <div class="assemblies-grid">
+        <article class="assembly-card">
+          <h3>Lunar Declination Ring</h3>
+          <p>Machined C36000 brass ring geared to the 18.613-year lunar nodal regression cycle.</p>
+        </article>
+        <article class="assembly-card">
+          <h3>Fjord Acoustic Well</h3>
+          <p>Baffled concrete tube isolating 12.42-hour semidiurnal pressure waves from surface chop.</p>
+        </article>
+        <article class="assembly-card">
+          <h3>Basalt Mirror Plinth</h3>
+          <p>Honed dark Norwegian stone reflecting zenith altitude alignments across the chamber floor.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="specifications" class="section-band" aria-labelledby="specs-heading">
+      <h2 id="specs-heading">Observatory specifications</h2>
+      <p class="section-intro">Measured constants of the Solvik Harbor reference instrument.</p>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th scope="col">Parameter</th>
+              <th scope="col">Measurement and material</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Station coordinates</th>
+              <td>60.3913 N, 5.3221 E at Sandviken Pier, Bergen</td>
+            </tr>
+            <tr>
+              <th scope="row">Primary tidal period</th>
+              <td>12 hours 25 minutes 14 seconds (M2 semidiurnal lunar component)</td>
+            </tr>
+            <tr>
+              <th scope="row">Gimbal alloy</th>
+              <td>Salt-patinated CuZn39Pb3 brass with tungsten counterweight</td>
+            </tr>
+            <tr>
+              <th scope="row">Acoustic shaft</th>
+              <td>4.2 m flooded concrete well coupled to 12 bronze resonator rods</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="commission" class="section-band" aria-labelledby="commission-heading">
+      <div class="commission-layout">
+        <div class="commission-notes">
+          <h2 id="commission-heading">Private visit and calibration</h2>
+          <p>Visits to the Bergen pier chamber are scheduled around spring and neap slack tides. Calibration dossiers specify your local harbor latitude and harmonic constituents.</p>
+          <p>Drag directly across the 3D chamber above or adjust the latitude dial to inspect how the ecliptic plane shifts for northern harbors.</p>
+        </div>
+
+        <form id="visit-form" class="visit-form" novalidate>
+          <div class="field-group">
+            <label for="visitor-name">Your name</label>
+            <input id="visitor-name" name="name" type="text" autocomplete="name" placeholder="Astrid Lindholm" required />
+          </div>
+
+          <div class="field-group">
+            <label for="harbor-port">Reference harbor or latitude</label>
+            <input id="harbor-port" name="harbor" type="text" value="Bergen, 60.4 N" required />
+          </div>
+
+          <div class="field-group">
+            <label for="inquiry-type">Appointment focus</label>
+            <select id="inquiry-type" name="focus">
+              <option value="visit">Chamber acoustic listening</option>
+              <option value="dossier">Custom harbor chronometer dossier</option>
+              <option value="archive">Tidal archive consultation</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary">Preview Visit Request</button>
+          <p class="form-note">Preview mode: no network request is sent from this static demonstration.</p>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Solvik Observatory, Sandviken Pier 14, Bergen</span>
+    <div class="footer-links">
+      <a href="#story-track">Chamber top</a>
+      <a href="#instruments">Assemblies</a>
+      <a href="#specifications">Specifications</a>
+      <a href="./llms.txt">Machine index</a>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

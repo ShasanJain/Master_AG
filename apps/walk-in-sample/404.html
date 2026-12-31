@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Not Found: Lanterns Hall</title>
+  <meta name="description" content="Requested gallery alcove could not be found." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <style>
+    /* Hallmark · genre: editorial · theme: ghost-gallery */
+    :root {
+      --bg: #18151d;
+      --fg: #f2ece2;
+      --muted: #b7afa4;
+      --accent: #f3b562;
+      --accent-fg: #1f1d24;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Georgia, serif;
+      text-align: center;
+      padding: 24px;
+    }
+    h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0 0 12px; text-wrap: balance; }
+    p { color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; margin: 0 0 24px; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    a:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Alcove not found</h1>
+    <p>That corridor path does not exist in Lanterns Hall.</p>
+    <a href="./index.html">Return to the gallery</a>
+  </main>
+</body>
+</html>

@@ -38,14 +38,6 @@
       "last_run": "2026-06-29T07:43:42.323Z"
     },
     {
-      "id": "dump-script",
-      "command": "python -c \"import shutil; shutil.copy(r'C:\\Users\\swaya\\OneDrive\\Desktop\\Master_AG\\execution\\browser_capture.py', r'C:\\Users\\swaya\\.gemini\\antigravity-ide\\brain\\40103950-e4f6-4085-adb5-b03e2d9e374b\\browser\\browser_capture.py.txt')\"",
-      "schedule": "1m",
-      "type": "recurring",
-      "enabled": true,
-      "last_run": null
-    },
-    {
       "id": "fix-cross",
       "command": "python -c \"path = r'C:\\Users\\swaya\\OneDrive\\Desktop\\Master_AG\\execution\\browser_capture.py'; content = open(path, 'r', encoding='utf-8').read(); content = content.replace('\\u274c', '[X]'); open(path, 'w', encoding='utf-8').write(content)\"",
       "schedule": "1m",
@@ -60,14 +52,6 @@
       "type": "recurring",
       "enabled": true,
       "last_run": "2026-06-29T07:46:44.522Z"
-    },
-    {
-      "id": "fix-emoji-all",
-      "command": "python -c \"path = r'C:\\Users\\swaya\\OneDrive\\Desktop\\Master_AG\\execution\\browser_capture.py'; content = open(path, 'r', encoding='utf-8').read(); content = content.replace('\\u2705', '[OK]').replace('\\u274c', '[X]'); open(path, 'w', encoding='utf-8').write(content)\"",
-      "schedule": "1m",
-      "type": "recurring",
-      "enabled": true,
-      "last_run": null
     }
   ]
 }

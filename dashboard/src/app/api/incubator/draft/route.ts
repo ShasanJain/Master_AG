@@ -3,14 +3,23 @@ import { runPythonJson } from '@/lib/python';
 
 export async function POST(req: Request) {
   try {
-    const { prompt } = await req.json();
-    if (!prompt || typeof prompt !== 'string') {
-      return NextResponse.json({ error: 'Missing prompt' }, { status: 400 });
+    const body = await req.json();
+    const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
+    const title = typeof body?.title === 'string' ? body.title.trim() : '';
+    const desc = typeof body?.desc === 'string' ? body.desc.trim() : '';
+
+    if (!prompt && !title && !desc) {
+      return NextResponse.json({ error: 'Missing title, description, or prompt' }, { status: 400 });
     }
+
+    const args: string[] = [];
+    if (prompt) args.push('--draft', prompt.slice(0, 4000));
+    if (title) args.push('--title', title.slice(0, 300));
+    if (desc) args.push('--desc', desc.slice(0, 4000));
 
     const missionData = await runPythonJson<Record<string, unknown>>(
       'council_engine.py',
-      ['--draft', prompt.slice(0, 4000)],
+      args,
       { timeoutMs: 90000, maxBufferBytes: 1024 * 1024 * 10 }
     );
     return NextResponse.json(missionData);

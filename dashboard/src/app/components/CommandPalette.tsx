@@ -19,6 +19,7 @@ export default function CommandPalette() {
     { name: 'Task Scheduler & Loop', category: 'Command', href: '/scheduler' },
     { name: 'Skill Armory', category: 'Command', href: '/skills' },
     { name: 'UI Master Visual Sandbox', category: 'Studio', href: '/ui-master' },
+    { name: 'Web Studio 3D & Anti-Slop Builder', category: 'Studio', href: '/web-studio' },
     { name: 'Audio Studio voice lab', category: 'Studio', href: '/audio-studio' },
     { name: 'Reel Studio video editor', category: 'Studio', href: '/reel-studio' },
     { name: 'Canvas (Open Design)', category: 'Studio', href: '/open-design' },

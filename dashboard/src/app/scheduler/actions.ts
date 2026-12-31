@@ -21,6 +21,18 @@ export interface Task {
   type?: 'recurring' | 'once';
 }
 
+function deduplicateTasks(tasks: Task[]): Task[] {
+  const byId = new Map<string, Task>();
+  for (const task of tasks) {
+    if (!task?.id) continue;
+    const existing = byId.get(task.id);
+    if (!existing || (!existing.last_run && task.last_run)) {
+      byId.set(task.id, task);
+    }
+  }
+  return Array.from(byId.values());
+}
+
 export async function fetchTasks(): Promise<Task[]> {
   try {
     if (!fs.existsSync(CONFIG_FILE)) {
@@ -28,7 +40,7 @@ export async function fetchTasks(): Promise<Task[]> {
     }
     const data = fs.readFileSync(CONFIG_FILE, 'utf8');
     const parsed = JSON.parse(data);
-    return parsed.tasks || [];
+    return deduplicateTasks(Array.isArray(parsed.tasks) ? parsed.tasks : []);
   } catch (error) {
     console.error('Failed to fetch tasks:', error);
     return [];
@@ -41,7 +53,7 @@ export async function saveTasks(tasks: Task[]): Promise<boolean> {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(CONFIG_FILE, JSON.stringify({ tasks }, null, 2), 'utf8');
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify({ tasks: deduplicateTasks(tasks) }, null, 2), 'utf8');
     return true;
   } catch (error) {
     console.error('Failed to save tasks:', error);

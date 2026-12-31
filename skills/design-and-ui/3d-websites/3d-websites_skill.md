@@ -148,3 +148,11 @@ Before concluding that a storytelling deployment is fully operational, verify:
 - [ ] **Interaction Test**: Hovering cards shows smooth magnetic tilts and spotlights without clipping borders.
 - [ ] **Sand Particles**: Canvas particle spawning operates with mouse drag/velocity variables and terminates smoothly when mouse stops.
 - [ ] **Disposal**: No GPU memory overhead or context leaks exist when navigating or reloading.
+
+---
+
+## Tandem with Cinematic Scroll Websites
+Combine `3d-websites` with `skills/design-and-ui/cinematic-scroll-websites` when building full-page scroll stories:
+- Use **cinematic-scroll-websites** (`assets/scrub.js` + `references/craft.md`) for plateau scroll-to-time mapping, WebCodecs film scrubbing, and `390px` focal clamping.
+- Use **3d-websites** (`StorytellingCanvas.tsx`, velocity sand particles, magnetic card tilt, GSAP ripples) for coded Three.js scenes and interactive post-film CTA sections.
+- Automate starter generation & forward/reverse scroll verification via `execution/cinematic_scroll_pipeline.py`.

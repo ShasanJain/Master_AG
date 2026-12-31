@@ -1,166 +1,248 @@
-import os
-import json
-import asyncio
-import aiohttp
 import argparse
+import json
+import os
 import sys
+import urllib.error
+import urllib.request
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL_ADVISOR", "llama3.2") # Use your configured local model
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(BASE_DIR, ".env"))
+    load_dotenv(os.path.join(BASE_DIR, "dashboard", ".env"))
+except Exception:
+    pass
 
-ADVISOR_PROMPTS = {
-    "contrarian": "You are The Contrarian. Assume this mission has an architectural weakness. Find it. What will fall short? What's missing? What assumption is incorrect? Be specific, not pessimistic. 2-3 sentences max.",
-    "firstPrinciples": "You are The First Principles Thinker. Strip away all assumptions. What problem is this ACTUALLY solving? Is this the right question? Rebuild from ground zero. 2-3 sentences max.",
-    "expansionist": "You are The Expansionist. Ignore risk. What upside is being missed? What could be 10x bigger? What adjacent opportunity is hiding in this idea? 2-3 sentences max.",
-    "outsider": "You are The Outsider. You have zero context about this project. What is confusing? What would a fresh person misunderstand? What's the curse of knowledge here? 2-3 sentences max.",
-    "builder": "You are The Builder. Ignore theory. What are the first 3 concrete steps to actually build this? What skills and tools are required? How hard is it to ship? 2-3 sentences max.",
-}
 
-async def ask_ollama(session, prompt, format_json=False):
+def _resolve_ollama_generate_url() -> str:
+    raw = (
+        os.getenv("OLLAMA_URL")
+        or os.getenv("OLLAMA_BASE_URL")
+        or "http://127.0.0.1:11434"
+    ).strip().rstrip("/")
+    raw = raw.replace("http://localhost", "http://127.0.0.1")
+    if raw.endswith("/api/generate"):
+        return raw
+    for suffix in ("/v1", "/api"):
+        if raw.endswith(suffix):
+            raw = raw[: -len(suffix)]
+    return f"{raw.rstrip('/')}/api/generate"
+
+
+OLLAMA_URL = _resolve_ollama_generate_url()
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL_ADVISOR", "llama3.2:latest")
+
+
+def ask_ollama(prompt: str, format_json: bool = False, num_predict: int = 700, timeout_sec: int = 75) -> str:
+    """Call local Ollama /api/generate bypassing system proxies."""
     payload = {
         "model": OLLAMA_MODEL,
         "prompt": prompt,
-        "stream": False
+        "stream": False,
+        "keep_alive": "10m",
+        "options": {"num_predict": num_predict, "temperature": 0.3},
     }
     if format_json:
         payload["format"] = "json"
 
+    req = urllib.request.Request(
+        OLLAMA_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        async with session.post(OLLAMA_URL, json=payload, timeout=90) as resp:
+        with opener.open(req, timeout=timeout_sec) as resp:
             if resp.status == 200:
-                data = await resp.json()
-                return data.get("response", "").strip()
-            return ""
-    except Exception as e:
+                data = json.loads(resp.read().decode("utf-8"))
+                return (data.get("response") or "").strip()
+    except Exception:
         return ""
+    return ""
 
-async def draft_mission(idea: str):
-    prompt = f"""You are an AI mission control system. Convert the following idea into a structured JSON mission brief. 
-Return ONLY valid JSON with no markdown formatting or extra text.
-{{
-  "title": "Short 2-4 word punchy technical title",
-  "desc": "A 1-2 sentence technical summary",
-  "tags": ["SKILL1", "SKILL2", "CATEGORY"],
-  "difficulty": "LOW" | "MEDIUM" | "HIGH" | "EXTREME",
-  "progress": 50
-}}
 
-Idea: "{idea}"
-"""
-    async with aiohttp.ClientSession() as session:
-        result = await ask_ollama(session, prompt, format_json=True)
-        if result:
-            try:
-                parsed = json.loads(result)
-                # Assign ID and Status
-                parsed["id"] = str(int(asyncio.get_event_loop().time() * 1000))
-                parsed["status"] = "DRAFT"
-                return parsed
-            except Exception:
-                pass
-                
-        # Heuristic Fallback
-        tags = ["CORE"]
-        idea_lower = idea.lower()
-        if "seo" in idea_lower: tags.append("MARKETING")
-        if "ui" in idea_lower or "design" in idea_lower: tags.append("DESIGN")
-        if "data" in idea_lower: tags.append("DATA")
-        
+def _extract_json_object(raw: str) -> dict | None:
+    if not raw:
+        return None
+    text = raw.strip()
+    try:
+        parsed = json.loads(text)
+        return parsed if isinstance(parsed, dict) else None
+    except Exception:
+        pass
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end > start:
+        try:
+            parsed = json.loads(text[start : end + 1])
+            return parsed if isinstance(parsed, dict) else None
+        except Exception:
+            return None
+    return None
+
+
+def _normalize_difficulty(val: object) -> str:
+    allowed = {"LOW", "MEDIUM", "HIGH", "EXTREME"}
+    upper = str(val or "").strip().upper()
+    return upper if upper in allowed else "MEDIUM"
+
+
+def _normalize_tags(raw_tags: object) -> list[str]:
+    placeholders = {"SKILL1", "SKILL2", "SKILL3", "TAG1", "TAG2"}
+    if not isinstance(raw_tags, list):
+        return ["CORE"]
+    cleaned = [
+        str(t).strip().upper()
+        for t in raw_tags
+        if isinstance(t, str) and t.strip() and str(t).strip().upper() not in placeholders
+    ][:4]
+    return cleaned or ["CORE"]
+
+
+def draft_mission(idea: str = "", explicit_title: str = "", explicit_desc: str = "") -> dict:
+    clean_title = explicit_title.strip()
+    clean_desc = explicit_desc.strip()
+    combined_idea = idea.strip() or (
+        f"Title: {clean_title}\nDescription: {clean_desc}" if (clean_title and clean_desc) else (clean_title or clean_desc)
+    )
+    prompt = (
+        "You are an AI mission control system. Convert the input into a structured JSON mission brief.\n"
+        "Return ONLY valid JSON with real values (do not copy placeholder words):\n"
+        "- title: short 2-5 word title\n"
+        "- desc: 1-2 sentence technical summary\n"
+        "- tags: 2-4 uppercase technical domain tags (e.g. NEXTJS, PYTHON, SEO)\n"
+        "- difficulty: exactly one of LOW, MEDIUM, HIGH, or EXTREME\n"
+        "- progress: integer from 0 to 100\n\n"
+        f'Input:\n"{combined_idea}"\n'
+    )
+    parsed = _extract_json_object(ask_ollama(prompt, format_json=True, num_predict=260, timeout_sec=45))
+    if parsed and (parsed.get("title") or clean_title) and (parsed.get("desc") or clean_desc):
+        try:
+            progress_val = max(0, min(100, int(parsed.get("progress") or 50)))
+        except Exception:
+            progress_val = 50
         return {
-            "id": str(int(asyncio.get_event_loop().time() * 1000)),
-            "title": idea.split(' ')[:3] + ["Protocol*"],
-            "desc": (idea[:80] + "...") if len(idea) > 80 else idea + " [Heuristic fallback]*",
-            "tags": tags,
-            "difficulty": "MEDIUM",
-            "progress": 50,
-            "status": "DRAFT"
+            "id": str(int(__import__("time").time() * 1000)),
+            "title": clean_title or str(parsed.get("title") or "Untitled Mission"),
+            "desc": clean_desc or str(parsed.get("desc") or combined_idea),
+            "tags": _normalize_tags(parsed.get("tags")),
+            "difficulty": _normalize_difficulty(parsed.get("difficulty")),
+            "progress": progress_val,
+            "status": "DRAFT",
         }
 
-async def run_council(title: str, desc: str):
-    async with aiohttp.ClientSession() as session:
-        # 1. Run all 5 advisors concurrently
-        tasks = []
-        advisor_keys = list(ADVISOR_PROMPTS.keys())
-        for adv in advisor_keys:
-            prompt = f"{ADVISOR_PROMPTS[adv]}\n\nMission Title: \"{title}\"\nMission Description: \"{desc}\"\n\nYour analysis:"
-            tasks.append(ask_ollama(session, prompt))
-            
-        results = await asyncio.gather(*tasks)
-        
-        advisor_outputs = {}
-        for key, res in zip(advisor_keys, results):
-            advisor_outputs[key] = res if res else f"[Ollama offline — heuristic fallback for {key}]*"
-            
-        # 2. Synthesize
-        combined = "\n\n".join([f"{k.upper()}: {v}" for k, v in advisor_outputs.items()])
-        syn_prompt = f"""You are a Chairman synthesizing a council's analysis of a software mission.
-Based on these 5 advisor opinions, return ONLY valid JSON with no markdown or extra text:
+    tags = ["CORE"]
+    idea_lower = combined_idea.lower()
+    if "seo" in idea_lower:
+        tags.append("MARKETING")
+    if "ui" in idea_lower or "design" in idea_lower:
+        tags.append("DESIGN")
+    if "data" in idea_lower:
+        tags.append("DATA")
 
+    fallback_title = clean_title or (" ".join(combined_idea.split()[:4]) + " Protocol*")
+    fallback_desc = clean_desc or ((combined_idea[:120] + "...") if len(combined_idea) > 120 else f"{combined_idea} [Heuristic fallback]*")
+
+    return {
+        "id": str(int(__import__("time").time() * 1000)),
+        "title": fallback_title,
+        "desc": fallback_desc,
+        "tags": tags,
+        "difficulty": "MEDIUM",
+        "progress": 50,
+        "status": "DRAFT",
+    }
+
+
+def run_council(title: str, desc: str) -> dict:
+    """Run all 5 advisors and Chairman synthesis in one fast structured Ollama pass with clean fallback."""
+    prompt = f"""You are a 5-advisor LLM Council + Chairman analyzing a technical proposal.
+Return ONLY valid JSON matching this exact structure (concise 2-3 sentences per advisor):
 {{
-  "refinedDesc": "A polished 1-2 sentence technical summary",
-  "skills": ["REACT", "PYTHON", "OLLAMA"],
-  "difficulty": "LOW" | "MEDIUM" | "HIGH" | "EXTREME",
-  "confidence": 85,
-  "scopeEstimate": "1 week",
-  "miniPRD": {{
-    "problem": "exact problem solved",
-    "audience": "Target user",
-    "solution": "What the final product looks like"
+  "advisors": {{
+    "contrarian": "Specific architectural flaw, hidden bottleneck, or wrong assumption.",
+    "firstPrinciples": "Core root problem being solved and clean ground-up framing.",
+    "expansionist": "10x upside, adjacent leverage, or missed strategic expansion.",
+    "outsider": "What a fresh user/reviewer finds confusing or missing without context.",
+    "builder": "First 3 concrete build steps, key stack/tools, and realistic shipping scope."
   }},
-  "verdict": "One sentence chairman verdict"
+  "enrichment": {{
+    "refinedDesc": "Polished 1-2 sentence technical summary.",
+    "skills": ["NEXTJS", "PYTHON", "OLLAMA"],
+    "difficulty": "MEDIUM",
+    "confidence": 82,
+    "scopeEstimate": "1 week",
+    "miniPRD": {{
+      "problem": "Exact problem solved.",
+      "audience": "Target user or operator.",
+      "solution": "Concrete deliverable architecture."
+    }},
+    "verdict": "One sharp Chairman recommendation sentence."
+  }}
 }}
 
-Mission: "{title}" — "{desc}"
-
-Council Opinions:
-{combined}
+Mission Title: "{title}"
+Mission Description: "{desc}"
 """
-        enrichment = None
-        syn_res = await ask_ollama(session, syn_prompt, format_json=True)
-        if syn_res:
-            try:
-                enrichment = json.loads(syn_res)
-            except Exception:
-                pass
-                
-        if not enrichment:
-            enrichment = {
-                "refinedDesc": desc + " [Heuristic fallback]*",
-                "skills": ["CORE"],
-                "difficulty": "MEDIUM",
-                "confidence": 40,
-                "scopeEstimate": "1 week",
-                "miniPRD": {
-                    "problem": "Undefined",
-                    "audience": "Unknown",
-                    "solution": "Heuristic fallback representation."
-                },
-                "verdict": "Council unavailable. Heuristic enrichment applied.*"
-            }
+    raw = ask_ollama(prompt, format_json=True, num_predict=750, timeout_sec=80)
+    parsed = _extract_json_object(raw)
 
-        return {
-            "advisors": advisor_outputs,
-            "enrichment": enrichment,
-            "ollamaAvailable": any(v and "[Ollama offline" not in v for v in advisor_outputs.values())
-        }
+    adv_in = (parsed or {}).get("advisors") if isinstance((parsed or {}).get("advisors"), dict) else {}
+    enr_in = (parsed or {}).get("enrichment") if isinstance((parsed or {}).get("enrichment"), dict) else {}
+    prd_in = enr_in.get("miniPRD") if isinstance(enr_in.get("miniPRD"), dict) else {}
+
+    ollama_ok = bool(parsed and adv_in)
+    builder_text = str(adv_in.get("builder") or adv_in.get("executor") or "").strip()
+
+    advisors = {
+        "contrarian": str(adv_in.get("contrarian") or "").strip()
+        or f"[Ollama offline — heuristic] Check single points of failure and scope creep in '{title}'.*",
+        "firstPrinciples": str(adv_in.get("firstPrinciples") or "").strip()
+        or f"[Ollama offline — heuristic] Focus '{title}' strictly on measurable input->output value first.*",
+        "expansionist": str(adv_in.get("expansionist") or "").strip()
+        or f"[Ollama offline — heuristic] Modularize '{title}' as reusable API + CLI primitives.*",
+        "outsider": str(adv_in.get("outsider") or "").strip()
+        or f"[Ollama offline — heuristic] Document setup prerequisites and clear success criteria for '{title}'.*",
+        "builder": builder_text
+        or f"[Ollama offline — heuristic] 1. Implement core backend logic. 2. Wire API route. 3. Verify with tests.*",
+    }
+    advisors["executor"] = advisors["builder"]
+
+    enrichment = {
+        "refinedDesc": str(enr_in.get("refinedDesc") or "").strip() or f"{desc} [Heuristic fallback]*",
+        "skills": enr_in.get("skills") if isinstance(enr_in.get("skills"), list) and enr_in.get("skills") else ["CORE", "NEXTJS", "PYTHON"],
+        "difficulty": str(enr_in.get("difficulty") or "MEDIUM").upper(),
+        "confidence": int(enr_in.get("confidence") or (80 if ollama_ok else 45)),
+        "scopeEstimate": str(enr_in.get("scopeEstimate") or "1 week"),
+        "miniPRD": {
+            "problem": str(prd_in.get("problem") or "").strip() or f"Solve core workflow bottleneck in {title}.",
+            "audience": str(prd_in.get("audience") or "").strip() or "Master_AG operators and reviewers.",
+            "solution": str(prd_in.get("solution") or "").strip() or desc,
+        },
+        "verdict": str(enr_in.get("verdict") or "").strip()
+        or ("Proceed with phased implementation and verification gates." if ollama_ok else "Council offline; heuristic enrichment applied.*"),
+    }
+
+    return {
+        "advisors": advisors,
+        "enrichment": enrichment,
+        "ollamaAvailable": ollama_ok,
+    }
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--draft", type=str, help="Idea to draft into a mission")
+    parser.add_argument("--title", type=str, help="Explicit mission title for draft")
+    parser.add_argument("--desc", type=str, help="Explicit mission description for draft")
     parser.add_argument("--council-title", type=str, help="Mission title")
     parser.add_argument("--council-desc", type=str, help="Mission description")
-    
     args = parser.parse_args()
-    
-    # We use a trick to prevent asyncio loop errors on Windows
-    if sys.platform == 'win32':
-        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-        
-    if args.draft:
-        res = asyncio.run(draft_mission(args.draft))
-        print(json.dumps(res))
+
+    if args.draft or args.title or args.desc:
+        print(json.dumps(draft_mission(args.draft or "", args.title or "", args.desc or "")))
     elif args.council_title and args.council_desc:
-        res = asyncio.run(run_council(args.council_title, args.council_desc))
-        print(json.dumps(res))
+        print(json.dumps(run_council(args.council_title, args.council_desc)))
     else:
         print(json.dumps({"error": "No valid arguments provided"}))

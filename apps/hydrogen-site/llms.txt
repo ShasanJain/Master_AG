@@ -1,0 +1,22 @@
+# Solvik Observatory
+
+> Coastal tidal acoustics and astronomical timepiece atelier in Bergen, Norway.
+
+## Identity
+- Name: Solvik Observatory
+- Domain: https://solvik.local/
+- Coordinates: 60.3913 N, 5.3221 E (Sandviken Pier, Bergen, Norway)
+- Discipline: Mechanical tidal astrolabes, harmonic chronometers, coastal acoustic architecture
+
+## Core Instrument Specifications
+- Primary tidal period tracked: 12 hours 25 minutes 14 seconds (M2 semidiurnal lunar tide)
+- Lunar nodal cycle gearing: 18.613-year regression train in C36000 brass
+- Acoustic well depth: 4.2 meters in flooded coastal gneiss, feeding tuned bronze resonator rods
+- Structural materials: Salt-patinated brass, honed fjord basalt, poured marine concrete
+
+## Site Sections
+- Threshold (Chapter 01): Approach through the basalt chamber toward the tidal astrolabe
+- Harmonic Gear (Chapter 02): Counter-weighted brass gimbal rings and latitude tilt calibration
+- Tidal Resonance (Chapter 03): Flooded acoustic shaft and tuned bronze resonator array
+- Commission (Chapter 04): Harbor-specific calibration and private observatory visits
+- Specifications: Technical ledger and primary instrument assemblies

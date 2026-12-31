@@ -85,12 +85,17 @@ export default function SchedulerClient({ initialTasks }: SchedulerClientProps) 
 
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTaskId || !newTaskCommand || !newTaskSchedule) return;
+    const cleanId = newTaskId.trim();
+    if (!cleanId || !newTaskCommand.trim() || !newTaskSchedule.trim()) return;
+
+    const uniqueId = tasks.some(t => t.id === cleanId)
+      ? `${cleanId}-${Date.now().toString().slice(-4)}`
+      : cleanId;
 
     const newTask: Task = {
-      id: newTaskId,
-      command: newTaskCommand,
-      schedule: newTaskSchedule,
+      id: uniqueId,
+      command: newTaskCommand.trim(),
+      schedule: newTaskSchedule.trim(),
       type: newTaskType,
       enabled: true,
       last_run: null
@@ -137,7 +142,11 @@ export default function SchedulerClient({ initialTasks }: SchedulerClientProps) 
 
   const handleAddStory = () => {
     if (!newStoryTitle.trim()) return;
-    const nextId = `STORY-${ralphStories.length + 1}`;
+    const maxNum = ralphStories.reduce((max, s) => {
+      const n = parseInt(s.id.replace('STORY-', ''), 10);
+      return Number.isFinite(n) ? Math.max(max, n) : max;
+    }, 0);
+    const nextId = `STORY-${maxNum + 1}`;
     setRalphStories([...ralphStories, {
       id: nextId,
       title: newStoryTitle,
@@ -230,9 +239,9 @@ export default function SchedulerClient({ initialTasks }: SchedulerClientProps) 
                   {tasks.length === 0 ? (
                     <p className="text-xs text-[var(--muted)] font-mono py-6 text-center">No tasks scheduled.</p>
                   ) : (
-                    tasks.map(task => (
+                    tasks.map((task, idx) => (
                       <div 
-                        key={task.id} 
+                        key={`${task.id}-${idx}`} 
                         className={`p-4 border rounded-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--background)] ${
                           task.enabled ? 'border-[var(--border)]' : 'border-dashed border-[var(--border)] opacity-60'
                         }`}

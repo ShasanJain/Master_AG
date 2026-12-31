@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://toka-sanctuary.local/sitemap.xml

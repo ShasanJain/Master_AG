@@ -1,0 +1,8 @@
+# Helios Grid
+
+> Unify solar, wind, and storage dispatch across a single resilient fabric.
+
+- Archetype: Ambrel (ambrel)
+- Driver Mode: hybrid
+- Prompt Blueprint: references/prompts/energy-fibres.md
+- Primary CTA: Explore Dispatch

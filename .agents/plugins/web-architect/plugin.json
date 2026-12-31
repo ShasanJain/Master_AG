@@ -1,0 +1,12 @@
+{
+  "name": "web-architect",
+  "displayName": "Web Architect",
+  "version": "1.0.0",
+  "description": "Autonomous 3D and editorial website architect agent combining Master_AG's 53 design, UX psychology, SEO, and Hallmark/Awwwards/Impeccable anti-slop gates.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Build a bespoke interactive 3D static website under apps/ for this brand using website-builder on Gemini Hydrogen",
+    "Run unified anti-slop, Awwwards, Impeccable, and Playwright QA on apps/hydrogen-site",
+    "Generate a cinematic scroll-choreographed showcase from this brief via Web Studio"
+  ]
+}

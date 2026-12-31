@@ -356,3 +356,8 @@ are legitimate when they carry real information and are executed with care.
 | `references/content.md` | Phase 0/3 (copy, case studies, honest placeholders, content file) |
 | `references/quality.md` | Phase 4 (accessibility, performance budgets, bugs found in real builds) |
 | `references/ship.md` | Phase 5 (deploy, OG, final checks) |
+
+## Tandem with Cinematic Scroll & Automation
+
+- For film-scrubbed or coded single-story launch pages, pull domain blueprints, `assets/scrub.js`, and `[screens, t]` plateau curves from `skills/design-and-ui/cinematic-scroll-websites` (`SKILL.md` + `references/craft.md`), or use `skills/design-and-ui/walk-in` for physical venue tours, multi-floor elevators, and Three.js 3D galleries.
+- Combine with `hallmark` (`sloplint.mjs`), `3d-websites` (WebGL/GSAP canvas layers), and `seo-aeo-geo` (JSON-LD + `llms.txt`), then automate scaffolding and Playwright desktop/mobile scroll verification via `execution/cinematic_scroll_pipeline.py`.

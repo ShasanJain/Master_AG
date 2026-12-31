@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Helios Grid: 3D Energy Telemetry Scroll Story</title>
+  <meta name="description" content="3D WebGL2 scrollytelling showcase uniting distributed solar, wind, and storage dispatch in real time." />
+  <link rel="canonical" href="https://helios-grid.local/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Helios Grid: 3D Energy Telemetry Scroll Story" />
+  <meta property="og:description" content="3D WebGL2 scrollytelling showcase uniting distributed solar, wind, and storage dispatch in real time." />
+  <meta property="og:image" content="./og-preview.svg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Helios Grid",
+    "applicationCategory": "CleanEnergyOrchestration",
+    "description": "3D WebGL2 scrollytelling showcase uniting distributed solar, wind, and storage dispatch in real time.",
+    "operatingSystem": "Web"
+  }
+  </script>
+  <style>
+    /* Hallmark · genre: atmospheric · theme: ambrel */
+    :root {
+      --bg: #0e0904;
+      --surface: #151210;
+      --surface-elevated: #1e1812;
+      --surface-chip: rgba(34, 28, 22, 0.88);
+      --fg: #f5f4f7;
+      --muted: #b8b3ad;
+      --accent: #e7bd64;
+      --accent-hot: #f7e6c4;
+      --accent-deep: #a56e36;
+      --accent-fg: #120c04;
+      --border: rgba(231, 189, 100, 0.24);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --scrim: rgba(14, 9, 4, 0.86);
+      --glow-spotlight: rgba(231, 189, 100, 0.18);
+      --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      overflow-x: clip;
+      line-height: 1.5;
+    }
+
+    a, button, input {
+      font-family: inherit;
+    }
+
+    a, button {
+      cursor: pointer;
+    }
+
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    a:active, button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    header.site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px clamp(20px, 4vw, 56px);
+      background: linear-gradient(to bottom, var(--scrim), transparent);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    .brand-bars {
+      width: 24px;
+      height: 16px;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 180ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--fg);
+    }
+
+    .nav-links a.btn-primary {
+      color: var(--accent-fg);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 180ms ease, background-color 180ms ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hot);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-chip);
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .story-track {
+      position: relative;
+      height: 640vh;
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: clip;
+    }
+
+    canvas#gl-stage,
+    canvas#fx-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    canvas#gl-stage {
+      z-index: 1;
+    }
+
+    canvas#fx-overlay {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .scene-overlay {
+      position: relative;
+      z-index: 10;
+      width: min(1240px, 100% - 40px);
+      min-height: 78svh;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: absolute;
+      max-width: 540px;
+      min-width: 0;
+      pointer-events: auto;
+      transition: opacity 280ms ease, transform 280ms ease;
+    }
+
+    .scene[data-pos="left"] {
+      left: 0;
+    }
+
+    .scene[data-pos="center"] {
+      left: 0;
+      right: 0;
+      margin-inline: auto;
+      text-align: center;
+      padding: 20px 28px;
+      border-radius: var(--radius);
+      background: radial-gradient(ellipse at center, var(--scrim) 35%, transparent 80%);
+    }
+
+    .scene[data-pos="dashboard"] {
+      left: 0;
+      right: 0;
+      max-width: 1120px;
+      margin-inline: auto;
+      bottom: 44px;
+    }
+
+    .js .scene[data-active="false"] {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px);
+    }
+
+    .js .scene[data-active="true"] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scene h1, .scene h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.8vw, 3.9rem);
+      line-height: 1.06;
+      margin: 0 0 16px;
+      letter-spacing: -0.025em;
+      overflow-wrap: break-word;
+      text-wrap: balance;
+      min-width: 0;
+    }
+
+    .scene p {
+      color: var(--muted);
+      font-size: clamp(1rem, 1.3vw, 1.15rem);
+      margin: 0 0 24px;
+      max-width: 44ch;
+      text-wrap: pretty;
+    }
+
+    .scene[data-pos="center"] p {
+      margin-inline: auto;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Full 3D Perspective Ambrel Dashboard */
+    .console-shell {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      padding: 20px;
+      transform-origin: center top;
+      will-change: transform, opacity;
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .console-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 16px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .side-btn {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .side-btn[aria-pressed="true"] {
+      background: linear-gradient(90deg, var(--accent), var(--accent-deep));
+      color: var(--accent-fg);
+      font-weight: 700;
+    }
+
+    .side-btn:hover:not([aria-pressed="true"]) {
+      border-color: var(--border-subtle);
+      color: var(--fg);
+    }
+
+    .console-main {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .console-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .console-top h2 {
+      font-size: 1.75rem;
+      margin: 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-tile {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      color: var(--fg);
+    }
+
+    .kpi-tile span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-tile strong {
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-hot);
+    }
+
+    .console-lower {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .chart-box,
+    .assets-box {
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      color: var(--fg);
+    }
+
+    .chart-title {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .bars-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: end;
+      gap: 12px;
+      height: 112px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-pillar {
+      width: 100%;
+      max-width: 36px;
+      border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, var(--accent-hot) 0%, var(--accent) 45%, var(--accent-deep) 100%);
+      transform-origin: bottom center;
+      transition: transform 240ms ease;
+    }
+
+    .bar-day {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .asset-chip {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      color: var(--fg);
+    }
+
+    .asset-chip span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .asset-chip strong {
+      font-size: 0.95rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-rail {
+      position: absolute;
+      bottom: 16px;
+      left: clamp(20px, 4vw, 56px);
+      right: clamp(20px, 4vw, 56px);
+      z-index: 25;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .hud-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hud-toggle {
+      min-height: 32px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-chip);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+    }
+
+    .camera-hud {
+      position: fixed;
+      left: clamp(20px, 4vw, 56px);
+      bottom: 56px;
+      z-index: 35;
+      width: 280px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-chip);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    .camera-hud[hidden] {
+      display: none;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .hud-row strong {
+      color: var(--accent-hot);
+    }
+
+    .camera-hud label {
+      display: grid;
+      gap: 4px;
+      color: var(--muted);
+    }
+
+    .camera-hud input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .progress-bar-wrap {
+      width: min(240px, 38vw);
+      height: 4px;
+      background: var(--border-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    section#architecture {
+      padding: 88px clamp(20px, 4vw, 56px);
+      max-width: 1240px;
+      margin-inline: auto;
+    }
+
+    section#architecture h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      max-width: 58ch;
+      margin: 0 0 32px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .detail-card {
+      position: relative;
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 220ms ease, border-color 220ms ease;
+    }
+
+    .detail-card:hover {
+      border-color: var(--accent);
+    }
+
+    .card-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms ease;
+      background: radial-gradient(260px circle at 50% 50%, var(--glow-spotlight), transparent 72%);
+    }
+
+    .detail-card:hover .card-glow {
+      opacity: 1;
+    }
+
+    .detail-card h3 {
+      position: relative;
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      color: var(--fg);
+    }
+
+    .detail-card p {
+      position: relative;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      text-wrap: pretty;
+    }
+
+    footer {
+      padding: 36px clamp(20px, 4vw, 56px);
+      border-top: 1px solid var(--border-subtle);
+      max-width: 1240px;
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--accent-hot);
+    }
+
+    @media (max-width: 820px) {
+      .nav-links .nav-hide-sm {
+        display: none;
+      }
+
+      .scene[data-pos="left"],
+      .scene[data-pos="center"] {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 56px;
+        text-align: left;
+      }
+
+      .scene[data-pos="dashboard"] {
+        bottom: 52px;
+      }
+
+      .console-shell {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px;
+        gap: 12px;
+      }
+
+      .console-sidebar {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding-right: 0;
+        padding-bottom: 12px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .console-lower {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .bars-row {
+        height: 76px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .story-track {
+        height: auto;
+      }
+      .stage {
+        position: relative;
+        height: auto;
+        min-height: 70svh;
+        padding-block: 96px 48px;
+      }
+      .scene-overlay {
+        position: static;
+        display: grid;
+        gap: 32px;
+        min-height: auto;
+      }
+      .scene {
+        position: static;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+      }
+      .console-shell {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand-mark" href="#top">
+      <svg class="brand-bars" viewBox="0 0 24 16" aria-hidden="true">
+        <defs>
+          <linearGradient id="hg-bar" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f7e6c4" />
+            <stop offset="100%" stop-color="#c8913f" />
+          </linearGradient>
+        </defs>
+        <polygon points="0,16 4,0 7,0 3,16" fill="url(#hg-bar)" />
+        <polygon points="8,16 12,0 15,0 11,16" fill="url(#hg-bar)" />
+        <polygon points="16,16 20,0 23,0 19,16" fill="url(#hg-bar)" />
+      </svg>
+      <span>Helios Grid</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#architecture" class="nav-hide-sm">3D Engine</a>
+      <a href="#story-end" class="btn-primary">Open Console</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="story-track" id="story-track">
+      <div class="stage">
+        <canvas id="gl-stage" aria-hidden="true"></canvas>
+        <canvas id="fx-overlay" aria-hidden="true"></canvas>
+
+        <div class="scene-overlay">
+          <article class="scene" data-scene="0" data-in="0.00" data-out="0.18" data-pos="left" data-active="true">
+            <h1 data-scramble="Clean energy networks">Clean energy networks</h1>
+            <p>A 3D WebGL2 scroll stage unifying distributed solar feeders, storage clusters, and real-time routing across one resilient fabric.</p>
+            <div class="hero-actions">
+              <a href="#architecture" class="btn-primary">Inspect 3D Stack</a>
+              <a href="#story-end" class="btn-secondary">Grid Console</a>
+            </div>
+          </article>
+
+          <article class="scene" data-scene="1" data-in="0.21" data-out="0.39" data-pos="left" data-active="false">
+            <h2 data-scramble="Camera dollies through the wall">Camera dollies through the wall</h2>
+            <p>Depth-of-field particles lock to strand endings while a secondary split brush fans in across true perspective space.</p>
+          </article>
+
+          <article class="scene" data-scene="2" data-in="0.42" data-out="0.60" data-pos="center" data-active="false">
+            <h2 data-scramble="Ruled 3D hourglass pinch">Ruled 3D hourglass pinch</h2>
+            <p>Three hundred strands twist between counter-rotating rings, balancing high-load feeders through a tight geometric waist.</p>
+          </article>
+
+          <article class="scene" data-scene="3" data-in="0.63" data-out="0.79" data-pos="center" data-active="false">
+            <h2 data-scramble="Helix fly-by into the iris">Helix fly-by into the iris</h2>
+            <p>The bundle collapses along a 3D Catmull-Rom loop past the camera lens and erupts into a 720-fibre radial iris.</p>
+          </article>
+
+          <article class="scene" data-scene="4" data-in="0.82" data-out="1.05" data-pos="dashboard" data-active="false" id="story-end">
+            <div class="console-shell" id="console-shell">
+              <aside class="console-sidebar" aria-label="Console viewports">
+                <button type="button" class="side-btn" data-view="generation" aria-pressed="true">Generation</button>
+                <button type="button" class="side-btn" data-view="storage" aria-pressed="false">Storage</button>
+                <button type="button" class="side-btn" data-view="transmission" aria-pressed="false">Transmission</button>
+                <button type="button" class="side-btn" data-view="reserve" aria-pressed="false">Reserve</button>
+              </aside>
+              <div class="console-main">
+                <div class="console-top">
+                  <h2 id="console-heading">Illustrative dispatch scenario</h2>
+                  <span style="color: var(--muted); font-size: 0.85rem; font-family: var(--font-mono);" id="console-mode">Solar peak profile</span>
+                </div>
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <span>Simulated output</span>
+                    <strong id="kpi-output">19.2 GWh</strong>
+                  </div>
+                  <div class="kpi-tile">
+                    <span>Buffer reserve</span>
+                    <strong id="kpi-buffer">284 MWh</strong>
+                  </div>
+                  <div class="kpi-tile">
+                    <span>Line load factor</span>
+                    <strong id="kpi-load">97.2%</strong>
+                  </div>
+                  <div class="kpi-tile">
+                    <span>Active corridors</span>
+                    <strong id="kpi-corridors">12 Loops</strong>
+                  </div>
+                </div>
+                <div class="console-lower">
+                  <div class="chart-box">
+                    <p class="chart-title">5-window normalized dispatch curve</p>
+                    <div class="bars-row" id="bars-row">
+                      <div class="bar-col"><div class="bar-pillar" style="height: 86%;"></div><span class="bar-day">W1</span></div>
+                      <div class="bar-col"><div class="bar-pillar" style="height: 62%;"></div><span class="bar-day">W2</span></div>
+                      <div class="bar-col"><div class="bar-pillar" style="height: 44%;"></div><span class="bar-day">W3</span></div>
+                      <div class="bar-col"><div class="bar-pillar" style="height: 31%;"></div><span class="bar-day">W4</span></div>
+                      <div class="bar-col"><div class="bar-pillar" style="height: 18%;"></div><span class="bar-day">W5</span></div>
+                    </div>
+                  </div>
+                  <div class="assets-box">
+                    <p class="chart-title">Cluster allocation tiles</p>
+                    <div class="asset-grid">
+                      <div class="asset-chip"><span>Wind Park</span><strong>12.5 MW</strong></div>
+                      <div class="asset-chip"><span>Solar Array</span><strong>24.0 MW</strong></div>
+                      <div class="asset-chip"><span>Hydro Turbine</span><strong>18.0 MW</strong></div>
+                      <div class="asset-chip"><span>Battery Hub</span><strong>40.0 MWh</strong></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="progress-rail">
+          <div class="hud-meta">
+            <span id="scene-indicator">Scene 1 / 5</span>
+            <button type="button" class="hud-toggle" id="hud-toggle" aria-expanded="false" aria-controls="camera-hud">
+              3D Camera HUD
+            </button>
+          </div>
+          <div class="progress-bar-wrap" aria-hidden="true">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="camera-hud" id="camera-hud" hidden>
+      <div class="hud-row"><span>Story time tau</span><strong id="hud-tau">3.20</strong></div>
+      <div class="hud-row"><span>Camera Z dolly</span><strong id="hud-z">6.00</strong></div>
+      <div class="hud-row"><span>Camera roll</span><strong id="hud-roll">0.00 rad</strong></div>
+      <label>
+        <span>3D strand spread</span>
+        <input type="range" id="ctrl-spread" min="0.6" max="1.6" step="0.05" value="1.0" />
+      </label>
+      <label>
+        <span>Depth blur scale</span>
+        <input type="range" id="ctrl-dof" min="0.0" max="1.5" step="0.05" value="0.55" />
+      </label>
+    </aside>
+
+    <section id="architecture" aria-labelledby="architecture-heading">
+      <h2 id="architecture-heading">3D WebGL2 + Tandem Skills Architecture</h2>
+      <p class="section-intro">
+        Built with GPU-instanced 3D strands, perspective depth-of-field, velocity-driven particle sparks, and 3D magnetic spotlight cards.
+      </p>
+      <div class="details-grid">
+        <div class="detail-card">
+          <div class="card-glow"></div>
+          <h3>Perspective GPU Strands</h3>
+          <p>WebGL2 triangle-strip evaluation with 30-degree perspective projection, depth-of-field blur, and filmic glow tone mapping.</p>
+        </div>
+        <div class="detail-card">
+          <div class="card-glow"></div>
+          <h3>3D Websites FX Layer</h3>
+          <p>Velocity-budgeted gold particle sparks track pointer movement above WebGL while cards respond with 3D magnetic perspective tilt.</p>
+        </div>
+        <div class="detail-card">
+          <div class="card-glow"></div>
+          <h3>Monotonic Scroll Plateau</h3>
+          <p>Scroll maps through flat reading windows and sharp transitions so all 5 beats play forward and reverse in lockstep.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <span>Helios Grid, 3D WebGL2 Ambrel showcase (illustrative scenario console)</span>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <script type="module">
+    import { createFilm } from './assets/scrub.js';
+
+    (() => {
+      document.documentElement.classList.add('js');
+
+      const track = document.getElementById('story-track');
+      const glCanvas = document.getElementById('gl-stage');
+      const fxCanvas = document.getElementById('fx-overlay');
+      const fxCtx = fxCanvas.getContext('2d');
+      const scenes = [...document.querySelectorAll('.scene')];
+      const indicator = document.getElementById('scene-indicator');
+      const fill = document.getElementById('progress-fill');
+      const shell = document.getElementById('console-shell');
+      const hudToggle = document.getElementById('hud-toggle');
+      const hudPanel = document.getElementById('camera-hud');
+      const hudTau = document.getElementById('hud-tau');
+      const hudZ = document.getElementById('hud-z');
+      const hudRoll = document.getElementById('hud-roll');
+      const spreadInput = document.getElementById('ctrl-spread');
+      const dofInput = document.getElementById('ctrl-dof');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let spreadScale = 1.0;
+      let dofScale = 0.55;
+
+      if (spreadInput) {
+        spreadInput.addEventListener('input', () => {
+          spreadScale = parseFloat(spreadInput.value) || 1.0;
+        });
+      }
+      if (dofInput) {
+        dofInput.addEventListener('input', () => {
+          dofScale = parseFloat(dofInput.value) || 0.55;
+        });
+      }
+      if (hudToggle && hudPanel) {
+        hudToggle.addEventListener('click', () => {
+          const open = hudPanel.hasAttribute('hidden');
+          if (open) hudPanel.removeAttribute('hidden');
+          else hudPanel.setAttribute('hidden', '');
+          hudToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      // Optional film hook if media clips are added
+      const _unusedFilm = window.__USE_SCRUB_MEDIA__ ? createFilm(glCanvas, { clips: [], stills: [] }) : null;
+
+      // Dashboard scenario switcher
+      const VIEWS = {
+        generation: { title: 'Surplus solar peak', out: '19.2 GWh', buf: '284 MWh', load: '97.2%', corr: '12 Loops', bars: [86, 62, 44, 31, 18] },
+        storage: { title: 'Evening battery release', out: '14.8 GWh', buf: '410 MWh', load: '91.6%', corr: '9 Loops', bars: [42, 74, 92, 68, 39] },
+        transmission: { title: 'Cross-corridor balancing', out: '22.1 GWh', buf: '196 MWh', load: '98.4%', corr: '16 Loops', bars: [65, 88, 72, 95, 58] },
+        reserve: { title: 'Islanding reserve hold', out: '8.4 GWh', buf: '520 MWh', load: '64.0%', corr: '6 Loops', bars: [28, 36, 48, 62, 84] },
+      };
+      const sideButtons = [...document.querySelectorAll('.side-btn')];
+      const barEls = [...document.querySelectorAll('.bar-pillar')];
+
+      sideButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = VIEWS[btn.dataset.view || 'generation'] || VIEWS.generation;
+          sideButtons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          const modeEl = document.getElementById('console-mode');
+          const outEl = document.getElementById('kpi-output');
+          const bufEl = document.getElementById('kpi-buffer');
+          const loadEl = document.getElementById('kpi-load');
+          const corrEl = document.getElementById('kpi-corridors');
+          if (modeEl) modeEl.textContent = view.title;
+          if (outEl) outEl.textContent = view.out;
+          if (bufEl) bufEl.textContent = view.buf;
+          if (loadEl) loadEl.textContent = view.load;
+          if (corrEl) corrEl.textContent = view.corr;
+          barEls.forEach((bar, i) => {
+            bar.style.height = `${view.bars[i] ?? 50}%`;
+          });
+        });
+      });
+
+      // 3d-websites: Magnetic 3D Tilt + Cursor Spotlight on cards
+      document.querySelectorAll('.detail-card').forEach((card) => {
+        const glow = card.querySelector('.card-glow');
+        card.addEventListener('mousemove', (e) => {
+          if (reduceMotion) return;
+          const r = card.getBoundingClientRect();
+          const cx = e.clientX - r.left;
+          const cy = e.clientY - r.top;
+          const nx = (cx / Math.max(1, r.width) - 0.5) * 2;
+          const ny = (cy / Math.max(1, r.height) - 0.5) * 2;
+          if (glow) {
+            glow.style.background = `radial-gradient(260px circle at ${cx}px ${cy}px, rgba(231, 189, 100, 0.22), transparent 72%)`;
+          }
+          card.style.transform = `perspective(900px) rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+        });
+      });
+
+      // 3d-websites: Velocity-Scaled Sand Particle Canvas Overlay
+      const sparks = [];
+      let prevX = null;
+      let prevY = null;
+      let spawnBudget = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        if (reduceMotion) return;
+        if (prevX === null) {
+          prevX = e.clientX;
+          prevY = e.clientY;
+          return;
+        }
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        const speed = Math.hypot(dx, dy);
+        if (speed < 1.5) return;
+
+        spawnBudget += Math.min(2.5 + speed * 0.12, 8);
+        const toSpawn = Math.floor(spawnBudget);
+        spawnBudget -= toSpawn;
+        const baseAngle = Math.atan2(dy, dx);
+
+        for (let i = 0; i < toSpawn && sparks.length < 180; i++) {
+          const angle = baseAngle + (Math.random() - 0.5) * 1.4;
+          const vel = 0.6 + Math.random() * 1.6;
+          sparks.push({
+            x: e.clientX + (Math.random() - 0.5) * 14,
+            y: e.clientY + (Math.random() - 0.5) * 14,
+            vx: Math.cos(angle) * vel,
+            vy: Math.sin(angle) * vel - 0.35,
+            life: 1.0,
+            decay: 0.018 + Math.random() * 0.02,
+            size: 0.8 + Math.random() * 1.8,
+          });
+        }
+      }, { passive: true });
+
+      function drawSparks(w, h, dpr) {
+        fxCtx.clearRect(0, 0, w, h);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.vy += 0.045;
+          p.vx *= 0.975;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          fxCtx.fillStyle = `rgba(247, 230, 196, ${(p.life * 0.72).toFixed(3)})`;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x * dpr, p.y * dpr, p.size * dpr, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+      }
+
+      // Headline Glyph Scramble (Energy Fibres Beat 4 spec)
+      const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      const scrambleTimers = new Map();
+      function runScramble(sceneEl) {
+        const head = sceneEl.querySelector('[data-scramble]');
+        if (!head || reduceMotion) return;
+        const target = head.getAttribute('data-scramble') || head.textContent || '';
+        if (scrambleTimers.has(head)) clearInterval(scrambleTimers.get(head));
+        let cursor = 0;
+        const timer = setInterval(() => {
+          cursor += 2.2;
+          let out = '';
+          for (let i = 0; i < target.length; i++) {
+            if (target[i] === ' ' || i < cursor) out += target[i];
+            else out += CHARS[Math.floor(Math.random() * CHARS.length)];
+          }
+          head.textContent = out;
+          if (cursor >= target.length) {
+            head.textContent = target;
+            clearInterval(timer);
+            scrambleTimers.delete(head);
+          }
+        }, 20);
+        scrambleTimers.set(head, timer);
+      }
+
+      // Piecewise story time: s [0..1] -> tau [3.2 .. 22.6]
+      const KNOTS = [
+        [0.00, 3.2],
+        [0.14, 5.2],
+        [0.24, 7.2],
+        [0.39, 10.6],
+        [0.52, 13.8],
+        [0.64, 15.8],
+        [0.78, 18.6],
+        [0.92, 20.8],
+        [1.00, 22.6],
+      ];
+
+      function mapTau(s) {
+        if (s <= 0) return KNOTS[0][1];
+        for (let i = 1; i < KNOTS.length; i++) {
+          const [s0, t0] = KNOTS[i - 1];
+          const [s1, t1] = KNOTS[i];
+          if (s <= s1) {
+            const u = (s - s0) / Math.max(1e-5, s1 - s0);
+            return t0 + (t1 - t0) * u;
+          }
+        }
+        return 22.6;
+      }
+
+      function trackKeyframes(tau, keys) {
+        if (tau <= keys[0][0]) return keys[0][1];
+        for (let i = 1; i < keys.length; i++) {
+          const [k0, v0] = keys[i - 1];
+          const [k1, v1] = keys[i];
+          if (tau <= k1) {
+            const u = (tau - k0) / Math.max(1e-5, k1 - k0);
+            const smooth = u * u * (3 - 2 * u);
+            return v0 + (v1 - v0) * smooth;
+          }
+        }
+        return keys[keys.length - 1][1];
+      }
+
+      // ─── True 3D WebGL2 Pipeline ───────────────────────────────────────────
+      const gl = glCanvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+      let glReady = false;
+
+      if (gl) {
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.warn('GL shader error:', gl.getShaderInfoLog(sh));
+            return null;
+          }
+          return sh;
+        };
+
+        const makeProg = (vsSrc, fsSrc) => {
+          const vs = compile(gl.VERTEX_SHADER, vsSrc);
+          const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+          if (!vs || !fs) return null;
+          const p = gl.createProgram();
+          gl.attachShader(p, vs);
+          gl.attachShader(p, fs);
+          gl.linkProgram(p);
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+          return p;
+        };
+
+        const STRAND_VS = `#version 300 es
+        precision highp float;
+
+        in vec2 aVert;     // x: u in [0..1], y: side in {-1, 1}
+        in vec4 aSeed1;    // r1, r2, r3, layerId
+        in vec4 aSeed2;    // r4, r5, r6, normIndex
+
+        uniform float uTau;
+        uniform float uTime;
+        uniform float uAspect;
+        uniform vec2 uRes;
+        uniform float uDolly;
+        uniform float uYaw;
+        uniform float uRoll;
+        uniform float uFocus;
+        uniform float uDof;
+        uniform float uSpread;
+
+        out float vAcross;
+        out float vAlong;
+        out float vBright;
+        out float vHeat;
+        out float vAlpha;
+
+        float trk(float tau, float k0, float k1) {
+          float u = clamp((tau - k0) / max(0.001, k1 - k0), 0.0, 1.0);
+          return u * u * (3.0 - 2.0 * u);
+        }
+
+        vec3 catmullLoop(float u, float tFly) {
+          float a = u * 6.2831853;
+          vec3 p = vec3(
+            -1.45 + u * 2.95 + sin(a * 2.0) * 0.42,
+            sin(a * 1.0 + 0.5) * 0.72 + cos(a * 2.0) * 0.25,
+            cos(a * 1.0) * 0.65 - 1.2 + tFly * 2.6
+          );
+          return p;
+        }
+
+        vec3 evalCurve(float u) {
+          float layer = aSeed1.w;
+          float r1 = aSeed1.x, r2 = aSeed1.y, r3 = aSeed1.z;
+          float r4 = aSeed2.x, r5 = aSeed2.y, r6 = aSeed2.z;
+          float idxNorm = aSeed2.w;
+          bool mobile = uAspect < 1.0;
+
+          if (layer < 0.5) {
+            // Layer 0: Hero 3D Fan -> Wall Curtain
+            float originX = mobile ? 1.05 : 2.35;
+            float originY = mobile ? 0.52 : -0.10 - trk(uTau, 3.2, 5.2) * 0.22;
+            float spread = (mobile ? 1.55 : 2.15) * uSpread;
+            float theta0 = (idxNorm - 0.5) * spread + (r1 - 0.5) * 0.22;
+            float az = (r2 - 0.5) * 1.85;
+            float len = (mobile ? 2.6 : 4.2) * (0.78 + r3 * 0.34);
+            float wave = sin(u * (2.2 + r4 * 1.8) + r5 * 6.28 - uTime * (0.9 + r6 * 0.6)) * (0.04 + trk(uTau, 3.2, 4.6) * 0.14) * smoothstep(0.0, 0.35, u);
+            float bend = mix(1.0 - exp(-u * 3.4), 1.0 - exp(-u * u * 5.0), r4);
+            float droop = -u * u * 0.22 * (0.4 + r2);
+            vec3 pos = vec3(
+              originX - u * len * cos(theta0 * 0.55) * 0.96,
+              originY + sin(theta0) * bend * 1.45 + wave + droop,
+              az * u * 1.65 - 0.4
+            );
+            return pos;
+          }
+
+          if (layer < 1.5) {
+            // Layer 1: Brush -> Horn -> Twisted 3D Hourglass -> Satin Loop Tube
+            float toHour = trk(uTau, 10.6, 13.8);
+            float toTube = trk(uTau, 15.8, 17.6);
+
+            // Split Trumpet Brush / Horn
+            float bSpread = mix(1.0, 2.2, trk(uTau, 7.0, 9.8)) * uSpread;
+            float th = (idxNorm - 0.5) * bSpread;
+            float droop = mix(0.85, 0.08, trk(uTau, 7.0, 9.2));
+            vec3 pBrush = vec3(
+              mix(1.7, -1.9, u),
+              sin(th) * (0.35 + u * 0.95) - u * u * droop + sin(u * 4.0 - uTime * 1.1 + r1 * 6.28) * 0.06,
+              cos(th * 1.5) * u * 1.2 - 0.3
+            );
+
+            // Ruled 3D Hourglass between two counter-rotated rings
+            float ang = idxNorm * 6.2831853;
+            float twist = mix(0.6, 2.85, trk(uTau, 12.2, 14.5));
+            float ringR = mix(1.15, 0.04, trk(uTau, 15.4, 16.4)) * (mobile ? 0.68 : 1.0);
+            vec3 ringA = vec3(cos(ang) * ringR, -1.05, sin(ang) * ringR);
+            vec3 ringB = vec3(cos(ang + twist) * ringR, 1.05, sin(ang + twist) * ringR);
+            vec3 pHour = mix(ringA, ringB, u);
+            pHour.x += mobile ? 0.0 : 0.45;
+            pHour.y += mobile ? 0.42 : 0.0;
+
+            // Catmull-Rom flying satin loop
+            float ph = r1 * 6.2831853;
+            float tubeR = 0.065;
+            vec3 spine = catmullLoop(u, trk(uTau, 16.0, 18.6));
+            vec3 pTube = spine + vec3(cos(ph) * tubeR, sin(ph) * tubeR, sin(ph + u * 4.0) * tubeR);
+
+            return mix(mix(pBrush, pHour, toHour), pTube, toTube);
+          }
+
+          // Layer 2: 3D Conical Radial Iris
+          float ang = idxNorm * 6.2831853 + uTime * 0.06;
+          float irisOpen = trk(uTau, 18.2, 21.0);
+          float inR = mix(0.05, 0.32, irisOpen);
+          float outR = mix(0.18, mobile ? 1.15 : 1.65, irisOpen) * (0.85 + r1 * 0.25);
+          float rad = mix(inR, outR, u);
+          float tilt = 0.58;
+          vec3 irisLocal = vec3(cos(ang) * rad, sin(ang) * rad, -rad * 0.42);
+          float sy = irisLocal.y * cos(tilt) - irisLocal.z * sin(tilt);
+          float sz = irisLocal.y * sin(tilt) + irisLocal.z * cos(tilt);
+          return vec3(irisLocal.x, sy + (mobile ? 0.56 : 0.42), sz - 0.6);
+        }
+
+        vec3 toView(vec3 wPos) {
+          // Camera positioned at z = 6.0 - uDolly, rotating with yaw/roll
+          float cy = cos(uYaw), sy = sin(uYaw);
+          vec3 p = vec3(wPos.x * cy - wPos.z * sy, wPos.y, wPos.x * sy + wPos.z * cy);
+          float cr = cos(uRoll), sr = sin(uRoll);
+          vec3 q = vec3(p.x * cr - p.y * sr, p.x * sr + p.y * cr, p.z);
+          q.z -= (5.6 - uDolly);
+          return q;
+        }
+
+        void main() {
+          float u = aVert.x;
+          float side = aVert.y;
+          float layer = aSeed1.w;
+
+          // Visibility envelopes across story time tau
+          float vis = 1.0;
+          if (layer < 0.5) {
+            vis = 1.0 - trk(uTau, 8.8, 11.4);
+          } else if (layer < 1.5) {
+            vis = trk(uTau, 4.4, 5.8) * (1.0 - trk(uTau, 18.0, 18.8));
+          } else {
+            vis = trk(uTau, 18.2, 19.6);
+          }
+
+          if (vis < 0.005) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            vAlpha = 0.0;
+            return;
+          }
+
+          vec3 vP = toView(evalCurve(u));
+          vec3 vNext = toView(evalCurve(min(1.0, u + 0.012)));
+
+          float f = 1.0 / tan(radians(15.0)); // 30 deg vertical FOV
+          vec2 ndc = vec2(vP.x * f / (uAspect * max(0.25, -vP.z)), vP.y * f / max(0.25, -vP.z));
+          vec2 ndcN = vec2(vNext.x * f / (uAspect * max(0.25, -vNext.z)), vNext.y * f / max(0.25, -vNext.z));
+
+          vec2 tanPx = (ndcN - ndc) * uRes * 0.5;
+          float tLen = length(tanPx);
+          vec2 dir = tLen > 0.0001 ? tanPx / tLen : vec2(1.0, 0.0);
+          vec2 nrm = vec2(-dir.y, dir.x);
+
+          float depth = max(0.5, -vP.z);
+          float blur = abs(depth - uFocus) * uDof;
+          float basePx = (layer > 1.5 ? 2.1 : 2.6) * (4.8 / depth) * (0.65 + 0.7 * aSeed1.y);
+          float widthPx = clamp(basePx + blur * 2.4, 1.0, 18.0);
+          float dofFade = clamp(basePx / max(1.0, widthPx), 0.14, 1.0);
+
+          vec2 offsetNdc = (nrm * side * widthPx) / (uRes * 0.5);
+          gl_Position = vec4(ndc + offsetNdc, 0.0, 1.0);
+
+          vAcross = side;
+          vAlong = u;
+          vBright = 0.75 + 0.55 * aSeed2.x;
+          vHeat = (layer > 0.5 && layer < 1.5 && uTau > 15.8)
+            ? mix(0.18, 1.45, pow(abs(cos(aSeed1.x * 6.283)), 2.0))
+            : 1.0;
+          float tipFade = smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.92, 1.0, u));
+          vAlpha = vis * tipFade * dofFade * (layer > 1.5 ? 0.34 : 0.24);
+        }
+        `;
+
+        const STRAND_FS = `#version 300 es
+        precision highp float;
+
+        in float vAcross;
+        in float vAlong;
+        in float vBright;
+        in float vHeat;
+        in float vAlpha;
+
+        out vec4 fragColor;
+
+        void main() {
+          float body = exp(-vAcross * vAcross * 2.5);
+          float core = exp(-vAcross * vAcross * 14.0);
+
+          vec3 colDeep = vec3(0.42, 0.19, 0.045);
+          vec3 colGold = vec3(0.82, 0.55, 0.15);
+          vec3 colHot = vec3(0.94, 0.81, 0.59);
+
+          vec3 col = mix(colDeep, colGold, clamp(vAlong * 1.15, 0.0, 1.0));
+          col = mix(col, colHot, core * 0.85);
+
+          float intensity = (body * 0.65 + core * 0.85) * vBright * vHeat * vAlpha;
+          fragColor = vec4(col * intensity, intensity);
+        }
+        `;
+
+        const PARTICLE_VS = `#version 300 es
+        precision highp float;
+
+        in vec4 aPart; // xSeed, ySeed, zSeed, kind (0 = wall bead, 1 = bokeh)
+        uniform float uTau;
+        uniform float uTime;
+        uniform float uAspect;
+        uniform float uDolly;
+        uniform float uYaw;
+
+        out float vAlpha;
+        out float vKind;
+
+        float trk(float tau, float k0, float k1) {
+          float u = clamp((tau - k0) / max(0.001, k1 - k0), 0.0, 1.0);
+          return u * u * (3.0 - 2.0 * u);
+        }
+
+        void main() {
+          float kind = aPart.w;
+          float wallVis = trk(uTau, 3.2, 3.9) * (1.0 - trk(uTau, 7.6, 8.8));
+          float bokehVis = 1.0 - trk(uTau, 3.8, 5.2);
+          float vis = kind < 0.5 ? wallVis : bokehVis;
+
+          if (vis < 0.01) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            gl_PointSize = 0.0;
+            vAlpha = 0.0;
+            return;
+          }
+
+          vec3 wPos;
+          if (kind < 0.5) {
+            // Ragged particle wall near Fan endings
+            float jitter = (aPart.x - 0.5) * 0.14;
+            wPos = vec3(
+              mix(0.32, 0.72, trk(uTau, 3.2, 7.0)) + jitter,
+              (aPart.y - 0.5) * 2.4 + sin(uTime * 0.8 + aPart.z * 6.28) * 0.04,
+              (aPart.z - 0.5) * 1.4 - 0.2
+            );
+          } else {
+            // Soft large floating gold bokeh discs
+            float drift = fract(aPart.x - uTime * 0.012);
+            wPos = vec3(
+              (drift - 0.5) * 5.2,
+              (aPart.y - 0.5) * 2.8 + sin(uTime * 0.4 + aPart.z * 6.28) * 0.12,
+              (aPart.z - 0.5) * 2.2 - 0.6
+            );
+          }
+
+          float cy = cos(uYaw), sy = sin(uYaw);
+          vec3 vP = vec3(wPos.x * cy - wPos.z * sy, wPos.y, wPos.x * sy + wPos.z * cy);
+          vP.z -= (5.6 - uDolly);
+
+          float depth = max(0.5, -vP.z);
+          float f = 1.0 / tan(radians(15.0));
+          gl_Position = vec4(vP.x * f / (uAspect * depth), vP.y * f / depth, 0.0, 1.0);
+
+          float twinkle = 0.7 + 0.3 * sin(uTime * 2.4 + aPart.z * 19.0);
+          gl_PointSize = kind < 0.5
+            ? clamp((3.5 + aPart.z * aPart.z * 11.0) * (5.2 / depth), 2.0, 18.0)
+            : clamp((16.0 + aPart.z * aPart.z * 96.0) * (5.2 / depth), 8.0, 120.0);
+
+          vKind = kind;
+          vAlpha = vis * (kind < 0.5 ? 0.62 * twinkle : 0.16);
+        }
+        `;
+
+        const PARTICLE_FS = `#version 300 es
+        precision highp float;
+
+        in float vAlpha;
+        in float vKind;
+        out vec4 fragColor;
+
+        void main() {
+          vec2 uv = gl_PointCoord * 2.0 - 1.0;
+          float d2 = dot(uv, uv);
+          if (d2 > 1.0) discard;
+          float soft = vKind < 0.5 ? exp(-d2 * 4.2) : smoothstep(1.0, 0.15, sqrt(d2));
+          vec3 col = mix(vec3(0.84, 0.56, 0.16), vec3(0.96, 0.85, 0.62), 1.0 - d2);
+          fragColor = vec4(col * soft * vAlpha, soft * vAlpha);
+        }
+        `;
+
+        const QUAD_VS = `#version 300 es
+        in vec2 aPos;
+        out vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+        `;
+
+        const QUAD_FS = `#version 300 es
+        precision highp float;
+        in vec2 vUv;
+        uniform sampler2D uTex;
+        uniform vec2 uTexel;
+        out vec4 fragColor;
+
+        void main() {
+          vec3 sharp = texture(uTex, vUv).rgb;
+          vec3 bloom = vec3(0.0);
+          bloom += texture(uTex, vUv + uTexel * vec2( 3.0,  0.0)).rgb;
+          bloom += texture(uTex, vUv + uTexel * vec2(-3.0,  0.0)).rgb;
+          bloom += texture(uTex, vUv + uTexel * vec2( 0.0,  3.0)).rgb;
+          bloom += texture(uTex, vUv + uTexel * vec2( 0.0, -3.0)).rgb;
+          bloom += texture(uTex, vUv + uTexel * vec2( 6.0,  6.0)).rgb * 0.6;
+          bloom += texture(uTex, vUv + uTexel * vec2(-6.0, -6.0)).rgb * 0.6;
+          bloom += texture(uTex, vUv + uTexel * vec2( 6.0, -6.0)).rgb * 0.6;
+          bloom += texture(uTex, vUv + uTexel * vec2(-6.0,  6.0)).rgb * 0.6;
+          bloom /= 6.4;
+
+          vec3 hdr = sharp + bloom * 0.42;
+          vec3 stage = vec3(0.0549, 0.0353, 0.0157); // #0e0904 stage
+          vec3 tone = 1.0 - exp(-hdr * 1.15);
+          fragColor = vec4(stage + tone, 1.0);
+        }
+        `;
+
+        const progStrand = makeProg(STRAND_VS, STRAND_FS);
+        const progPart = makeProg(PARTICLE_VS, PARTICLE_FS);
+        const progQuad = makeProg(QUAD_VS, QUAD_FS);
+
+        if (progStrand && progPart && progQuad) {
+          glReady = true;
+
+          // Build strip vertices (64 segments -> 130 verts)
+          const SEGS = 64;
+          const stripVerts = new Float32Array((SEGS + 1) * 4);
+          for (let i = 0; i <= SEGS; i++) {
+            const u = i / SEGS;
+            stripVerts[i * 4 + 0] = u;
+            stripVerts[i * 4 + 1] = -1.0;
+            stripVerts[i * 4 + 2] = u;
+            stripVerts[i * 4 + 3] = 1.0;
+          }
+
+          // Instances: 180 hero fan (layer 0) + 180 hourglass/tube (layer 1) + 220 radial iris (layer 2) = 580 strands
+          const COUNTS = [180, 180, 220];
+          const TOTAL = COUNTS[0] + COUNTS[1] + COUNTS[2];
+          const seed1Data = new Float32Array(TOTAL * 4);
+          const seed2Data = new Float32Array(TOTAL * 4);
+          const rnd = (n) => {
+            const s = Math.sin(n * 91.3458) * 47453.5453;
+            return s - Math.floor(s);
+          };
+
+          let ptr = 0;
+          COUNTS.forEach((cnt, layerId) => {
+            for (let i = 0; i < cnt; i++) {
+              const base = (ptr + i) * 4;
+              seed1Data[base + 0] = rnd(base + 1);
+              seed1Data[base + 1] = rnd(base + 2);
+              seed1Data[base + 2] = rnd(base + 3);
+              seed1Data[base + 3] = layerId;
+
+              seed2Data[base + 0] = rnd(base + 5);
+              seed2Data[base + 1] = rnd(base + 7);
+              seed2Data[base + 2] = rnd(base + 11);
+              seed2Data[base + 3] = i / Math.max(1, cnt - 1);
+            }
+            ptr += cnt;
+          });
+
+          const strandVao = gl.createVertexArray();
+          gl.bindVertexArray(strandVao);
+
+          const vboVert = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vboVert);
+          gl.bufferData(gl.ARRAY_BUFFER, stripVerts, gl.STATIC_DRAW);
+          const locVert = gl.getAttribLocation(progStrand, 'aVert');
+          gl.enableVertexAttribArray(locVert);
+          gl.vertexAttribPointer(locVert, 2, gl.FLOAT, false, 0, 0);
+
+          const vboS1 = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vboS1);
+          gl.bufferData(gl.ARRAY_BUFFER, seed1Data, gl.STATIC_DRAW);
+          const locS1 = gl.getAttribLocation(progStrand, 'aSeed1');
+          gl.enableVertexAttribArray(locS1);
+          gl.vertexAttribPointer(locS1, 4, gl.FLOAT, false, 0, 0);
+          gl.vertexAttribDivisor(locS1, 1);
+
+          const vboS2 = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vboS2);
+          gl.bufferData(gl.ARRAY_BUFFER, seed2Data, gl.STATIC_DRAW);
+          const locS2 = gl.getAttribLocation(progStrand, 'aSeed2');
+          gl.enableVertexAttribArray(locS2);
+          gl.vertexAttribPointer(locS2, 4, gl.FLOAT, false, 0, 0);
+          gl.vertexAttribDivisor(locS2, 1);
+
+          // Particle buffer: 220 wall beads + 28 bokeh discs
+          const P_COUNT = 248;
+          const pData = new Float32Array(P_COUNT * 4);
+          for (let i = 0; i < P_COUNT; i++) {
+            pData[i * 4 + 0] = rnd(i * 7 + 1);
+            pData[i * 4 + 1] = rnd(i * 7 + 2);
+            pData[i * 4 + 2] = rnd(i * 7 + 3);
+            pData[i * 4 + 3] = i < 220 ? 0.0 : 1.0;
+          }
+          const partVao = gl.createVertexArray();
+          gl.bindVertexArray(partVao);
+          const vboPart = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vboPart);
+          gl.bufferData(gl.ARRAY_BUFFER, pData, gl.STATIC_DRAW);
+          const locPart = gl.getAttribLocation(progPart, 'aPart');
+          gl.enableVertexAttribArray(locPart);
+          gl.vertexAttribPointer(locPart, 4, gl.FLOAT, false, 0, 0);
+
+          // Quad VAO for tone composite
+          const quadVao = gl.createVertexArray();
+          gl.bindVertexArray(quadVao);
+          const vboQuad = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vboQuad);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+          const locQuad = gl.getAttribLocation(progQuad, 'aPos');
+          gl.enableVertexAttribArray(locQuad);
+          gl.vertexAttribPointer(locQuad, 2, gl.FLOAT, false, 0, 0);
+
+          // Offscreen HDR-ish FBO texture
+          const fbo = gl.createFramebuffer();
+          const fboTex = gl.createTexture();
+          let fboW = 0;
+          let fboH = 0;
+
+          const ensureFbo = (w, h) => {
+            if (fboW === w && fboH === h) return;
+            fboW = w;
+            fboH = h;
+            gl.bindTexture(gl.TEXTURE_2D, fboTex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          };
+
+          gl.bindVertexArray(null);
+
+          window.__renderGL3D__ = (tau, timeSec, w, h, dolly, yaw, roll, focusDist) => {
+            ensureFbo(w, h);
+            const aspect = w / Math.max(1, h);
+
+            // Pass 1: Draw additive 3D strands + particles into offscreen FBO
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+            gl.viewport(0, 0, w, h);
+            gl.clearColor(0, 0, 0, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE);
+
+            gl.useProgram(progStrand);
+            gl.bindVertexArray(strandVao);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uTau'), tau);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uTime'), timeSec);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uAspect'), aspect);
+            gl.uniform2f(gl.getUniformLocation(progStrand, 'uRes'), w, h);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uDolly'), dolly);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uYaw'), yaw);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uRoll'), roll);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uFocus'), focusDist);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uDof'), dofScale);
+            gl.uniform1f(gl.getUniformLocation(progStrand, 'uSpread'), spreadScale);
+            gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGS + 1) * 2, TOTAL);
+
+            gl.useProgram(progPart);
+            gl.bindVertexArray(partVao);
+            gl.uniform1f(gl.getUniformLocation(progPart, 'uTau'), tau);
+            gl.uniform1f(gl.getUniformLocation(progPart, 'uTime'), timeSec);
+            gl.uniform1f(gl.getUniformLocation(progPart, 'uAspect'), aspect);
+            gl.uniform1f(gl.getUniformLocation(progPart, 'uDolly'), dolly);
+            gl.uniform1f(gl.getUniformLocation(progPart, 'uYaw'), yaw);
+            gl.drawArrays(gl.POINTS, 0, P_COUNT);
+
+            // Pass 2: Screen-space bloom + Filmic curve composite
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, w, h);
+            gl.disable(gl.BLEND);
+            gl.useProgram(progQuad);
+            gl.bindVertexArray(quadVao);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, fboTex);
+            gl.uniform1i(gl.getUniformLocation(progQuad, 'uTex'), 0);
+            gl.uniform2f(gl.getUniformLocation(progQuad, 'uTexel'), 1 / w, 1 / h);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          };
+        }
+      }
+
+      // Main Single-Loop Orchestrator
+      let currentS = Math.min(1, Math.max(0, (window.scrollY - track.offsetTop) / Math.max(1, track.offsetHeight - window.innerHeight)));
+      let lastTime = performance.now();
+      let lastSceneIdx = 0;
+
+      function tick(now) {
+        const dt = Math.min(64, Math.max(1, now - lastTime));
+        lastTime = now;
+
+        const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+        const goal = Math.min(1, Math.max(0, (window.scrollY - track.offsetTop) / maxScroll));
+        if (reduceMotion) currentS = goal;
+        else currentS += (goal - currentS) * (1 - Math.exp(-dt / 150));
+
+        const tau = mapTau(currentS);
+        const dolly = trackKeyframes(tau, [[3.2, 0.0], [4.4, 2.4], [7.0, 2.8], [13.5, 1.4], [18.4, 3.2], [22.6, 1.2]]);
+        const yaw = trackKeyframes(tau, [[3.2, 0.0], [5.2, 0.22], [11.0, -0.18], [16.0, 0.05], [22.6, 0.0]]);
+        const roll = trackKeyframes(tau, [[3.2, 0.0], [11.0, -0.25], [14.5, -1.65], [17.0, -3.14], [22.6, 0.0]]);
+        const focusDist = 5.6 - dolly * 0.75;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+        const W = Math.max(1, Math.round(glCanvas.clientWidth * dpr));
+        const H = Math.max(1, Math.round(glCanvas.clientHeight * dpr));
+        if (glCanvas.width !== W || glCanvas.height !== H) {
+          glCanvas.width = W;
+          glCanvas.height = H;
+        }
+        if (fxCanvas.width !== W || fxCanvas.height !== H) {
+          fxCanvas.width = W;
+          fxCanvas.height = H;
+        }
+
+        if (glReady && window.__renderGL3D__) {
+          window.__renderGL3D__(tau, now * 0.001, W, H, dolly, yaw, roll, focusDist);
+        }
+        drawSparks(W, H, dpr);
+
+        let activeIndex = 0;
+        scenes.forEach((el, idx) => {
+          const inAt = parseFloat(el.dataset.in || '0');
+          const outAt = parseFloat(el.dataset.out || '1');
+          const active = reduceMotion || (currentS >= inAt && currentS <= outAt);
+          if (!reduceMotion && currentS >= inAt && currentS <= outAt) activeIndex = idx;
+          el.dataset.active = active ? 'true' : 'false';
+        });
+
+        if (activeIndex !== lastSceneIdx) {
+          lastSceneIdx = activeIndex;
+          if (scenes[activeIndex]) runScramble(scenes[activeIndex]);
+        }
+
+        if (shell && !reduceMotion) {
+          const dashProgress = Math.max(0, Math.min(1, (currentS - 0.80) / 0.14));
+          const tiltDeg = (1 - dashProgress) * 44;
+          const liftPx = (1 - dashProgress) * 52;
+          shell.style.transform = `perspective(1400px) translateY(${liftPx.toFixed(1)}px) rotateX(${tiltDeg.toFixed(1)}deg)`;
+        }
+
+        if (indicator) indicator.textContent = `Scene ${activeIndex + 1} / ${scenes.length}`;
+        if (fill) fill.style.transform = `scaleX(${currentS.toFixed(4)})`;
+        if (hudTau) hudTau.textContent = tau.toFixed(2);
+        if (hudZ) hudZ.textContent = (5.6 - dolly).toFixed(2);
+        if (hudRoll) hudRoll.textContent = `${roll.toFixed(2)} rad`;
+
+        window.__CINEMATIC_STATE__ = {
+          s: Number(currentS.toFixed(4)),
+          tau: Number(tau.toFixed(3)),
+          scene: activeIndex + 1,
+          webgl2: glReady,
+          dolly: Number(dolly.toFixed(3)),
+          roll: Number(roll.toFixed(3)),
+        };
+
+        requestAnimationFrame(tick);
+      }
+
+      tick(performance.now());
+    })();
+  </script>
+</body>
+</html>

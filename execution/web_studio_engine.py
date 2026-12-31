@@ -1,0 +1,883 @@
+#!/usr/bin/env python3
+"""Unified Website Studio engine for Jack Dashboard.
+
+Discovers web/UI/3D/UX/SEO/anti-slop skills across workspace & global roots,
+orchestrates deterministic (cinematic_scroll_pipeline) and Gemini API website
+generation into `apps/<slug>/`, enriches SEO assets (`seo-aeo-geo`), catalogs
+built static sites, and executes unified anti-slop QA.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import functools
+import http.server
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
+APPS_DIR = WORKSPACE_ROOT / "apps"
+GLOBAL_DESIGN_ROOT = Path.home() / ".gemini" / "skills" / "design"
+SHARED_ASSETS_DIR = Path(__file__).resolve().parent / "web_studio_assets"
+JURY_SHOOT = WORKSPACE_ROOT / "skills" / "design-and-ui" / "jury" / "scripts" / "shoot.mjs"
+JURY_AUDIT = WORKSPACE_ROOT / "skills" / "design-and-ui" / "jury" / "scripts" / "audit.mjs"
+
+SKILL_LAYER_MAP: dict[str, tuple[str, bool]] = {
+    # Architecture, 3D, Scroll & Motion
+    "cinematic-scroll-websites": ("architecture_3d", True),
+    "walk-in": ("architecture_3d", True),
+    "3d-websites": ("architecture_3d", True),
+    "3d-websites-settings": ("architecture_3d", False),
+    "motion-framer": ("architecture_3d", False),
+    "motion-system": ("architecture_3d", True),
+    "animation-principles": ("architecture_3d", True),
+    "interactive-components": ("architecture_3d", False),
+    "state-machine": ("architecture_3d", False),
+    "animate": ("architecture_3d", False),
+    # Visual Systems & UI Craft
+    "ui-ux-pro-max": ("design_craft", True),
+    "ui-master": ("design_craft", True),
+    "frontend-design": ("design_craft", True),
+    "design-system": ("design_craft", True),
+    "web-design-engineer": ("design_craft", True),
+    "high-end-visual-design": ("design_craft", True),
+    "soft-ui": ("design_craft", True),
+    "logo-design": ("design_craft", False),
+    "nothing-design": ("design_craft", False),
+    "brutalist-ui": ("design_craft", False),
+    "minimalist-ui": ("design_craft", False),
+    "design-taste": ("design_craft", True),
+    "taste-design": ("design_craft", False),
+    "theme-factory": ("design_craft", False),
+    "typography-scale": ("design_craft", True),
+    "color-system": ("design_craft", True),
+    "dark-mode-design": ("design_craft", False),
+    "layout-grid": ("design_craft", True),
+    "visual-hierarchy": ("design_craft", True),
+    "design-md": ("design_craft", False),
+    "stitch-design": ("design_craft", False),
+    # UX Psychology Laws
+    "jakobs-law": ("ux_psychology", True),
+    "teslers-law": ("ux_psychology", True),
+    "law-of-closure": ("ux_psychology", False),
+    "law-of-continuity": ("ux_psychology", True),
+    "law-of-figure-ground": ("ux_psychology", True),
+    "law-of-similarity": ("ux_psychology", False),
+    "serial-position-effect": ("ux_psychology", False),
+    "von-restorff-effect": ("ux_psychology", True),
+    "law-of-common-region": ("ux_psychology", False),
+    "law-of-proximity": ("ux_psychology", False),
+    "aesthetic-usability": ("ux_psychology", False),
+    "cognitive-load-assessment": ("ux_psychology", False),
+    # Anti-Slop, Audit & Accessibility
+    "hallmark": ("anti_slop_qa", True),
+    "awwwards": ("anti_slop_qa", True),
+    "impeccable": ("anti_slop_qa", True),
+    "jury": ("anti_slop_qa", False),
+    "flow-test": ("anti_slop_qa", True),
+    "happy-path-audit": ("anti_slop_qa", False),
+    "unhappy-paths": ("anti_slop_qa", False),
+    "accessibility-audit": ("anti_slop_qa", True),
+    "responsive-accessibility": ("anti_slop_qa", True),
+    "responsive-design": ("anti_slop_qa", True),
+    # SEO, AEO, GEO & Content
+    "seo-aeo-geo": ("seo_content", True),
+    "paper-2-web": ("seo_content", False),
+    "content-strategy": ("seo_content", False),
+}
+
+ROOT_PRIORITY = {"workspace": 0, "agent_local": 1, "agents_local": 2, "gemini_global": 3}
+
+
+def _load_dotenv_if_present() -> None:
+    env_file = WORKSPACE_ROOT / ".env"
+    if not env_file.exists():
+        return
+    try:
+        for raw_line in env_file.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = val
+    except OSError:
+        pass
+
+
+def _load_pipeline_module() -> Any:
+    pipeline_path = Path(__file__).resolve().parent / "cinematic_scroll_pipeline.py"
+    spec = importlib.util.spec_from_file_location("cinematic_scroll_pipeline", str(pipeline_path))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load {pipeline_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _parse_frontmatter(skill_file: Path) -> tuple[str, str]:
+    try:
+        text = skill_file.read_text(encoding="utf-8", errors="replace")[:3500]
+    except OSError:
+        return skill_file.parent.name, ""
+
+    name = skill_file.parent.name
+    description = ""
+    if text.startswith("---"):
+        parts = text.split("---", 2)
+        if len(parts) >= 3:
+            fm = parts[1]
+            m_name = re.search(r"(?m)^name:\s*(.+)$", fm)
+            if m_name:
+                name = m_name.group(1).strip().strip('"\'')
+            m_desc = re.search(r"(?ms)^description:\s*(.+?)(?=\n[a-zA-Z_-]+:|\Z)", fm)
+            if m_desc:
+                raw_desc = m_desc.group(1).strip()
+                raw_desc = re.sub(r"^[>|]-?\s*", "", raw_desc)
+                description = " ".join(raw_desc.split()).strip('"\'')[:220]
+    if not description:
+        for line in text.splitlines():
+            clean = line.strip()
+            if clean and not clean.startswith("#") and not clean.startswith("---"):
+                description = clean[:200]
+                break
+    return name, description
+
+
+def _iter_skill_files() -> list[tuple[str, Path]]:
+    roots: list[tuple[str, Path]] = [
+        ("workspace", WORKSPACE_ROOT / "skills" / "design-and-ui"),
+        ("workspace", WORKSPACE_ROOT / "skills" / "research-and-writing"),
+        ("workspace", WORKSPACE_ROOT / "skills" / "engineering-and-security"),
+        ("workspace", WORKSPACE_ROOT / "skills" / "media-and-video"),
+        ("agent_local", WORKSPACE_ROOT / ".agent" / "skills"),
+        ("agents_local", WORKSPACE_ROOT / ".agents" / "skills"),
+        ("gemini_global", GLOBAL_DESIGN_ROOT),
+    ]
+    found: list[tuple[str, Path]] = []
+    for root_label, base in roots:
+        if not base.exists():
+            continue
+        for fname in ("SKILL.md",):
+            for match in base.rglob(fname):
+                found.append((root_label, match))
+        for match in base.rglob("*_skill.md"):
+            found.append((root_label, match))
+    return found
+
+
+def discover_web_skills() -> list[dict[str, Any]]:
+    by_id: dict[str, dict[str, Any]] = {}
+    for root_label, path in _iter_skill_files():
+        folder_id = path.parent.name.lower()
+        name, description = _parse_frontmatter(path)
+        norm_key = folder_id
+        # Map known folder aliases cleanly
+        if folder_id == "soft-ui":
+            norm_key = "high-end-visual-design"
+        if norm_key not in SKILL_LAYER_MAP:
+            continue
+
+        layer, default_enabled = SKILL_LAYER_MAP[norm_key]
+        priority = ROOT_PRIORITY.get(root_label, 9)
+        existing = by_id.get(norm_key)
+        if existing and existing["_priority"] <= priority:
+            continue
+
+        by_id[norm_key] = {
+            "id": norm_key,
+            "name": name or norm_key,
+            "layer": layer,
+            "root": root_label,
+            "path": str(path),
+            "description": description or f"Design skill ({layer.replace('_', ' ')})",
+            "defaultEnabled": default_enabled,
+            "_priority": priority,
+        }
+
+    skills = sorted(
+        by_id.values(),
+        key=lambda item: (item["layer"], not item["defaultEnabled"], item["id"]),
+    )
+    for item in skills:
+        item.pop("_priority", None)
+    return skills
+
+
+def list_built_sites() -> list[dict[str, Any]]:
+    if not APPS_DIR.exists():
+        return []
+    sites: list[dict[str, Any]] = []
+    for child in sorted(APPS_DIR.iterdir()):
+        if not child.is_dir():
+            continue
+        index_path = child / "index.html"
+        if not index_path.exists():
+            continue
+        meta_path = child / ".webstudio-meta.json"
+        meta: dict[str, Any] = {}
+        if meta_path.exists():
+            try:
+                meta = json.loads(meta_path.read_text(encoding="utf-8", errors="replace"))
+            except (OSError, json.JSONDecodeError):
+                meta = {}
+        stat = index_path.stat()
+        sites.append({
+            "slug": child.name,
+            "brand": meta.get("brand") or child.name.replace("-", " ").title(),
+            "archetype": meta.get("archetype") or "custom",
+            "mode": meta.get("mode") or "custom",
+            "model": meta.get("model") or "deterministic",
+            "skills": meta.get("skills") or [],
+            "hasSeoFiles": (child / "robots.txt").exists() and (child / "sitemap.xml").exists(),
+            "updatedAt": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+            "previewUrl": f"/api/web-studio/serve/{child.name}/index.html",
+            "path": f"apps/{child.name}",
+            "qaPassed": meta.get("qa_passed"),
+            "juryScore": meta.get("jury_score"),
+            "juryGrade": meta.get("jury_grade"),
+        })
+    sites.sort(key=lambda s: s["updatedAt"], reverse=True)
+    return sites
+
+
+def _sanitize_slug(raw: str) -> str:
+    slug = re.sub(r"[^a-z0-9-]+", "-", raw.lower()).strip("-")
+    return slug[:48] or "web-studio-site"
+
+
+def _ensure_seo_bundle(out_dir: Path, brand: str, domain: str, tagline: str) -> None:
+    robots_path = out_dir / "robots.txt"
+    if not robots_path.exists():
+        robots_path.write_text(
+            "User-agent: *\nAllow: /\n\nSitemap: https://example.com/sitemap.xml\n",
+            encoding="utf-8",
+        )
+    sitemap_path = out_dir / "sitemap.xml"
+    if not sitemap_path.exists():
+        today = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+        sitemap_path.write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"  <url><loc>https://example.com/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>\n"
+            "</urlset>\n",
+            encoding="utf-8",
+        )
+    index_path = out_dir / "index.html"
+    if index_path.exists():
+        html = index_path.read_text(encoding="utf-8", errors="replace")
+        if "application/ld+json" not in html and "</head>" in html:
+            ld = {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": brand,
+                "description": f"{domain} — {tagline}".strip(" —"),
+            }
+            tag = f'<script type="application/ld+json">{json.dumps(ld)}</script>\n</head>'
+            index_path.write_text(html.replace("</head>", tag, 1), encoding="utf-8")
+
+
+def _stage_shared_assets(out_dir: Path) -> None:
+    """Copy local WOFF2 fonts, Three.js 0.184.0 PBR modules, and local WebCodecs scrub files into apps/<slug>/assets."""
+    assets_dst = out_dir / "assets"
+    assets_dst.mkdir(parents=True, exist_ok=True)
+    if (SHARED_ASSETS_DIR / "fonts").exists():
+        fonts_dst = assets_dst / "fonts"
+        fonts_dst.mkdir(parents=True, exist_ok=True)
+        for wf in (SHARED_ASSETS_DIR / "fonts").glob("*.woff2"):
+            shutil.copy2(wf, fonts_dst / wf.name)
+    if (SHARED_ASSETS_DIR / "vendor").exists():
+        shutil.copytree(SHARED_ASSETS_DIR / "vendor", assets_dst / "vendor", dirs_exist_ok=True)
+    if (SHARED_ASSETS_DIR / "scrub-local.js").exists():
+        shutil.copy2(SHARED_ASSETS_DIR / "scrub-local.js", assets_dst / "scrub-local.js")
+
+
+def _score_jury_metrics(report: dict[str, Any], audit_res: dict[str, Any], slop_res: dict[str, Any], imp_res: dict[str, Any]) -> dict[str, Any]:
+    """Compute a deterministic 0-100 agency-readiness scorecard from browser evidence."""
+    score = 100.0
+    deductions: list[str] = []
+
+    err_count = len(report.get("errors") or []) + len(report.get("failed") or [])
+    if err_count:
+        pts = min(30, err_count * 15)
+        score -= pts
+        deductions.append(f"-{pts}: {err_count} runtime console/network error(s)")
+
+    desk = report.get("desktop") or {}
+    mob = report.get("mobile") or {}
+    if desk.get("overflowX") or mob.get("overflowX"):
+        score -= 15
+        deductions.append("-15: Horizontal overflow detected")
+
+    inv_focus = (report.get("keyboard") or {}).get("invisibleFocus") or []
+    if inv_focus:
+        pts = min(12, len(inv_focus) * 6)
+        score -= pts
+        deductions.append(f"-{pts}: Invisible keyboard focus ({len(inv_focus)} target(s))")
+
+    hover = report.get("hover") or {}
+    covered = hover.get("covered") or []
+    if covered:
+        pts = min(10, len(covered) * 4)
+        score -= pts
+        deductions.append(f"-{pts}: Covered hover targets ({len(covered)})")
+
+    color_only = hover.get("colorOnly") or []
+    if color_only:
+        score -= 4
+        deductions.append(f"-4: Color-only hover reaction ({len(color_only)})")
+
+    if report.get("phoneCoverWait"):
+        score -= 7
+        deductions.append(f"-7: Phone hero center obscured ({report['phoneCoverWait'].get('seconds')}s wait)")
+
+    desk_fps = (desk.get("scrollFps") or {}).get("fps") or 0
+    mob_fps = (mob.get("scrollFps") or {}).get("fps") or 0
+    if desk_fps and desk_fps < 55:
+        score -= 6
+        deductions.append(f"-6: Desktop scroll FPS below 55 ({desk_fps})")
+    if mob_fps and mob_fps < 45:
+        score -= 6
+        deductions.append(f"-6: Throttled mobile scroll FPS below 45 ({mob_fps})")
+
+    contrast_warn = (report.get("a11y") or {}).get("contrastNeedsReview") or 0
+    if contrast_warn:
+        pts = min(8, round(contrast_warn * 0.5, 1))
+        score -= pts
+        deductions.append(f"-{pts}: {contrast_warn} contrast-review element(s) over backdrop")
+
+    if slop_res and slop_res.get("exit_code", 0) != 0:
+        score -= 10
+        deductions.append("-10: Hallmark sloplint FAIL/REFLEX")
+    if imp_res and imp_res.get("exit_code", 0) != 0:
+        score -= 8
+        deductions.append("-8: Impeccable detect flagged anti-pattern")
+    if audit_res and (audit_res.get("exit_code", 0) != 0 or "0 FAIL, 0 WARN" not in audit_res.get("output", "")):
+        score -= 8
+        deductions.append("-8: Awwwards audit warning/fail")
+
+    final_score = max(0, round(score, 1))
+    if final_score >= 88:
+        grade = "SOTD Contender"
+    elif final_score >= 74:
+        grade = "Honorable Mention"
+    elif final_score >= 55:
+        grade = "Needs Polish"
+    else:
+        grade = "Slop Risk"
+
+    return {"score": final_score, "grade": grade, "deductions": deductions}
+
+
+def _call_gemini_vision_critic(
+    brand: str,
+    domain: str,
+    evidence_summary: dict[str, Any],
+    shot_paths: list[Path],
+    model: str = "gemini-2.5-flash",
+) -> dict[str, Any] | None:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    parts: list[dict[str, Any]] = []
+    for sp in shot_paths:
+        if sp.exists() and sp.is_file():
+            b64 = base64.b64encode(sp.read_bytes()).decode("ascii")
+            parts.append({"text": f"Screenshot: {sp.name}"})
+            parts.append({"inline_data": {"mime_type": "image/png", "data": b64}})
+    if len(parts) < 2:
+        return None
+
+    parts.append({
+        "text": (
+            f"You are an Awwwards visual design juror reviewing ONLY screenshots and browser metrics for '{brand}' ({domain}). "
+            f"Metrics: {json.dumps(evidence_summary)}\n"
+            "Return ONLY strict JSON (no markdown) with exact keys: "
+            '{"designScore": number_0_10, "usabilityScore": number_0_10, "creativityScore": number_0_10, '
+            '"contentScore": number_0_10, "impression": "one concise factual sentence", "rankedFixes": ["fix 1", "fix 2", "fix 3"]}'
+        )
+    })
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = json.dumps({
+        "contents": [{"parts": parts}],
+        "generationConfig": {"temperature": 0.25, "maxOutputTokens": 1200},
+    }).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = data["candidates"][0]["content"]["parts"][0]["text"]
+        cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
+        cleaned = re.sub(r"```\s*$", "", cleaned.strip(), flags=re.MULTILINE).strip()
+        return json.loads(cleaned)
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+def _call_gemini_refine(
+    current_files: dict[str, str],
+    brand: str,
+    domain: str,
+    deductions: list[str],
+    ranked_fixes: list[str],
+    model: str,
+) -> dict[str, str]:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY missing for refinement pass")
+    prompt = f"""Refine this website for '{brand}' ({domain}) to fix EVERY visual & QA issue below without breaking accessibility or Three.js rendering.
+
+Automated Deductions:
+{chr(10).join('- ' + d for d in deductions) or '- None'}
+
+Vision Critic Ranked Fixes:
+{chr(10).join('- ' + f for f in ranked_fixes) or '- Tighten layout hierarchy and visual framing'}
+
+Current Files JSON:
+{json.dumps(current_files)[:28000]}
+
+Return ONLY strict JSON (no markdown) with exact keys: "index.html", "styles.css", "app.js".
+Preserve local `./assets/fonts/`, `./assets/vendor/three/`, `inert` on inactive scenes, 4px spacing tokens, and zero external CDN fetches."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 12000},
+    }).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    text = data["candidates"][0]["content"]["parts"][0]["text"]
+    cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
+    cleaned = re.sub(r"```\s*$", "", cleaned.strip(), flags=re.MULTILINE).strip()
+    return json.loads(cleaned)
+
+
+def _call_gemini_website(
+    brand: str,
+    domain: str,
+    tagline: str,
+    cta: str,
+    archetype: str,
+    selected_skills: list[dict[str, Any]],
+    model: str,
+) -> dict[str, str]:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured in .env")
+
+    skill_excerpts: list[str] = []
+    for sk in selected_skills[:6]:
+        try:
+            content = Path(sk["path"]).read_text(encoding="utf-8", errors="replace")[:900]
+            skill_excerpts.append(f"### SKILL {sk['id']} ({sk['layer']})\n{content}")
+        except OSError:
+            continue
+
+    prompt = f"""You are a senior design engineer generating a bespoke, Awwwards-grade interactive 3D static website.
+Brand: {brand}
+Domain/Place: {domain}
+Tagline: {tagline}
+Primary CTA: {cta}
+Spatial/Scroll Archetype: {archetype}
+
+Selected Workspace Skills:
+{", ".join(s["id"] for s in selected_skills)}
+
+Core Excerpts:
+{chr(10).join(skill_excerpts)}
+
+HARD ANTI-SLOP & ENGINEERING RULES:
+1. Return ONLY a valid JSON object (no markdown fences) with exact keys:
+   "index.html", "styles.css", "app.js", "robots.txt", "sitemap.xml"
+2. `index.html`: valid semantic HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`), skip-link `<a class="skip-link" href="#main">Skip to content</a>`, `<meta name="viewport">`, `<meta name="description">`, OpenGraph meta tags, JSON-LD `application/ld+json`, local `<script type="importmap">` pointing `"three"` -> `./assets/vendor/three/build/three.module.min.js` and `"three/addons/"` -> `./assets/vendor/three/examples/jsm/`, link `./styles.css` and `<script type="module" src="./app.js">`. ZERO external Google Fonts or CDN links.
+3. `styles.css`: self-hosted `@font-face` using `./assets/fonts/newsreader-latin-400.woff2`, `./assets/fonts/hanken-grotesk-latin-400.woff2`, `./assets/fonts/dm-mono-latin-400.woff2` (NEVER use Geist, Inter, Plus Jakarta Sans, or Instrument Sans); three-tier `:root` tokens; 4px spacing scale; `.chapter-tag` in sentence-case body font; inactive `.scene` uses `visibility: hidden`; `prefers-reduced-motion: reduce`; ZERO mobile or desktop overflow.
+4. `app.js`: Three.js PBR (`RoomEnvironment` PMREM, `ACESFilmicToneMapping`, `EffectComposer` + `UnrealBloomPass`) or graceful Canvas2D fallback, synced to eased scroll, setting `el.inert = !active` on inactive `.scene` panels, zero console/runtime errors.
+5. Never put empty stub comments or cliché AI words (`delve`, `tapestry`, `seamless`, `testament`, `pivotal`, `intricate`, `underscore`, `robust`, `dynamic`, `unlocking`).
+"""
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent?key={api_key}"
+    )
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 12000},
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        url, data=payload, headers={"Content-Type": "application/json"}, method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")[:300]
+        raise RuntimeError(f"Gemini HTTP {exc.code}: {body}") from exc
+
+    text = data["candidates"][0]["content"]["parts"][0]["text"]
+    cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
+    cleaned = re.sub(r"```\s*$", "", cleaned.strip(), flags=re.MULTILINE).strip()
+    parsed = json.loads(cleaned)
+    for required_key in ("index.html", "styles.css", "app.js"):
+        if required_key not in parsed or not isinstance(parsed[required_key], str):
+            raise RuntimeError(f"Gemini output missing required file key: {required_key}")
+    return parsed
+
+
+def cmd_catalog() -> dict[str, Any]:
+    pipeline = _load_pipeline_module()
+    skills = discover_web_skills()
+    sites = list_built_sites()
+    _load_dotenv_if_present()
+    archetypes = [
+        {ak: av for ak, av in arch.items() if ak != "beat_labels"}
+        for arch in pipeline.ARCHETYPES
+    ]
+    return {
+        "skills": skills,
+        "skillCount": len(skills),
+        "archetypes": archetypes,
+        "archetypeCount": len(archetypes),
+        "sites": sites,
+        "hasGeminiKey": bool(os.getenv("GEMINI_API_KEY", "").strip()),
+        "models": [
+            {"id": "deterministic", "label": "Deterministic Tandem Pipeline (Zero API)"},
+            {"id": "gemini-2.5-pro", "label": "Gemini 2.5 Pro (Bespoke AI Codegen)"},
+            {"id": "gemini-2.5-flash", "label": "Gemini 2.5 Flash (Fast AI Codegen)"},
+        ],
+    }
+
+
+def cmd_generate(payload: dict[str, Any]) -> dict[str, Any]:
+    _load_dotenv_if_present()
+    pipeline = _load_pipeline_module()
+
+    brand = str(payload.get("brand") or "Atelier Kinetik").strip()
+    domain = str(payload.get("domain") or "Architectural light pavilion & spatial sound studio").strip()
+    tagline = str(payload.get("tagline") or "Space measured in stillness and stone").strip()
+    cta = str(payload.get("cta") or "Book a Private Walk-In").strip()
+    slug = _sanitize_slug(str(payload.get("slug") or brand))
+    requested_arch = str(payload.get("archetype") or "auto").strip()
+    mode = str(payload.get("mode") or "deterministic").strip()
+    gemini_model = str(payload.get("geminiModel") or "gemini-2.5-pro").strip()
+    visual_critic_loop = bool(payload.get("visualCriticLoop", False))
+    selected_ids = set(payload.get("skills") or [])
+
+    all_skills = discover_web_skills()
+    active_skills = [
+        s for s in all_skills
+        if (s["id"] in selected_ids if selected_ids else s["defaultEnabled"])
+    ]
+
+    arch_ids = {a["id"] for a in pipeline.ARCHETYPES}
+    brief = f"{brand} — {domain}. {tagline}"
+    resolved_arch = requested_arch if requested_arch in arch_ids else pipeline.select_archetype(brief, None)["id"]
+    out_dir = (APPS_DIR / slug).resolve()
+    if APPS_DIR.resolve() not in out_dir.parents:
+        raise ValueError(f"Refusing path outside apps/: {out_dir}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    fallback_reason = None
+    actual_mode = mode
+    if mode == "gemini":
+        try:
+            files = _call_gemini_website(
+                brand=brand,
+                domain=domain,
+                tagline=tagline,
+                cta=cta,
+                archetype=resolved_arch,
+                selected_skills=active_skills,
+                model=gemini_model,
+            )
+            for fname, content in files.items():
+                safe_name = Path(fname).name
+                if safe_name in {"index.html", "styles.css", "app.js", "robots.txt", "sitemap.xml"}:
+                    (out_dir / safe_name).write_text(content, encoding="utf-8")
+        except Exception as exc:
+            fallback_reason = str(exc)
+            actual_mode = "deterministic_fallback"
+            pipeline.scaffold_site(
+                out_dir=out_dir,
+                brand=brand,
+                domain=domain,
+                tagline=tagline,
+                cta=cta,
+                archetype_id=resolved_arch,
+                accent=None,
+                media_mode="auto",
+            )
+    else:
+        pipeline.scaffold_site(
+            out_dir=out_dir,
+            brand=brand,
+            domain=domain,
+            tagline=tagline,
+            cta=cta,
+            archetype_id=resolved_arch,
+            accent=None,
+            media_mode="auto",
+        )
+
+    if any(s["id"] == "seo-aeo-geo" for s in active_skills) or not selected_ids:
+        _ensure_seo_bundle(out_dir, brand, domain, tagline)
+    _stage_shared_assets(out_dir)
+
+    critic_loop_info = None
+    if mode == "gemini" and actual_mode == "gemini" and visual_critic_loop:
+        pass1_jury = cmd_jury(str(out_dir), with_critic=True)
+        ranked = (pass1_jury.get("criticReview") or {}).get("rankedFixes") or []
+        deductions = pass1_jury.get("deductions") or []
+        if ranked or deductions:
+            try:
+                cur = {
+                    fn: (out_dir / fn).read_text(encoding="utf-8", errors="replace")
+                    for fn in ("index.html", "styles.css", "app.js")
+                    if (out_dir / fn).exists()
+                }
+                refined = _call_gemini_refine(cur, brand, domain, deductions, ranked, gemini_model)
+                for fn in ("index.html", "styles.css", "app.js"):
+                    if isinstance(refined.get(fn), str):
+                        (out_dir / fn).write_text(refined[fn], encoding="utf-8")
+                pass2_jury = cmd_jury(str(out_dir), with_critic=True)
+                critic_loop_info = {
+                    "pass1Score": pass1_jury.get("score"),
+                    "pass2Score": pass2_jury.get("score"),
+                    "scoreDelta": round((pass2_jury.get("score") or 0) - (pass1_jury.get("score") or 0), 1),
+                    "pass1Deductions": deductions,
+                    "pass2Deductions": pass2_jury.get("deductions") or [],
+                }
+            except Exception as exc:
+                critic_loop_info = {"pass1Score": pass1_jury.get("score"), "refineError": str(exc)}
+
+    qa = pipeline.run_qa(out_dir, screenshots_dir=None)
+    qa_passed = bool(qa.get("anti_slop_passed", False))
+
+    meta = {
+        "brand": brand,
+        "domain": domain,
+        "tagline": tagline,
+        "cta": cta,
+        "slug": slug,
+        "archetype": resolved_arch,
+        "mode": actual_mode,
+        "model": gemini_model if actual_mode == "gemini" else "cinematic_scroll_pipeline",
+        "skills": [s["id"] for s in active_skills],
+        "qa_passed": qa_passed,
+        "generated_at": datetime.now(tz=timezone.utc).isoformat(),
+    }
+    (out_dir / ".webstudio-meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+    return {
+        "ok": True,
+        "slug": slug,
+        "path": f"apps/{slug}",
+        "previewUrl": f"/api/web-studio/serve/{slug}/index.html",
+        "archetype": resolved_arch,
+        "modeUsed": actual_mode,
+        "fallbackReason": fallback_reason,
+        "criticLoop": critic_loop_info,
+        "skillsApplied": [s["id"] for s in active_skills],
+        "qa": qa,
+    }
+
+
+def cmd_jury(site_dir: str, with_critic: bool = True) -> dict[str, Any]:
+    """Run full Jury visual + perf + a11y + anti-slop benchmark on a site under apps/."""
+    _load_dotenv_if_present()
+    pipeline = _load_pipeline_module()
+    target = Path(site_dir)
+    target = (WORKSPACE_ROOT / target).resolve() if not target.is_absolute() else target.resolve()
+    if WORKSPACE_ROOT.resolve() not in target.parents or not (target / "index.html").exists():
+        raise ValueError(f"Invalid built site directory: {site_dir}")
+
+    jury_out = WORKSPACE_ROOT / ".tmp" / "jury" / target.name / "shots"
+    jury_out.mkdir(parents=True, exist_ok=True)
+
+    class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+    handler = functools.partial(_QuietHandler, directory=str(target))
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    httpd.daemon_threads = True
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+
+    url = f"http://127.0.0.1:{port}/index.html"
+    report_data: dict[str, Any] = {}
+    audit_res: dict[str, Any] = {"exit_code": 0, "output": ""}
+    try:
+        shoot_proc = subprocess.run(
+            ["node", str(JURY_SHOOT), url, "--out", str(jury_out), "--steps", "3", "--hovers", "4"],
+            cwd=str(WORKSPACE_ROOT / "dashboard"),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=180,
+        )
+        report_file = jury_out / "report.json"
+        if report_file.exists():
+            report_data = json.loads(report_file.read_text(encoding="utf-8", errors="replace"))
+        elif shoot_proc.stdout.strip().startswith("{"):
+            report_data = json.loads(shoot_proc.stdout)
+
+        if pipeline.AWWWARDS_AUDIT.exists() and shutil.which("node"):
+            ap = subprocess.run(
+                ["node", str(pipeline.AWWWARDS_AUDIT), target],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            audit_res = {"exit_code": ap.returncode, "output": (ap.stdout + ap.stderr).strip()[:900]}
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+    slop_res = {"exit_code": 0, "output": ""}
+    if pipeline.HALLMARK_LINT.exists() and shutil.which("node"):
+        sp = subprocess.run(
+            ["node", str(pipeline.HALLMARK_LINT), str(target / "index.html"), "--render"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        slop_res = {"exit_code": sp.returncode, "output": (sp.stdout + sp.stderr).strip()[:900]}
+
+    imp_res = {"exit_code": 0, "output": ""}
+    if pipeline.IMPECCABLE_CMD.exists():
+        ip = subprocess.run(
+            ["cmd.exe", "/c", str(pipeline.IMPECCABLE_CMD), "detect", str(target)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        imp_res = {"exit_code": ip.returncode, "output": (ip.stdout + ip.stderr).strip()[:900]}
+
+    scored = _score_jury_metrics(report_data, audit_res, slop_res, imp_res)
+
+    meta_file = target / ".webstudio-meta.json"
+    meta: dict[str, Any] = {}
+    if meta_file.exists():
+        try:
+            meta = json.loads(meta_file.read_text(encoding="utf-8", errors="replace"))
+        except (OSError, json.JSONDecodeError):
+            meta = {}
+
+    critic_review = None
+    if with_critic:
+        shots = [jury_out / "d-01-hero.png", jury_out / "d-03-scroll.png", jury_out / "m-01-hero.png"]
+        evidence_summary = {
+            "score": scored["score"],
+            "deductions": scored["deductions"],
+            "desktopLcpMs": ((report_data.get("desktop") or {}).get("vitals") or {}).get("lcpMs"),
+            "desktopFps": ((report_data.get("desktop") or {}).get("scrollFps") or {}).get("fps"),
+            "mobileFps": ((report_data.get("mobile") or {}).get("scrollFps") or {}).get("fps"),
+            "invisibleFocus": (report_data.get("keyboard") or {}).get("invisibleFocus"),
+            "hoverCovered": (report_data.get("hover") or {}).get("covered"),
+            "phoneCoverWait": report_data.get("phoneCoverWait"),
+            "contrastNeedsReview": (report_data.get("a11y") or {}).get("contrastNeedsReview"),
+        }
+        critic_review = _call_gemini_vision_critic(
+            brand=str(meta.get("brand") or target.name),
+            domain=str(meta.get("domain") or "Interactive website"),
+            evidence_summary=evidence_summary,
+            shot_paths=shots,
+        )
+
+    meta["jury_score"] = scored["score"]
+    meta["jury_grade"] = scored["grade"]
+    meta["last_jury_at"] = datetime.now(tz=timezone.utc).isoformat()
+    meta_file.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+    return {
+        "ok": True,
+        "dir": str(target),
+        "score": scored["score"],
+        "grade": scored["grade"],
+        "deductions": scored["deductions"],
+        "report": report_data,
+        "sloplint": slop_res,
+        "awwwards_audit": audit_res,
+        "impeccable_detect": imp_res,
+        "criticReview": critic_review,
+        "shotsDir": str(jury_out),
+    }
+
+
+def cmd_qa(site_dir: str) -> dict[str, Any]:
+    pipeline = _load_pipeline_module()
+    target = Path(site_dir)
+    if not target.is_absolute():
+        target = (WORKSPACE_ROOT / target).resolve()
+    else:
+        target = target.resolve()
+    if WORKSPACE_ROOT.resolve() not in target.parents or not target.exists():
+        raise ValueError(f"Invalid target directory inside workspace: {site_dir}")
+    qa = pipeline.run_qa(target, screenshots_dir=None)
+    meta_file = target / ".webstudio-meta.json"
+    if meta_file.exists():
+        try:
+            meta = json.loads(meta_file.read_text(encoding="utf-8", errors="replace"))
+            meta["qa_passed"] = bool(qa.get("anti_slop_passed", False))
+            meta_file.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+        except (OSError, json.JSONDecodeError):
+            pass
+    return {"ok": True, "dir": str(target), "qa": qa}
+
+
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    parser = argparse.ArgumentParser(description="Jack Dashboard Web Studio engine")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("catalog", help="List discovered web skills, archetypes, and built apps")
+
+    p_gen = sub.add_parser("generate", help="Generate website from JSON input file")
+    p_gen.add_argument("--input-file", required=True, help="Path to JSON payload")
+
+    p_qa = sub.add_parser("qa", help="Run unified anti-slop QA on a built directory")
+    p_qa.add_argument("--dir", required=True, help="Directory under apps/ to audit")
+
+    p_jury = sub.add_parser("jury", help="Run Jury visual + FPS + focus + Vision Critic benchmark")
+    p_jury.add_argument("--dir", required=True, help="Directory under apps/ to benchmark")
+    p_jury.add_argument("--no-critic", action="store_true", help="Skip Gemini Vision critic call")
+
+    args = parser.parse_args()
+    if args.cmd == "catalog":
+        out = cmd_catalog()
+    elif args.cmd == "generate":
+        payload = json.loads(Path(args.input_file).read_text(encoding="utf-8"))
+        out = cmd_generate(payload)
+    elif args.cmd == "jury":
+        out = cmd_jury(args.dir, with_critic=not args.no_critic)
+    else:
+        out = cmd_qa(args.dir)
+
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

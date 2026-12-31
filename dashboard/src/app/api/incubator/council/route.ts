@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     const councilData = await runPythonJson<Record<string, unknown>>(
       'council_engine.py',
       ['--council-title', title.slice(0, 300), '--council-desc', desc.slice(0, 4000)],
-      { timeoutMs: 90000, maxBufferBytes: 1024 * 1024 * 10 }
+      { timeoutMs: 120000, maxBufferBytes: 1024 * 1024 * 10 }
     );
     return NextResponse.json(councilData);
   } catch (err) {

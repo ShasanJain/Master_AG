@@ -11,7 +11,7 @@ import {
   Radio, Brain, Palette, Search, Globe, CalendarClock,
   MonitorPlay, Mic2, Clapperboard, Frame, Activity,
   ScrollText, Stethoscope, Cpu, Database, MessageSquare,
-  ChevronDown, ChevronRight, Pin, Star, Scale, Wand2, TrendingUp, Video, Scissors, ArrowRightLeft, BookOpen, CreditCard
+  ChevronDown, ChevronRight, Pin, Star, Scale, Wand2, TrendingUp, Video, Scissors, ArrowRightLeft, BookOpen, CreditCard, Box
 } from "lucide-react";
 
 interface SidebarProps {
@@ -102,6 +102,7 @@ export default function Sidebar({ pinnedSkills = [], togglePin }: SidebarProps) 
     { label: "SEO Analyzer", href: "/seo-analyzer", icon: <Activity className="w-4 h-4" />, colorClass: "group-hover:text-green-400", key: "seo" },
     { label: "Scheduler", href: "/scheduler", icon: <CalendarClock className="w-4 h-4" />, colorClass: "group-hover:text-cyan-400", key: "scheduler" },
     { label: "UI Master", href: "/ui-master", icon: <Palette className="w-4 h-4" />, colorClass: "group-hover:text-purple-400", key: "ui-master" },
+    { label: "Web Studio", href: "/web-studio", icon: <Box className="w-4 h-4" />, colorClass: "group-hover:text-emerald-400", key: "web-studio" },
     { label: "Audio Studio", href: "/audio-studio", icon: <Mic2 className="w-4 h-4" />, colorClass: "group-hover:text-pink-400", key: "audio" },
     { label: "Reel Studio", href: "/reel-studio", icon: <Clapperboard className="w-4 h-4" />, colorClass: "group-hover:text-orange-400", key: "reel" },
     { label: "Video Gen", href: "/video-generator", icon: <Video className="w-4 h-4" />, colorClass: "group-hover:text-sky-400", key: "video-generator" },
@@ -263,6 +264,7 @@ export default function Sidebar({ pinnedSkills = [], togglePin }: SidebarProps) 
             {!collapsed.studio && (
               <div className="space-y-0.5">
                 {renderNavItem("UI Master", "/ui-master", <Palette className="w-4 h-4" />, "group-hover:text-purple-400", "ui-master")}
+                {renderNavItem("Web Studio", "/web-studio", <Box className="w-4 h-4" />, "group-hover:text-emerald-400", "web-studio")}
                 {renderNavItem("Audio Studio", "/audio-studio", <Mic2 className="w-4 h-4" />, "group-hover:text-pink-400", "audio")}
                 {renderNavItem("Reel Studio", "/reel-studio", <Clapperboard className="w-4 h-4" />, "group-hover:text-orange-400", "reel")}
                 {renderNavItem("Video Gen", "/video-generator", <Video className="w-4 h-4" />, "group-hover:text-sky-400", "video-generator")}
@@ -319,7 +321,7 @@ export default function Sidebar({ pinnedSkills = [], togglePin }: SidebarProps) 
             <span className="text-[9px] font-bold text-[var(--muted)] uppercase tracking-widest">Engine Status</span>
             <span className="text-[9px] font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-widest">{subscriptionTier}</span>
           </div>
-          <StatusBadge status={subscriptionTier === 'free' ? 'ACTIVE' : 'PLATINUM-DENSITY'} label={subscriptionTier === 'free' ? 'FREE TIER' : `${subscriptionTier.toUpperCase()} LICENSE`} className="w-full justify-center py-0.5" />
+          <StatusBadge status={subscriptionTier === 'free' ? 'ACTIVE' : 'PLATINUM-DENSITY'} label={subscriptionTier === 'free' ? 'ALL MODULES FREE' : 'BONUS UNLOCKED'} className="w-full justify-center py-0.5" />
         </div>
       </div>
     </aside>

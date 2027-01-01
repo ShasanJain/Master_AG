@@ -26,9 +26,17 @@ import tempfile
 import shutil
 import re
 
+try:
+    from dotenv import load_dotenv
+    _root_env = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".env"))
+    if os.path.exists(_root_env):
+        load_dotenv(_root_env, override=True)
+except Exception:
+    pass
+
 # ─── Config ──────────────────────────────────────────────────────────────────
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
+GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL_ADVISOR", "llama3.2")
 SKILLS_DIR = os.path.expanduser(r"~/.gemini/config/skills")

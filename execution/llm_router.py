@@ -14,7 +14,7 @@ if EXEC_DIR not in sys.path:
 
 try:
     from dotenv import load_dotenv
-    load_dotenv(os.path.join(BASE_DIR, ".env"))
+    load_dotenv(os.path.join(BASE_DIR, ".env"), override=True)
     load_dotenv(os.path.join(BASE_DIR, "dashboard", ".env"))
 except Exception:
     pass
@@ -74,7 +74,7 @@ def available_providers() -> Dict[str, Dict[str, Any]]:
         },
         "gemini": {
             "configured": bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")),
-            "default_model": os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+            "default_model": os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
             "tier": "paid",
         },
         "openai": {

@@ -129,7 +129,7 @@ export default function WebStudioClient() {
   const [slug, setSlug] = useState('kora-monolith');
   const [archetype, setArchetype] = useState('auto');
   const [mode, setMode] = useState<'deterministic' | 'gemini'>('deterministic');
-  const [geminiModel, setGeminiModel] = useState('gemini-2.5-pro');
+  const [geminiModel, setGeminiModel] = useState('gemini-3.5-flash');
   const [visualCriticLoop, setVisualCriticLoop] = useState(true);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
 
@@ -418,11 +418,14 @@ export default function WebStudioClient() {
                 className="w-full px-3 py-2 text-xs rounded bg-[var(--background)] border border-[var(--border)] focus:border-[var(--primary)] outline-none"
               >
                 <option value="deterministic">Deterministic Tandem (Instant)</option>
-                <option value="gemini-2.5-pro" disabled={!catalog?.hasGeminiKey}>
-                  Gemini 2.5 Pro {catalog?.hasGeminiKey ? '' : '(No API Key)'}
+                <option value="gemini-3.1-pro-preview" disabled={!catalog?.hasGeminiKey}>
+                  Gemini 3.1 Pro Preview {catalog?.hasGeminiKey ? '' : '(No API Key)'}
                 </option>
-                <option value="gemini-2.5-flash" disabled={!catalog?.hasGeminiKey}>
-                  Gemini 2.5 Flash {catalog?.hasGeminiKey ? '' : '(No API Key)'}
+                <option value="gemini-3.5-flash" disabled={!catalog?.hasGeminiKey}>
+                  Gemini 3.5 Flash {catalog?.hasGeminiKey ? '' : '(No API Key)'}
+                </option>
+                <option value="gemini-3.5-flash-lite" disabled={!catalog?.hasGeminiKey}>
+                  Gemini 3.5 Flash Lite {catalog?.hasGeminiKey ? '' : '(No API Key)'}
                 </option>
               </select>
             </div>

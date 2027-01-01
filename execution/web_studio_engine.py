@@ -113,7 +113,7 @@ def _load_dotenv_if_present() -> None:
             key, val = line.split("=", 1)
             key = key.strip()
             val = val.strip().strip('"').strip("'")
-            if key and key not in os.environ:
+            if key and val:
                 os.environ[key] = val
     except OSError:
         pass
@@ -388,7 +388,7 @@ def _call_gemini_vision_critic(
     domain: str,
     evidence_summary: dict[str, Any],
     shot_paths: list[Path],
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.5-flash",
 ) -> dict[str, Any] | None:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -557,8 +557,9 @@ def cmd_catalog() -> dict[str, Any]:
         "hasGeminiKey": bool(os.getenv("GEMINI_API_KEY", "").strip()),
         "models": [
             {"id": "deterministic", "label": "Deterministic Tandem Pipeline (Zero API)"},
-            {"id": "gemini-2.5-pro", "label": "Gemini 2.5 Pro (Bespoke AI Codegen)"},
-            {"id": "gemini-2.5-flash", "label": "Gemini 2.5 Flash (Fast AI Codegen)"},
+            {"id": "gemini-3.1-pro-preview", "label": "Gemini 3.1 Pro Preview (Bespoke AI Codegen)"},
+            {"id": "gemini-3.5-flash", "label": "Gemini 3.5 Flash (Fast AI Codegen)"},
+            {"id": "gemini-3.5-flash-lite", "label": "Gemini 3.5 Flash Lite (Lightweight Codegen)"},
         ],
     }
 
@@ -574,7 +575,7 @@ def cmd_generate(payload: dict[str, Any]) -> dict[str, Any]:
     slug = _sanitize_slug(str(payload.get("slug") or brand))
     requested_arch = str(payload.get("archetype") or "auto").strip()
     mode = str(payload.get("mode") or "deterministic").strip()
-    gemini_model = str(payload.get("geminiModel") or "gemini-2.5-pro").strip()
+    gemini_model = str(payload.get("geminiModel") or "gemini-3.5-flash").strip()
     visual_critic_loop = bool(payload.get("visualCriticLoop", False))
     selected_ids = set(payload.get("skills") or [])
 

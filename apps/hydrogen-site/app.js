@@ -330,7 +330,15 @@ import { createFilm } from './assets/scrub-local.js';
       emissiveIntensity: 0.42,
     });
 
-    // Planar reflective water/slate mirror floor around basalt plinth
+    const floorBase = new THREE.Mesh(
+      new THREE.CircleGeometry(6.8, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0e1319, roughness: 0.28, metalness: 0.25 })
+    );
+    floorBase.rotation.x = -Math.PI / 2;
+    floorBase.position.y = -0.582;
+    scene.add(floorBase);
+
+    // Planar reflective water/slate mirror floor around basalt plinth (disabled on mobile for 60 FPS)
     const floorReflector = new Reflector(new THREE.CircleGeometry(6.8, 64), {
       clipBias: 0.003,
       textureWidth: 256,
@@ -497,6 +505,9 @@ import { createFilm } from './assets/scrub-local.js';
     function resize() {
       const w = Math.max(1, canvas.clientWidth);
       const h = Math.max(1, canvas.clientHeight);
+      const isNarrow = window.innerWidth <= 760;
+      renderer.setPixelRatio(isNarrow ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+      floorReflector.visible = !isNarrow;
       renderer.setSize(w, h, false);
       composer.setSize(w, h);
       bloomPass.resolution.set(w, h);
@@ -586,7 +597,11 @@ import { createFilm } from './assets/scrub-local.js';
         renderer: 'threejs-pbr-bloom',
       };
 
-      composer.render();
+      if (mobile) {
+        renderer.render(scene, camera);
+      } else {
+        composer.render();
+      }
       if (resonanceFilm && instrumentsSection) {
         const rect = instrumentsSection.getBoundingClientRect();
         if (rect.top < window.innerHeight + 120 && rect.bottom > -120) {

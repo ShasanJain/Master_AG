@@ -57,8 +57,8 @@
   --raw-basalt-fade: #10151b;
   --raw-basalt-scrim: rgba(12, 15, 18, 0.72);
   --raw-mist-100: #ebe7de;
-  --raw-mist-250: #c3c8ce;
-  --raw-mist-350: #9da6b0;
+  --raw-mist-250: #cfd4da;
+  --raw-mist-350: #b2bac3;
   --raw-mist-hover: rgba(235, 231, 222, 0.06);
   --raw-brass-400: #c89d54;
   --raw-brass-300: #dfb975;
@@ -188,8 +188,8 @@ header.site-nav {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px var(--gutter);
-  background: linear-gradient(to bottom, var(--nav-fade), transparent);
+  padding: 12px var(--gutter) 20px;
+  background: linear-gradient(to bottom, var(--bg) 72%, transparent);
 }
 
 .brand-mark {
@@ -284,16 +284,16 @@ header.site-nav {
 /* Sticky 3D Walk-In Stage */
 .story-track {
   position: relative;
-  height: 460vh;
+  height: 460svh;
 }
 
 .stage {
   position: sticky;
   top: 0;
   height: 100svh;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   overflow: clip;
   background-color: var(--bg);
 }
@@ -307,22 +307,13 @@ canvas#story-canvas {
   touch-action: pan-y;
 }
 
-.stage-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  background: radial-gradient(circle at 62% 48%, transparent 32%, var(--scrim) 96%);
-}
-
 .scene-overlay {
   position: relative;
-  z-index: 10;
+  z-index: 12;
   width: min(var(--container-max), 100% - (var(--gutter) * 1.4));
   margin-inline: auto;
-  min-height: 62svh;
-  display: flex;
-  align-items: center;
+  margin-top: -100svh;
+  height: 460svh;
   pointer-events: none;
 }
 
@@ -333,11 +324,16 @@ canvas#story-canvas {
   padding: clamp(16px, 2.5vw, 28px);
   border-radius: 0;
   border-left: 2px solid var(--border-accent);
-  background-color: var(--nav-fade);
+  background-color: var(--bg);
   color: var(--fg);
   pointer-events: auto;
-  transition: opacity 280ms ease, transform 280ms ease;
+  transition: opacity 240ms ease, transform 240ms ease;
 }
+
+.scene[data-scene="0"] { top: 22svh; }
+.scene[data-scene="1"] { top: 138svh; }
+.scene[data-scene="2"] { top: 248svh; }
+.scene[data-scene="3"] { top: 356svh; }
 
 .scene[data-pos="left"] {
   left: 0;
@@ -799,24 +795,23 @@ footer.site-footer {
     display: none;
   }
 
-  .scene-overlay {
-    min-height: 76svh;
-    align-items: flex-end;
-  }
-
   .scene[data-pos="left"],
   .scene[data-pos="right"],
   .scene[data-pos="center"] {
     left: 0;
     right: 0;
-    bottom: 4px;
     max-width: 100%;
     padding: 12px 16px;
   }
 
+  .scene[data-scene="0"] { top: 47svh; }
+  .scene[data-scene="1"] { top: 148svh; }
+  .scene[data-scene="2"] { top: 254svh; }
+  .scene[data-scene="3"] { top: 360svh; }
+
   .scene h1,
   .scene h2 {
-    font-size: clamp(1.45rem, 5.4vw, 1.95rem);
+    font-size: clamp(1.4rem, 5.2vw, 1.9rem);
     margin-bottom: 4px;
   }
 
@@ -836,8 +831,8 @@ footer.site-footer {
   }
 
   .stage-hud {
-    padding-bottom: 12px;
-    gap: 12px;
+    padding-bottom: 8px;
+    gap: 8px;
   }
 
   .observatory-dock {
@@ -849,7 +844,8 @@ footer.site-footer {
   }
 
   .dock-control input[type="range"] {
-    width: 84px;
+    width: 76px;
+    min-height: 36px;
   }
 
   .progress-rail {
@@ -874,6 +870,8 @@ footer.site-footer {
 
   .scene-overlay {
     position: static;
+    height: auto;
+    margin-top: 0;
     display: grid;
     gap: 20px;
     min-height: auto;
@@ -882,6 +880,7 @@ footer.site-footer {
 
   .scene {
     position: static;
+    top: auto !important;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;

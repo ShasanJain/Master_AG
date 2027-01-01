@@ -119,13 +119,20 @@ def _load_dotenv_if_present() -> None:
         pass
 
 
+_PIPELINE_MODULE: Any = None
+
+
 def _load_pipeline_module() -> Any:
+    global _PIPELINE_MODULE
+    if _PIPELINE_MODULE is not None:
+        return _PIPELINE_MODULE
     pipeline_path = Path(__file__).resolve().parent / "cinematic_scroll_pipeline.py"
     spec = importlib.util.spec_from_file_location("cinematic_scroll_pipeline", str(pipeline_path))
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load {pipeline_path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    _PIPELINE_MODULE = module
     return module
 
 
@@ -290,6 +297,28 @@ def _ensure_seo_bundle(out_dir: Path, brand: str, domain: str, tagline: str) -> 
             tag = f'<script type="application/ld+json">{json.dumps(ld)}</script>\n</head>'
             index_path.write_text(html.replace("</head>", tag, 1), encoding="utf-8")
 
+    llms_path = out_dir / "llms.txt"
+    if not llms_path.exists():
+        llms_path.write_text(f"# {brand}\n\n> {tagline}\n\n- Domain: {domain}\n", encoding="utf-8")
+    fav_path = out_dir / "favicon.svg"
+    if not fav_path.exists():
+        fav_path.write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f1419"/><circle cx="16" cy="16" r="7" stroke="#d4a656" stroke-width="2.5" fill="none"/></svg>\n',
+            encoding="utf-8",
+        )
+    og_path = out_dir / "og-preview.svg"
+    if not og_path.exists():
+        og_path.write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0f1419"/><text x="80" y="300" fill="#f2ece2" font-family="serif" font-size="68">{brand}</text><text x="80" y="365" fill="#d4a656" font-family="sans-serif" font-size="28">{tagline}</text></svg>\n',
+            encoding="utf-8",
+        )
+    nf_path = out_dir / "404.html"
+    if not nf_path.exists():
+        nf_path.write_text(
+            f'<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Not Found | {brand}</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"/><link rel="stylesheet" href="./styles.css"/></head><body><main style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center"><div><h1>Page not found</h1><p>Route missing on {brand}.</p><a href="./index.html">Return home</a></div></main></body></html>\n',
+            encoding="utf-8",
+        )
+
 
 def _stage_shared_assets(out_dir: Path) -> None:
     """Copy local WOFF2 fonts, Three.js 0.184.0 PBR modules, and local WebCodecs scrub files into apps/<slug>/assets."""
@@ -383,15 +412,82 @@ def _score_jury_metrics(report: dict[str, Any], audit_res: dict[str, Any], slop_
     return {"score": final_score, "grade": grade, "deductions": deductions}
 
 
+def _gemini_generate_raw(
+    model: str,
+    parts: list[dict[str, Any]],
+    temperature: float = 0.35,
+    max_tokens: int = 16384,
+    timeout: int = 120,
+    response_schema: dict[str, Any] | None = None,
+) -> str:
+    """Call Gemini REST generateContent and return raw response text."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured in .env")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    gen_cfg: dict[str, Any] = {"temperature": temperature, "maxOutputTokens": max_tokens}
+    if response_schema is not None:
+        gen_cfg["responseMimeType"] = "application/json"
+        gen_cfg["responseSchema"] = response_schema
+    payload = json.dumps({"contents": [{"parts": parts}], "generationConfig": gen_cfg}).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")[:300]
+        raise RuntimeError(f"Gemini HTTP {exc.code}: {body}") from exc
+    return data["candidates"][0]["content"]["parts"][0]["text"]
+
+
+def _gemini_generate_json(
+    model: str,
+    parts: list[dict[str, Any]],
+    response_schema: dict[str, Any],
+    temperature: float = 0.35,
+    max_tokens: int = 16384,
+    timeout: int = 120,
+) -> dict[str, Any]:
+    """Call Gemini REST generateContent with strict JSON schema decoding."""
+    text = _gemini_generate_raw(
+        model=model,
+        parts=parts,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        timeout=timeout,
+        response_schema=response_schema,
+    )
+    cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
+    cleaned = re.sub(r"```\s*$", "", cleaned.strip(), flags=re.MULTILINE).strip()
+    return json.loads(cleaned)
+
+
+def _parse_delimited_files(raw: str) -> dict[str, str]:
+    """Extract <<<FILE:name>>> ... <<<END_FILE>>> blocks cleanly with non-empty verification."""
+    parsed: dict[str, str] = {}
+    parts = re.split(r"<<<FILE:([a-zA-Z0-9._-]+)>>>", raw)
+    for idx in range(1, len(parts) - 1, 2):
+        fname = Path(parts[idx].strip()).name
+        body = parts[idx + 1].split("<<<END_FILE>>>", 1)[0].strip()
+        body = re.sub(r"^```[a-zA-Z0-9_-]*\s*\n", "", body)
+        body = re.sub(r"\n```\s*$", "", body).strip()
+        if fname in {"index.html", "styles.css", "app.js", "robots.txt", "sitemap.xml"} and body:
+            parsed[fname] = body
+    min_sizes = {"index.html": 350, "styles.css": 200, "app.js": 250}
+    for req_file, min_len in min_sizes.items():
+        if len(parsed.get(req_file, "")) < min_len:
+            raise RuntimeError(f"Gemini output missing/incomplete {req_file} (len={len(parsed.get(req_file, ''))})")
+    return parsed
+
+
 def _call_gemini_vision_critic(
     brand: str,
     domain: str,
     evidence_summary: dict[str, Any],
     shot_paths: list[Path],
-    model: str = "gemini-3.5-flash",
+    model: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any] | None:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
+    if not os.getenv("GEMINI_API_KEY", "").strip():
         return None
     parts: list[dict[str, Any]] = []
     for sp in shot_paths:
@@ -405,26 +501,23 @@ def _call_gemini_vision_critic(
     parts.append({
         "text": (
             f"You are an Awwwards visual design juror reviewing ONLY screenshots and browser metrics for '{brand}' ({domain}). "
-            f"Metrics: {json.dumps(evidence_summary)}\n"
-            "Return ONLY strict JSON (no markdown) with exact keys: "
-            '{"designScore": number_0_10, "usabilityScore": number_0_10, "creativityScore": number_0_10, '
-            '"contentScore": number_0_10, "impression": "one concise factual sentence", "rankedFixes": ["fix 1", "fix 2", "fix 3"]}'
+            f"Metrics: {json.dumps(evidence_summary)}"
         )
     })
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    payload = json.dumps({
-        "contents": [{"parts": parts}],
-        "generationConfig": {"temperature": 0.25, "maxOutputTokens": 1200},
-    }).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    schema = {
+        "type": "OBJECT",
+        "properties": {
+            "designScore": {"type": "NUMBER"},
+            "usabilityScore": {"type": "NUMBER"},
+            "creativityScore": {"type": "NUMBER"},
+            "contentScore": {"type": "NUMBER"},
+            "impression": {"type": "STRING"},
+            "rankedFixes": {"type": "ARRAY", "items": {"type": "STRING"}},
+        },
+        "required": ["designScore", "usabilityScore", "creativityScore", "contentScore", "impression", "rankedFixes"],
+    }
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-        cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
-        cleaned = re.sub(r"```\s*$", "", cleaned.strip(), flags=re.MULTILINE).strip()
-        return json.loads(cleaned)
+        return _gemini_generate_json(model=model, parts=parts, response_schema=schema, temperature=0.25, max_tokens=1200, timeout=60)
     except Exception as exc:
         return {"error": str(exc)}
 
@@ -437,9 +530,6 @@ def _call_gemini_refine(
     ranked_fixes: list[str],
     model: str,
 ) -> dict[str, str]:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY missing for refinement pass")
     prompt = f"""Refine this website for '{brand}' ({domain}) to fix EVERY visual & QA issue below without breaking accessibility or Three.js rendering.
 
 Automated Deductions:
@@ -448,23 +538,30 @@ Automated Deductions:
 Vision Critic Ranked Fixes:
 {chr(10).join('- ' + f for f in ranked_fixes) or '- Tighten layout hierarchy and visual framing'}
 
-Current Files JSON:
-{json.dumps(current_files)[:28000]}
+Current Files:
+<<<FILE:index.html>>>
+{current_files.get("index.html", "")[:10000]}
+<<<END_FILE>>>
+<<<FILE:styles.css>>>
+{current_files.get("styles.css", "")[:10000]}
+<<<END_FILE>>>
+<<<FILE:app.js>>>
+{current_files.get("app.js", "")[:12000]}
+<<<END_FILE>>>
 
-Return ONLY strict JSON (no markdown) with exact keys: "index.html", "styles.css", "app.js".
-Preserve local `./assets/fonts/`, `./assets/vendor/three/`, `inert` on inactive scenes, 4px spacing tokens, and zero external CDN fetches."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    payload = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 12000},
-    }).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
-    cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
-    cleaned = re.sub(r"```\s*$", "", cleaned.strip(), flags=re.MULTILINE).strip()
-    return json.loads(cleaned)
+Preserve local `./assets/fonts/`, `./assets/vendor/three/`, `inert` on inactive scenes, 4px spacing tokens, and zero external CDN fetches.
+Output ONLY complete replacement blocks in EXACT delimited format:
+<<<FILE:index.html>>>
+...full html...
+<<<END_FILE>>>
+<<<FILE:styles.css>>>
+...full css...
+<<<END_FILE>>>
+<<<FILE:app.js>>>
+...full js...
+<<<END_FILE>>>"""
+    raw = _gemini_generate_raw(model=model, parts=[{"text": prompt}], temperature=0.3, max_tokens=16384, timeout=140)
+    return _parse_delimited_files(raw)
 
 
 def _call_gemini_website(
@@ -476,14 +573,10 @@ def _call_gemini_website(
     selected_skills: list[dict[str, Any]],
     model: str,
 ) -> dict[str, str]:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not configured in .env")
-
     skill_excerpts: list[str] = []
     for sk in selected_skills[:6]:
         try:
-            content = Path(sk["path"]).read_text(encoding="utf-8", errors="replace")[:900]
+            content = Path(sk["path"]).read_text(encoding="utf-8", errors="replace")[:700]
             skill_excerpts.append(f"### SKILL {sk['id']} ({sk['layer']})\n{content}")
         except OSError:
             continue
@@ -502,41 +595,24 @@ Core Excerpts:
 {chr(10).join(skill_excerpts)}
 
 HARD ANTI-SLOP & ENGINEERING RULES:
-1. Return ONLY a valid JSON object (no markdown fences) with exact keys:
-   "index.html", "styles.css", "app.js", "robots.txt", "sitemap.xml"
-2. `index.html`: valid semantic HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`), skip-link `<a class="skip-link" href="#main">Skip to content</a>`, `<meta name="viewport">`, `<meta name="description">`, OpenGraph meta tags, JSON-LD `application/ld+json`, local `<script type="importmap">` pointing `"three"` -> `./assets/vendor/three/build/three.module.min.js` and `"three/addons/"` -> `./assets/vendor/three/examples/jsm/`, link `./styles.css` and `<script type="module" src="./app.js">`. ZERO external Google Fonts or CDN links.
-3. `styles.css`: self-hosted `@font-face` using `./assets/fonts/newsreader-latin-400.woff2`, `./assets/fonts/hanken-grotesk-latin-400.woff2`, `./assets/fonts/dm-mono-latin-400.woff2` (NEVER use Geist, Inter, Plus Jakarta Sans, or Instrument Sans); three-tier `:root` tokens; 4px spacing scale; `.chapter-tag` in sentence-case body font; inactive `.scene` uses `visibility: hidden`; `prefers-reduced-motion: reduce`; ZERO mobile or desktop overflow.
-4. `app.js`: Three.js PBR (`RoomEnvironment` PMREM, `ACESFilmicToneMapping`, `EffectComposer` + `UnrealBloomPass`) or graceful Canvas2D fallback, synced to eased scroll, setting `el.inert = !active` on inactive `.scene` panels, zero console/runtime errors.
-5. Never put empty stub comments or cliché AI words (`delve`, `tapestry`, `seamless`, `testament`, `pivotal`, `intricate`, `underscore`, `robust`, `dynamic`, `unlocking`).
-"""
+1. `index.html`: valid semantic HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`), skip-link `<a class="skip-link" href="#main">Skip to content</a>`, `<meta name="viewport">`, `<meta name="description">`, OpenGraph meta tags, JSON-LD `application/ld+json`, local `<script type="importmap">` pointing `"three"` -> `./assets/vendor/three/build/three.module.min.js` and `"three/addons/"` -> `./assets/vendor/three/examples/jsm/`, link `./styles.css` and `<script type="module" src="./app.js">`. ZERO external Google Fonts or CDN links. Expose `#story-track`, `.scene`, `#story-canvas`, `#scene-indicator`, `#progress-fill`.
+2. `styles.css`: self-hosted `@font-face` using `./assets/fonts/newsreader-latin-400.woff2`, `./assets/fonts/hanken-grotesk-latin-400.woff2`, `./assets/fonts/dm-mono-latin-400.woff2` (NEVER use Geist, Inter, Plus Jakarta Sans, or Instrument Sans); three-tier `:root` tokens; 4px spacing scale; `.chapter-tag` in sentence-case body font; inactive `.scene` uses `visibility: hidden`; `prefers-reduced-motion: reduce`; ZERO mobile (`390px`) or desktop (`1280px`) horizontal overflow; keep mobile `.scene` below center so hero canvas is visible.
+3. `app.js`: Three.js PBR (`RoomEnvironment` PMREM, `ACESFilmicToneMapping`, `EffectComposer` + `UnrealBloomPass`) or graceful Canvas2D fallback, synced to eased scroll, setting `el.inert = !active` on inactive `.scene` panels, setting `window.__CINEMATIC_STATE__`, zero console/runtime errors.
+4. Never use cliché AI words (`delve`, `tapestry`, `seamless`, `testament`, `pivotal`, `intricate`, `underscore`, `robust`, `dynamic`, `unlocking`).
 
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{model}:generateContent?key={api_key}"
-    )
-    payload = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 12000},
-    }).encode("utf-8")
+Output ONLY the files in EXACT delimited format (no JSON wrapping, no explanations outside blocks):
+<<<FILE:index.html>>>
+...complete html...
+<<<END_FILE>>>
+<<<FILE:styles.css>>>
+...complete css...
+<<<END_FILE>>>
+<<<FILE:app.js>>>
+...complete js...
+<<<END_FILE>>>"""
 
-    req = urllib.request.Request(
-        url, data=payload, headers={"Content-Type": "application/json"}, method="POST"
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")[:300]
-        raise RuntimeError(f"Gemini HTTP {exc.code}: {body}") from exc
-
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
-    cleaned = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
-    cleaned = re.sub(r"```\s*$", "", cleaned.strip(), flags=re.MULTILINE).strip()
-    parsed = json.loads(cleaned)
-    for required_key in ("index.html", "styles.css", "app.js"):
-        if required_key not in parsed or not isinstance(parsed[required_key], str):
-            raise RuntimeError(f"Gemini output missing required file key: {required_key}")
-    return parsed
+    raw = _gemini_generate_raw(model=model, parts=[{"text": prompt}], temperature=0.4, max_tokens=32768, timeout=140)
+    return _parse_delimited_files(raw)
 
 
 def cmd_catalog() -> dict[str, Any]:
@@ -575,7 +651,7 @@ def cmd_generate(payload: dict[str, Any]) -> dict[str, Any]:
     slug = _sanitize_slug(str(payload.get("slug") or brand))
     requested_arch = str(payload.get("archetype") or "auto").strip()
     mode = str(payload.get("mode") or "deterministic").strip()
-    gemini_model = str(payload.get("geminiModel") or "gemini-3.5-flash").strip()
+    gemini_model = str(payload.get("geminiModel") or "gemini-3.5-flash-lite").strip()
     visual_critic_loop = bool(payload.get("visualCriticLoop", False))
     selected_ids = set(payload.get("skills") or [])
 

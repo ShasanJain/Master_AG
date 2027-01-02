@@ -893,6 +893,13 @@
       "skillPath": "skills/media-and-video/video-explainer/SKILL.md",
       "computedHash": "f338f49dbc6c15d5c2eae50ae7046c69fad3da98b263859b65a47f59fc84461b",
       "approved_at": "2027-01-02T18:12:27"
+    },
+    "wet-pixels": {
+      "source": "https://github.com/DeadInternetStudios/wet-pixels",
+      "sourceType": "github",
+      "skillPath": "skills/game-design/wet-pixels/SKILL.md",
+      "computedHash": "0a6166ab268f0223bea6983f413cc8b8b415cd99abebcae1a2c7b01fd434a40e",
+      "approved_at": "2027-01-02T18:25:38"
     }
   }
 }

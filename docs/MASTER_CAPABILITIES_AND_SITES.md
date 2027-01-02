@@ -60,6 +60,7 @@ All built static 3D websites are previewable through Jack Dashboard (`/web-studi
 - **`generate2dsprite` / `video2dsprite`** — Master still framing, sheet slicing, hi-bit/pixel quantization, soft-matted animation keying, foot-locked loop cutting, and Aseprite/Godot/SpriteFrames packaging.
 - **`generate2dmap`** — Top-down, side-scroll, and HD-2D maps with collision/reachability validation, playable HTML previews, and **Tiled / Godot 4 / LDtk** exports.
 - **`codeart2d` / `generate2dmedia`** — Offline zero-API `PixelSpec` + SVG rig renderer (`resvg-py 0.5.0`), Wang-16/blob-47 autotiles, and multi-provider media router (`GEMINI_API_KEY` active).
+- **`wet-pixels`** — Deterministic pixel-art compiler, cloth/wind/water physics animator, `25` procedural VFX families, OpenRaster/ZIP pack workflow (`--no-godot` offline HTML/sheets), and Godot 4.8 dynamic 3D lighting/weather/puddle addon.
 
 ---
 

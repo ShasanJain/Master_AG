@@ -49,6 +49,7 @@ All built static 3D websites are previewable through Jack Dashboard (`/web-studi
 - **`ascii-video`** — Vectorized NumPy/PIL colored ASCII & terminal-art MP4/GIF pipeline (`38` shaders, `20` blend modes, audio FFT, adaptive `tonemap()`, TTS quotes).
 
 ### Audio, Editing & Generative Model Skills
+- **`audio-master`** (plus **`execution/tts_engine.py`** & **`execution/audio_engine.py`**) — Unified audio hub combining local offline `kokoro-onnx` (`54` voices), free-tier `gemini` TTS, `edge-tts`, `faster-whisper` (`small.en`) alignment, FFmpeg vocal restoration + `noisereduce` + `pedalboard`, `launch-video` convolution reverb (`mixlib`), `sound-studio` procedural SFX/LUFS verification, and `D:\audio-assets` sample routing.
 - **`openmontage`** — Multi-provider selector architecture, prompting specs (Seedance 2.0, LTX-2, Sora 2, VEO 3.1, Hunyuan, Wan, Grok), virtual camera/lens/aperture taxonomy, dual-mode Lip Sync routing, local `sd.cpp`/`Wan2GP` specs, cross-index to all media pipelines.
 - **`sound-studio` / `acestep` / `elevenlabs`** — Procedural SFX, music generation, and voice synthesis.
 - **`gpt-image-2` / `qwen-edit` / `ltx2`** — AI image synthesis, image editing, and LTX-2.3 video generation.

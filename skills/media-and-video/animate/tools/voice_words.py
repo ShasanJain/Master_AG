@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
-"""Word timings for a voice-over, read from the audio itself (faster-whisper or whisper, local, no API).
+"""Word timings for a voice-over, read from the audio itself via unified execution/tts_engine.py
+(faster-whisper with FFmpeg 16 kHz decode + CUDA->CPU fallback) or standalone fallback.
    usage: python tools/voice_words.py <voice.wav> [--model small.en]
-   prints JSON: [{"w": "word", "t0": 1.23, "t1": 1.51}, ...]
-Called by tools/voice.mjs; falls back to an estimate when neither whisper is installed."""
+   prints JSON: [{"w": "word", "t0": 1.23, "t1": 1.51}, ...]"""
 import json
+import pathlib
 import sys
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
+EXEC_DIR = REPO_ROOT / "execution"
+
+
+def transcribe_unified(wav, model_name):
+    if str(EXEC_DIR) not in sys.path:
+        sys.path.insert(0, str(EXEC_DIR))
+    from tts_engine import align_words  # type: ignore
+
+    return align_words(wav, model_name=model_name, device="auto")["words"]
 
 
 def transcribe_faster(wav, model_name):
@@ -44,12 +56,15 @@ def main():
     out = None
 
     try:
-        out = transcribe_faster(wav, model)
-    except ImportError:
+        out = transcribe_unified(wav, model)
+    except Exception:
         try:
-            out = transcribe_standard(wav, model)
+            out = transcribe_faster(wav, model)
         except ImportError:
-            sys.exit(1)
+            try:
+                out = transcribe_standard(wav, model)
+            except ImportError:
+                sys.exit(1)
 
     if out is not None:
         print(json.dumps(out))

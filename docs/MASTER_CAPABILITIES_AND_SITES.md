@@ -36,6 +36,7 @@ All built static 3D websites are previewable through Jack Dashboard (`/web-studi
 
 ### Code-Authored Video & Narrative Documentary
 - **`animate`** — Procedural HTML5 `<canvas>` + Puppeteer Chromium explainers/reels with `9` styles (`cut-paper`, `crosshatch`, `explainer_2d`, `isometric`, `math`, `pixel`, `riso`, `sketchbook`, `tech_cad_3d`), `VOICE`/`BEATS` word sync, `textcheck.mjs` 9:16 gates.
+- **`video-explainer`** — Markdown-driven 60–75s `HyperFrames` explainer pipeline with `Motion` (2D kinetic), `Illustrated` (10 fps boil), and `3D` (`studio3d.js` + Blender) modes, `qa.py` upper-canvas motion-liveliness checker, `:8791` frame-pinned browser review UI (`review.py`), wired to `execution/tts_engine.py` (`kokoro` + GTX 1650 `faster-whisper`) and Windows `npx.cmd`.
 - **`cinematic-film`** — Python `skia-python` board/map/evidence documentary engine, Windows COM `SAPI.SpVoice` scratch TTS, Wikimedia Commons archive fetcher, map shapefile projector, parallel worker MP4 render, procedural SFX, loudness mix, and `.srt` burned captions.
 - **`launch-video`** — `HyperFrames 0.8.152` + GSAP `kit2.js` 10/20/30s SaaS/app launch promos on a 126 BPM beat grid + 4 themes + procedural `-14 LUFS` SFX mixer (`new_launch.py`, `ship.py`, `--music` bed bridge).
 - **`motion-showreel`** — Code-driven Canvas/SVG/WebGL explainers & showreels (up to 20 min).

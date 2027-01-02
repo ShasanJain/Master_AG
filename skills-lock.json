@@ -886,6 +886,13 @@
       "skillPath": "skills/game-design/video2dsprite/SKILL.md",
       "computedHash": "0e44d29668fd8163c2f10110a5ffe78a03d26b8d3fe30ab51099adaf77037241",
       "approved_at": "2027-01-02T16:55:05"
+    },
+    "video-explainer": {
+      "source": "https://github.com/petergyang/video-explainer",
+      "sourceType": "github",
+      "skillPath": "skills/media-and-video/video-explainer/SKILL.md",
+      "computedHash": "f338f49dbc6c15d5c2eae50ae7046c69fad3da98b263859b65a47f59fc84461b",
+      "approved_at": "2027-01-02T18:12:27"
     }
   }
 }

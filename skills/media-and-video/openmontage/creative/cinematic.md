@@ -143,3 +143,14 @@ When building cinematic-style content:
 7. **Color grade with `cinematic_warm` or `cinematic_cool`** at 0.7-0.85 intensity
 8. **Image prompts** should include "cinematic lighting, shallow depth of field, film grain" for matching aesthetic
 9. **Slower narration** — 140-150 WPM (slower than standard 155 WPM explainer pace)
+
+## Virtual Camera Rig & Lens Modifier Taxonomy
+
+Translate visual framing direction into deterministic optical prompt modifiers across four independent rig slots:
+
+| Control Slot | Prompt Tokens (Pick One per Shot) | Visual Effect |
+|---|---|---|
+| **Camera Body** | `Modular 8K Digital`, `Full-Frame Cine Digital`, `Grand Format 70mm Film`, `Studio Digital S35`, `Classic 16mm Film`, `Premium Large Format Digital` | Controls grain floor, dynamic roll-off, sensor format compression |
+| **Lens Glass** | `Creative Tilt`, `Compact Anamorphic`, `Extreme Macro`, `70s Cinema Prime`, `Classic Anamorphic`, `Premium Modern Prime`, `Warm Cinema Prime`, `Swirl Bokeh Portrait`, `Vintage Prime`, `Halation Diffusion`, `Clinical Sharp Prime` | Controls flare geometry, edge softness, bokeh character |
+| **Focal Length** | `8mm ultra-wide`, `14mm wide`, `24mm wide`, `35mm natural FOV`, `50mm portrait`, `85mm tight portrait` | Controls perspective distortion vs background compression |
+| **Aperture** | `f/1.4 shallow depth of field`, `f/4 balanced separation`, `f/11 deep focus` | Controls subject-background plane isolation |

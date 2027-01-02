@@ -123,3 +123,43 @@ and texture. Use the playbook as a consistency source, not a script to paste.
 ### Strategy: Avoid Mixing Styles Within a Scene
 Don't use a stock photo for one element and an AI illustration for another in the same scene.
 Keep each scene internally consistent — all stock or all generated.
+
+## Multi-Image Reference & Edit Slot Limits
+
+Preserve explicit **1-based selection ordering** when passing `images_list` arrays to reference-conditioned edit models, since index order controls subject/style priority:
+
+| Model / Family | Max Reference Images | Notes |
+|---|---|---|
+| Nano Banana 2 Edit (Gemini 3.1 Flash Image) | 14 | Highest reference capacity, 1K/2K/4K |
+| Nano Banana Edit / Flux Kontext Dev I2I / Kling O1 Edit / GPT-4o Edit / Seedream Edit v4-v4.5 | 10 | Multi-subject compositing & style carryover |
+| Flux 2 Flex/Pro Edit / Nano Banana Pro Edit | 8 | High-fidelity multi-reference synthesis |
+| Vidu Q2 Reference to Image | 7 | Character/scene consistency lock |
+| GPT-4o Image-to-Image | 5 | Instruction-dense multi-element edits |
+| Flux 2 Klein 4b / 9b Edit | 4 | Compact lightweight edit variants |
+| Qwen Image Edit Plus / 2511 | 3 | Multilingual text + regional image editing |
+| Wan 2.5/2.6 Image Edit / Flux Kontext Pro-Max I2I | 2–3 | Pairwise before/after or style transfer |
+
+## Local Inference Engines (`sd.cpp` & `Wan2GP`)
+
+When operating completely offline or avoiding per-call cloud API spend, pair OpenMontage's local path with two distinct open-weight runtimes:
+
+### 1. `sd.cpp` (`sd-cli`) — Cross-Platform Image Engine
+
+Single C++ binary (`stable-diffusion.cpp`) running Metal (Apple Silicon) or CUDA/Vulkan/ROCm (Windows/Linux):
+- **SD 1.5 (`DreamShaper 8`, `Realistic Vision v5.1`, `Anything v5`)**: `~2.1 GB` weights, 20–25 steps; safe even on 8 GB unified-memory laptops (`~1–2 s/step` on Metal).
+- **SDXL Base 1.0**: `6.9 GB` weights, 30 steps.
+- **Z-Image Turbo / Base (DiT)**: `2.5–3.5 GB` + shared `Qwen3-4B` text encoder (`2.4 GB`) + `FLUX VAE` (`335 MB`). Requires `16 GB+` RAM; hangs 8 GB hosts.
+
+```bash
+sd-cli -m DreamShaper_8_pruned.safetensors -p "<prompt>" -o out.png --steps 12 -H 512 -W 512 --cfg-scale 7.5 --seed 42 --sampling-method euler_a
+```
+
+### 2. `Wan2GP` (`wgp.py`) — CUDA/ROCm Video & Large Image Engine
+
+Drives local `t2v_1.3B` (`~8 GB` VRAM, 480p), `t2v_2_2` / `i2v_2_2` (14B), `hunyuan_1_5_480_t2v`, `ltx2_22B_distilled` (8 steps, 720p), plus `flux` and `qwen_image_20B`:
+- **Same-host preflight & headless run:** `wgp.py --dry-run` -> `wgp.py --process settings.json`
+- **Remote GPU offload via MCP (do NOT target Gradio port `7860`):**
+  ```bash
+  python wgp.py --mcp --mcp-api-version 1 --mcp-transport streamable-http --mcp-host 0.0.0.0 --mcp-port 7866
+  ```
+  *(Bind `0.0.0.0` only on trusted LANs or authenticated tunnels.)*

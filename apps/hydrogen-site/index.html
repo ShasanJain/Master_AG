@@ -76,32 +76,6 @@
     <div id="story-track" class="story-track">
       <div class="stage">
         <canvas id="story-canvas" role="img" aria-label="Interactive Three.js PBR brass and basalt tidal astrolabe inside a reflective concrete chamber"></canvas>
-
-        <div class="stage-hud">
-          <div class="observatory-dock" role="region" aria-label="Astrolabe instrument controls">
-            <label class="dock-control" for="ctrl-latitude">
-              <span>Latitude</span>
-              <input id="ctrl-latitude" type="range" min="45" max="72" step="0.2" value="60.4" />
-              <span class="dock-readout" id="latitude-readout">60.4 N</span>
-            </label>
-
-            <div class="phase-group" role="group" aria-label="Tidal phase">
-              <button type="button" class="dock-btn" data-phase="ebb" aria-pressed="false">Ebb</button>
-              <button type="button" class="dock-btn" data-phase="slack" aria-pressed="true">Slack</button>
-              <button type="button" class="dock-btn" data-phase="flood" aria-pressed="false">Flood</button>
-            </div>
-
-            <button type="button" id="ctrl-orbit" class="dock-btn" aria-pressed="true">Orbit: Calm</button>
-            <button type="button" id="ctrl-reset" class="dock-btn">Reset view</button>
-          </div>
-
-          <div class="progress-rail">
-            <span id="scene-indicator">Scene 1 / 4</span>
-            <div class="progress-bar-wrap" aria-hidden="true">
-              <div class="progress-bar-fill" id="progress-fill"></div>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div class="scene-overlay">
@@ -135,6 +109,32 @@
             <a href="#commission" class="btn-primary">Request Dossier</a>
           </div>
         </article>
+      </div>
+
+      <div class="stage-hud">
+        <div class="observatory-dock" role="region" aria-label="Astrolabe instrument controls">
+          <label class="dock-control" for="ctrl-latitude">
+            <span>Latitude</span>
+            <input id="ctrl-latitude" type="range" min="45" max="72" step="0.2" value="60.4" />
+            <span class="dock-readout" id="latitude-readout">60.4 N</span>
+          </label>
+
+          <div class="phase-group" role="group" aria-label="Tidal phase">
+            <button type="button" class="dock-btn" data-phase="ebb" aria-pressed="false">Ebb</button>
+            <button type="button" class="dock-btn" data-phase="slack" aria-pressed="true">Slack</button>
+            <button type="button" class="dock-btn" data-phase="flood" aria-pressed="false">Flood</button>
+          </div>
+
+          <button type="button" id="ctrl-orbit" class="dock-btn" aria-pressed="true">Orbit: Calm</button>
+          <button type="button" id="ctrl-reset" class="dock-btn">Reset view</button>
+        </div>
+
+        <div class="progress-rail">
+          <span id="scene-indicator">Scene 1 / 4</span>
+          <div class="progress-bar-wrap" aria-hidden="true">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
+        </div>
       </div>
     </div>
 

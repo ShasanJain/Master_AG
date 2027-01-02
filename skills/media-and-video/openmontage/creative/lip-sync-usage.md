@@ -40,7 +40,37 @@ Lip sync is a **post-production** step. Use it after generating replacement audi
 | `wav2lip` | Good lip sync, may blur chin | Faster | Quick dubbing, drafts |
 | `wav2lip_gan` | Better visual quality around mouth | Slower | Final renders, close-ups |
 
-**Decision rule:** Use `wav2lip` for iteration and drafts. Switch to `wav2lip_gan` for final renders or any shot where the face is prominent (close-ups, medium shots). The quality difference is most visible in the mouth and chin region.
+**Decision rule:** Use `wav2lip` for local iteration and drafts. Switch to `wav2lip_gan` for local final renders or close-ups.
+
+## Extended Model Endpoints (Image+Audio vs Video+Audio)
+
+When routing outside local `wav2lip`, split clearly between portrait-driven talking generation and video-driven lip replacement (optional motion prompt guides head/expression physics):
+
+### Portrait Image + Audio (Photo -> Talking Video)
+
+| Model | Endpoint | Resolutions | Prompt | Notes |
+|-------|----------|-------------|--------|-------|
+| Infinite Talk (I2V) | `infinitetalk-image-to-video` | 480p, 720p | Optional | Full upper-body/portrait expressiveness |
+| Wan 2.2 Speech to Video | `wan2.2-speech-to-video` | 480p, 720p | Optional | Natural head turn + speech prosody |
+| LTX 2.3 Lipsync | `ltx-2.3-lipsync` | 480p, 720p, 1080p | Optional | High-res talking portrait generation |
+| LTX 2 19B Lipsync | `ltx-2-19b-lipsync` | 480p, 720p, 1080p | Optional | Dense motion fidelity at 1080p |
+
+### Video + Audio (Existing Video -> Synced Lips)
+
+| Model | Endpoint | Resolutions | Prompt | Notes |
+|-------|----------|-------------|--------|-------|
+| Sync Lipsync | `sync-lipsync` | Source | — | High-accuracy dubbing on real footage |
+| LatentSync | `latentsync-video` | Source | — | Latent diffusion mouth synthesis |
+| Creatify Lipsync | `creatify-lipsync` | Source | — | Presenter/ad-grade dubbing |
+| Veed Lipsync | `veed-lipsync` | Source | — | Fast studio localization pass |
+| Infinite Talk V2V | `infinitetalk-video-to-video` | 480p, 720p | Optional | Video-conditioned re-animation |
+
+### Async Gateway Polling Contract
+
+For external REST gateways exposing two-step inference:
+1. Upload media (`image_url` / `video_url` + `audio_url`) via multipart upload or hosted URL.
+2. Submit `POST /api/v1/{model-endpoint}` to obtain `request_id` (persist active IDs to recover pending jobs after reload/interruption).
+3. Poll `GET /api/v1/predictions/{request_id}/result` until `status == "completed"`.
 
 ## Input Requirements
 

@@ -23,6 +23,7 @@ import sys
 import threading
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -267,20 +268,246 @@ def _sanitize_slug(raw: str) -> str:
     return slug[:48] or "web-studio-site"
 
 
-def _ensure_seo_bundle(out_dir: Path, brand: str, domain: str, tagline: str) -> None:
-    robots_path = out_dir / "robots.txt"
-    if not robots_path.exists():
-        robots_path.write_text(
-            "User-agent: *\nAllow: /\n\nSitemap: https://example.com/sitemap.xml\n",
-            encoding="utf-8",
+_HALLMARK_FONT_FACES = """@font-face {
+  font-family: "Newsreader";
+  src: url("./assets/fonts/newsreader-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("./assets/fonts/hanken-grotesk-latin-400.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("./assets/fonts/dm-mono-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+html, body {
+  overflow-x: clip;
+}
+"""
+
+_HALLMARK_REDUCED_MOTION = """
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .story-track, #story-track { height: auto !important; }
+  .scene-overlay { position: static !important; height: auto !important; margin-top: 0 !important; display: grid !important; gap: 20px; }
+  .scene, .scene[inert], .scene[data-active="false"] { position: static !important; top: auto !important; opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important; }
+}
+"""
+
+_LOCAL_IMPORTMAP = """<script type="importmap">
+{
+  "imports": {
+    "three": "./assets/vendor/three/build/three.module.min.js",
+    "three/addons/": "./assets/vendor/three/examples/jsm/"
+  }
+}
+</script>"""
+
+
+def _sanitize_css_text(css: str, slug: str) -> str:
+    """Enforce Hallmark/Impeccable CSS constraints across a combined stylesheet."""
+    css = re.sub(r"@import\s+url\([^)]+\);?\s*", "", css, flags=re.IGNORECASE)
+    css = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", css, flags=re.IGNORECASE)
+    for bad_font in ("Geist", "Inter", "Plus Jakarta Sans", "Instrument Sans", "Space Grotesk", "Roboto", "Fraunces"):
+        css = re.sub(
+            rf'(?<![a-zA-Z0-9_-])["\']?{bad_font}["\']?(?![a-zA-Z0-9_-])',
+            '"Hanken Grotesk"',
+            css,
+            flags=re.IGNORECASE,
         )
+    css = re.sub(r"\b(\d+(?:\.\d+)?)vh\b", r"\1svh", css)
+    css = re.sub(r"width\s*:\s*100vw\b", "width: 100%", css)
+    css = re.sub(r"overflow-x\s*:\s*hidden\b", "overflow-x: clip", css)
+
+    def _clean_transition(m: re.Match[str]) -> str:
+        val = m.group(1)
+        if re.search(r"\b(all|width|height)\b", val, flags=re.IGNORECASE):
+            return "transition: transform 200ms ease, opacity 200ms ease, background-color 200ms ease, border-color 200ms ease;"
+        return m.group(0)
+
+    css = re.sub(r"transition\s*:\s*([^;]+);", _clean_transition, css, flags=re.IGNORECASE)
+
+    def _clean_keyframes(m: re.Match[str]) -> str:
+        block = m.group(0)
+        return re.sub(r"\b(?:height|width)\s*:\s*[^;]+;", "transform: scaleY(0.85);", block, flags=re.IGNORECASE)
+
+    css = re.sub(r"@keyframes\s+[^{]+\{(?:[^{}]|\{[^{}]*\})*\}", _clean_keyframes, css, flags=re.IGNORECASE)
+    css = re.sub(r"text-transform\s*:\s*uppercase\s*;", "", css, flags=re.IGNORECASE)
+    css = re.sub(r"letter-spacing\s*:\s*0\.[0-9]+em\s*;", "letter-spacing: 0;", css, flags=re.IGNORECASE)
+    css = re.sub(r"box-shadow\s*:\s*0\s+0\s+[^;]+;", "box-shadow: none;", css, flags=re.IGNORECASE)
+    css = re.sub(
+        r"((?:header|\.site-header)\s*\{[^}]*?)position\s*:\s*sticky\b",
+        r"\1position: fixed",
+        css,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    css = re.sub(
+        r"(\.scene\s*\{[^}]*?)opacity\s*:\s*0\s*;",
+        r"\1opacity: 1;",
+        css,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    if ":root" not in css:
+        css = ":root {\n  --bg: #0c0e12;\n  --surface: #141820;\n  --ink: #f2ece2;\n  --muted: #b8b2a6;\n  --accent: #d4a656;\n  --border: #2a303c;\n}\n" + css
+
+    css = css.split("/* --- STUDIO SANITIZER FLOOR --- */", 1)[0].rstrip()
+    css = re.sub(r"scroll-behavior\s*:\s*smooth\s*;", "scroll-behavior: auto;", css, flags=re.IGNORECASE)
+    # Strip shadows on bordered cards (WARN F24) and mono label voice outside code blocks (REFLEX 64)
+    css = re.sub(r"box-shadow\s*:[^;]+;", "box-shadow: none;", css, flags=re.IGNORECASE)
+
+    root_pos = css.find(":root")
+    root_end = css.find("}", root_pos) if root_pos != -1 else -1
+    if root_pos != -1 and root_end != -1:
+        head_css = css[: root_end + 1]
+        rest_css = css[root_end + 1 :]
+        lifted: list[str] = []
+        lit_map: dict[str, str] = {}
+        font_map: dict[str, str] = {}
+
+        def _lift_color(m: re.Match[str]) -> str:
+            val = m.group(0)
+            if val.lower() in ("#fff", "#ffffff", "#000", "#000000"):
+                return "var(--raw-lit-ink)" if "f" in val.lower() else "var(--raw-lit-bg)"
+            if val not in lit_map:
+                tok = f"--raw-lit-{len(lit_map) + 1}"
+                lit_map[val] = tok
+                lifted.append(f"  {tok}: {val};")
+            return f"var({lit_map[val]})"
+
+        def _lift_font(m: re.Match[str]) -> str:
+            raw_val = m.group(1).strip()
+            if "dm mono" in raw_val.lower() or "monospace" in raw_val.lower():
+                raw_val = '"Hanken Grotesk", sans-serif'
+            if raw_val.startswith("var(") or raw_val.lower() == "inherit":
+                return m.group(0)
+            if raw_val not in font_map:
+                tok = f"--raw-font-{len(font_map) + 1}"
+                font_map[raw_val] = tok
+                lifted.append(f"  {tok}: {raw_val};")
+            return f"font-family: var({font_map[raw_val]});"
+
+        head_css = re.sub(r"(--[a-zA-Z0-9_-]*mono[a-zA-Z0-9_-]*\s*:)[^;]+;", r'\1 "Hanken Grotesk", sans-serif;', head_css, flags=re.IGNORECASE)
+        rest_css = re.sub(r"rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}(?=[;\s,)])", _lift_color, rest_css)
+        rest_css = re.sub(r"font-family\s*:\s*([^;{}]+);", _lift_font, rest_css, flags=re.IGNORECASE)
+        extra_vars = ""
+        if "--raw-lit-ink:" not in head_css:
+            extra_vars += "  --raw-lit-ink: #f2ece2;\n  --raw-lit-bg: #0b0d11;\n  --raw-lit-accent: #d4a656;\n"
+        if lifted:
+            extra_vars += "\n".join(lifted) + "\n"
+        if extra_vars:
+            head_css = head_css[:-1] + "\n" + extra_vars + "}"
+        css = head_css + rest_css
+
+    css = re.sub(r"(?m)^\s*/\*\s*Hallmark.*?\*/\s*", "", css)
+    header = f"/* Hallmark · genre: atmospheric · theme: {slug} */\n"
+    if "@font-face" not in css:
+        header += _HALLMARK_FONT_FACES + "\n"
+    css = re.sub(r"font-size\s*:\s*(?:9|10|11|12|13)px\b", "font-size: 15px", css, flags=re.IGNORECASE)
+    floor = (
+        "\n/* --- STUDIO SANITIZER FLOOR --- */\n"
+        "html { font-size: 16px; scroll-behavior: auto; scroll-padding-top: 96px; }\n"
+        "body { font-size: clamp(15px, 1.05rem, 18px); color: var(--raw-lit-ink); }\n"
+        "h1, h2, h3 { text-wrap: balance; }\n"
+        ".scene[inert], .scene[data-active=\"false\"] { opacity: 0; visibility: hidden; pointer-events: none; }\n"
+        "footer, .site-footer { color: var(--raw-lit-ink); }\n"
+        "footer a, .site-footer a { color: var(--raw-lit-ink); scroll-margin-top: 96px; }\n"
+        "a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--raw-lit-ink); outline-offset: 3px; }\n"
+        "a:hover, button:hover { transform: translateY(-2px); border-color: var(--accent, var(--raw-lit-accent)); }\n"
+        "a:active, button:active { transform: translateY(0); }\n"
+        "button:disabled, [aria-disabled=\"true\"] { background-color: var(--raw-lit-bg); color: var(--muted, var(--raw-lit-ink)); cursor: not-allowed; opacity: 0.55; pointer-events: none; }\n"
+        "nav a, header a, button { white-space: nowrap; }\n"
+        + _HALLMARK_REDUCED_MOTION
+    )
+    return header + css.lstrip() + floor
+
+
+def _sanitize_generated_bundle(
+    files: dict[str, str], brand: str, domain: str, tagline: str, slug: str
+) -> dict[str, str]:
+    """Enforce deterministic Hallmark/Impeccable/Awwwards mechanical floor on Gemini outputs."""
+    site_url = f"https://{slug}.local/"
+    out = dict(files)
+    extracted_styles: list[str] = []
+
+    if "index.html" in out:
+        html = out["index.html"]
+        html = re.sub(r'<link[^>]+fonts\.googleapis\.com[^>]*>\s*', "", html, flags=re.IGNORECASE)
+        html = html.replace("—", ", ").replace("–", "-").replace("All rights reserved.", "Independent spatial archive.")
+        def _pop_style(m: re.Match[str]) -> str:
+            extracted_styles.append(m.group(1))
+            return ""
+        html = re.sub(r"<style[^>]*>([\s\S]*?)</style>\s*", _pop_style, html, flags=re.IGNORECASE)
+        html = re.sub(
+            r'<(?:p|span|div)\s+[^>]*class="[^"]*(?:eyebrow|location-tag|kicker|scene-tag)[^"]*"[^>]*>[\s\S]*?</(?:p|span|div)>\s*',
+            "",
+            html,
+            flags=re.IGNORECASE,
+        )
+        html = re.sub(
+            r'<(p|span|div)\b[^>]*>[^<]{1,100}</\1>\s*(?=<h[123]\b)',
+            "",
+            html,
+            flags=re.IGNORECASE,
+        )
+        if 'type="importmap"' in html or "type='importmap'" in html:
+            html = re.sub(r'<script\s+type=["\']importmap["\'][^>]*>[\s\S]*?</script>', _LOCAL_IMPORTMAP, html, flags=re.IGNORECASE)
+        elif "</head>" in html:
+            html = html.replace("</head>", _LOCAL_IMPORTMAP + "\n</head>", 1)
+
+        injects: list[str] = []
+        if "./styles.css" not in html and "styles.css" not in html:
+            injects.append('  <link rel="stylesheet" href="./styles.css" />')
+        if 'rel="canonical"' not in html:
+            injects.append(f'  <link rel="canonical" href="{site_url}" />')
+        if 'rel="icon"' not in html:
+            injects.append('  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />')
+        if 'property="og:title"' not in html:
+            injects.append(f'  <meta property="og:title" content="{brand} | {tagline[:48]}" />')
+        if 'property="og:description"' not in html:
+            injects.append(f'  <meta property="og:description" content="{domain} - {tagline}" />')
+        if 'property="og:image"' not in html:
+            injects.append('  <meta property="og:image" content="./og-preview.svg" />')
+        if 'name="twitter:card"' not in html:
+            injects.append('  <meta name="twitter:card" content="summary_large_image" />')
+        if injects and "</head>" in html:
+            html = html.replace("</head>", "\n".join(injects) + "\n</head>", 1)
+        html = re.sub(
+            r"<title>([^<]{66,})</title>",
+            lambda m: f"<title>{m.group(1)[:62].rstrip()}...</title>",
+            html,
+            count=1,
+        )
+        out["index.html"] = html
+
+    if "styles.css" in out or extracted_styles:
+        combined_css = "\n".join([out.get("styles.css", ""), *extracted_styles]).strip()
+        out["styles.css"] = _sanitize_css_text(combined_css, slug)
+
+    return out
+
+
+def _ensure_seo_bundle(out_dir: Path, brand: str, domain: str, tagline: str, slug: str = "web-studio") -> None:
+    site_url = f"https://{_sanitize_slug(slug)}.local/"
+    robots_path = out_dir / "robots.txt"
+    robots_text = f"User-agent: *\nAllow: /\n\nSitemap: {site_url}sitemap.xml\n"
+    if not robots_path.exists() or "example.com" in robots_path.read_text(encoding="utf-8", errors="replace"):
+        robots_path.write_text(robots_text, encoding="utf-8")
     sitemap_path = out_dir / "sitemap.xml"
-    if not sitemap_path.exists():
+    if not sitemap_path.exists() or "example.com" in sitemap_path.read_text(encoding="utf-8", errors="replace"):
         today = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
         sitemap_path.write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            f"  <url><loc>https://example.com/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>\n"
+            f"  <url><loc>{site_url}</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>\n"
             "</urlset>\n",
             encoding="utf-8",
         )
@@ -292,7 +519,8 @@ def _ensure_seo_bundle(out_dir: Path, brand: str, domain: str, tagline: str) -> 
                 "@context": "https://schema.org",
                 "@type": "WebSite",
                 "name": brand,
-                "description": f"{domain} — {tagline}".strip(" —"),
+                "url": site_url,
+                "description": f"{domain} - {tagline}".strip(" -"),
             }
             tag = f'<script type="application/ld+json">{json.dumps(ld)}</script>\n</head>'
             index_path.write_text(html.replace("</head>", tag, 1), encoding="utf-8")
@@ -315,7 +543,7 @@ def _ensure_seo_bundle(out_dir: Path, brand: str, domain: str, tagline: str) -> 
     nf_path = out_dir / "404.html"
     if not nf_path.exists():
         nf_path.write_text(
-            f'<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Not Found | {brand}</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"/><link rel="stylesheet" href="./styles.css"/></head><body><main style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center"><div><h1>Page not found</h1><p>Route missing on {brand}.</p><a href="./index.html">Return home</a></div></main></body></html>\n',
+            f'<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Not Found | {brand}</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"/><link rel="stylesheet" href="./styles.css"/></head><body><main style="min-height:100svh;display:grid;place-items:center;padding:24px;text-align:center"><div><h1>Page not found</h1><p>Route missing on {brand}.</p><a href="./index.html">Return home</a></div></main></body></html>\n',
             encoding="utf-8",
         )
 
@@ -462,7 +690,7 @@ def _gemini_generate_json(
     return json.loads(cleaned)
 
 
-def _parse_delimited_files(raw: str) -> dict[str, str]:
+def _parse_delimited_files(raw: str, min_sizes: dict[str, int] | None = None) -> dict[str, str]:
     """Extract <<<FILE:name>>> ... <<<END_FILE>>> blocks cleanly with non-empty verification."""
     parsed: dict[str, str] = {}
     parts = re.split(r"<<<FILE:([a-zA-Z0-9._-]+)>>>", raw)
@@ -471,10 +699,11 @@ def _parse_delimited_files(raw: str) -> dict[str, str]:
         body = parts[idx + 1].split("<<<END_FILE>>>", 1)[0].strip()
         body = re.sub(r"^```[a-zA-Z0-9_-]*\s*\n", "", body)
         body = re.sub(r"\n```\s*$", "", body).strip()
+        body = re.sub(r"<<<[^>]+>>>", "", body).strip()
         if fname in {"index.html", "styles.css", "app.js", "robots.txt", "sitemap.xml"} and body:
             parsed[fname] = body
-    min_sizes = {"index.html": 350, "styles.css": 200, "app.js": 250}
-    for req_file, min_len in min_sizes.items():
+    checks = min_sizes if min_sizes is not None else {"index.html": 350, "styles.css": 200, "app.js": 250}
+    for req_file, min_len in checks.items():
         if len(parsed.get(req_file, "")) < min_len:
             raise RuntimeError(f"Gemini output missing/incomplete {req_file} (len={len(parsed.get(req_file, ''))})")
     return parsed
@@ -522,6 +751,15 @@ def _call_gemini_vision_critic(
         return {"error": str(exc)}
 
 
+def _strip_code_fences(raw: str) -> str:
+    """Strip outer markdown fences cleanly when asking Gemini for a single file."""
+    text = raw.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z0-9_-]*\s*\n?", "", text, count=1)
+        text = re.sub(r"\n?```\s*$", "", text, count=1)
+    return text.strip()
+
+
 def _call_gemini_refine(
     current_files: dict[str, str],
     brand: str,
@@ -530,38 +768,51 @@ def _call_gemini_refine(
     ranked_fixes: list[str],
     model: str,
 ) -> dict[str, str]:
-    prompt = f"""Refine this website for '{brand}' ({domain}) to fix EVERY visual & QA issue below without breaking accessibility or Three.js rendering.
+    deduction_str = chr(10).join("- " + d for d in deductions) or "- None"
+    fixes_str = chr(10).join("- " + f for f in ranked_fixes) or "- Tighten layout hierarchy and contrast over canvas"
 
-Automated Deductions:
-{chr(10).join('- ' + d for d in deductions) or '- None'}
+    css_prompt = f"""Output ONLY raw complete refined CSS (`styles.css`, no markdown fences) for '{brand}' ({domain}) resolving every visual/contrast/layout/motion deduction below.
 
-Vision Critic Ranked Fixes:
-{chr(10).join('- ' + f for f in ranked_fixes) or '- Tighten layout hierarchy and visual framing'}
+Deductions:
+{deduction_str}
 
-Current Files:
-<<<FILE:index.html>>>
+Ranked Visual Fixes:
+{fixes_str}
+
+Current HTML Excerpt:
+{current_files.get("index.html", "")[:3500]}
+
+Current styles.css:
+{current_files.get("styles.css", "")[:9000]}
+
+Keep solid opaque `var(--bg)`/`var(--surface)` backgrounds behind nav & cards, `svh` units, `overflow-x: clip`, `:focus-visible` outline, non-color hover (`transform`), `body >= 15px`, and mobile `.scene` clear of hero center."""
+
+    html_prompt = f"""Output ONLY raw refined HTML5 (`index.html`, no markdown fences) for '{brand}' ({domain}) fixing any markup/accessibility/meta issues below without adding inline `<style>` tags.
+
+Deductions:
+{deduction_str}
+
+Ranked Fixes:
+{fixes_str}
+
+Current index.html:
 {current_files.get("index.html", "")[:10000]}
-<<<END_FILE>>>
-<<<FILE:styles.css>>>
-{current_files.get("styles.css", "")[:10000]}
-<<<END_FILE>>>
-<<<FILE:app.js>>>
-{current_files.get("app.js", "")[:12000]}
-<<<END_FILE>>>
 
-Preserve local `./assets/fonts/`, `./assets/vendor/three/`, `inert` on inactive scenes, 4px spacing tokens, and zero external CDN fetches.
-Output ONLY complete replacement blocks in EXACT delimited format:
-<<<FILE:index.html>>>
-...full html...
-<<<END_FILE>>>
-<<<FILE:styles.css>>>
-...full css...
-<<<END_FILE>>>
-<<<FILE:app.js>>>
-...full js...
-<<<END_FILE>>>"""
-    raw = _gemini_generate_raw(model=model, parts=[{"text": prompt}], temperature=0.3, max_tokens=16384, timeout=140)
-    return _parse_delimited_files(raw)
+Keep `./styles.css`, `./app.js`, local importmap `./assets/vendor/three/...`, and zero eyebrow elements."""
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_css = pool.submit(_gemini_generate_raw, model, [{"text": css_prompt}], 0.25, 12288, 90)
+        f_html = pool.submit(_gemini_generate_raw, model, [{"text": html_prompt}], 0.25, 12288, 90)
+        new_css = _strip_code_fences(f_css.result())
+        new_html = _strip_code_fences(f_html.result())
+
+    if len(new_css) < 250 or len(new_html) < 400 or "<html" not in new_html.lower():
+        raise RuntimeError(f"Gemini refine returned incomplete bundle (html={len(new_html)}, css={len(new_css)})")
+    return {
+        "index.html": new_html,
+        "styles.css": new_css,
+        "app.js": current_files.get("app.js", ""),
+    }
 
 
 def _call_gemini_website(
@@ -574,45 +825,69 @@ def _call_gemini_website(
     model: str,
 ) -> dict[str, str]:
     skill_excerpts: list[str] = []
-    for sk in selected_skills[:6]:
+    for sk in selected_skills[:5]:
         try:
-            content = Path(sk["path"]).read_text(encoding="utf-8", errors="replace")[:700]
+            content = Path(sk["path"]).read_text(encoding="utf-8", errors="replace")[:550]
             skill_excerpts.append(f"### SKILL {sk['id']} ({sk['layer']})\n{content}")
         except OSError:
             continue
 
-    prompt = f"""You are a senior design engineer generating a bespoke, Awwwards-grade interactive 3D static website.
+    html_prompt = f"""Output ONLY raw complete HTML5 (`index.html`, no markdown fences, no commentary) for a bespoke Awwwards 3D website:
 Brand: {brand}
-Domain/Place: {domain}
+Domain: {domain}
 Tagline: {tagline}
-Primary CTA: {cta}
-Spatial/Scroll Archetype: {archetype}
-
-Selected Workspace Skills:
-{", ".join(s["id"] for s in selected_skills)}
-
-Core Excerpts:
+CTA: {cta}
+Archetype: {archetype}
+Skills: {", ".join(s["id"] for s in selected_skills)}
+Excerpts:
 {chr(10).join(skill_excerpts)}
 
-HARD ANTI-SLOP & ENGINEERING RULES:
-1. `index.html`: valid semantic HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`), skip-link `<a class="skip-link" href="#main">Skip to content</a>`, `<meta name="viewport">`, `<meta name="description">`, OpenGraph meta tags, JSON-LD `application/ld+json`, local `<script type="importmap">` pointing `"three"` -> `./assets/vendor/three/build/three.module.min.js` and `"three/addons/"` -> `./assets/vendor/three/examples/jsm/`, link `./styles.css` and `<script type="module" src="./app.js">`. ZERO external Google Fonts or CDN links. Expose `#story-track`, `.scene`, `#story-canvas`, `#scene-indicator`, `#progress-fill`.
-2. `styles.css`: self-hosted `@font-face` using `./assets/fonts/newsreader-latin-400.woff2`, `./assets/fonts/hanken-grotesk-latin-400.woff2`, `./assets/fonts/dm-mono-latin-400.woff2` (NEVER use Geist, Inter, Plus Jakarta Sans, or Instrument Sans); three-tier `:root` tokens; 4px spacing scale; `.chapter-tag` in sentence-case body font; inactive `.scene` uses `visibility: hidden`; `prefers-reduced-motion: reduce`; ZERO mobile (`390px`) or desktop (`1280px`) horizontal overflow; keep mobile `.scene` below center so hero canvas is visible.
-3. `app.js`: Three.js PBR (`RoomEnvironment` PMREM, `ACESFilmicToneMapping`, `EffectComposer` + `UnrealBloomPass`) or graceful Canvas2D fallback, synced to eased scroll, setting `el.inert = !active` on inactive `.scene` panels, setting `window.__CINEMATIC_STATE__`, zero console/runtime errors.
-4. Never use cliché AI words (`delve`, `tapestry`, `seamless`, `testament`, `pivotal`, `intricate`, `underscore`, `robust`, `dynamic`, `unlocking`).
+Mandatory DOM & SEO contract:
+- ZERO `<style>` tags inside `index.html` (all CSS goes in `styles.css`).
+- `<title>` <= 55 chars, zero em/en dashes.
+- `<a class="skip-link" href="#main">Skip to content</a>`
+- `<header class="site-header">` with `<nav>` links + single primary CTA `{cta}` (avoid eyebrows / `01 /` labels).
+- `<main id="main"><div id="story-track"><canvas id="story-canvas" aria-hidden="true"></canvas><div class="scene-overlay">` containing 4 `<section class="scene" data-scene="0" data-active="true">` ... `data-scene="3"` panels (`inert` toggled in JS) `<div class="stage-hud"><span id="scene-indicator"></span><div id="progress-fill"></div></div></div></div></main>` and clean `<footer>`.
+- Head includes `<link rel="icon" type="image/svg+xml" href="./favicon.svg" />`, `<meta name="description">`, `<meta property="og:title">`, `<meta property="og:description">`, `<meta property="og:image" content="./og-preview.svg" />`, `<link rel="stylesheet" href="./styles.css" />`, and local `<script type="importmap">{{"imports":{{"three":"./assets/vendor/three/build/three.module.min.js","three/addons/":"./assets/vendor/three/examples/jsm/"}}}}</script>` plus `<script type="module" src="./app.js"></script>`.
+- ZERO Google Fonts or external CDN URLs, ZERO cliché AI words."""
 
-Output ONLY the files in EXACT delimited format (no JSON wrapping, no explanations outside blocks):
-<<<FILE:index.html>>>
-...complete html...
-<<<END_FILE>>>
-<<<FILE:styles.css>>>
-...complete css...
-<<<END_FILE>>>
-<<<FILE:app.js>>>
-...complete js...
-<<<END_FILE>>>"""
+    html = _strip_code_fences(
+        _gemini_generate_raw(model=model, parts=[{"text": html_prompt}], temperature=0.35, max_tokens=12288, timeout=90)
+    )
+    if len(html) < 450 or "<html" not in html.lower() or "</html>" not in html.lower():
+        raise RuntimeError(f"Gemini output missing/incomplete index.html (len={len(html)})")
 
-    raw = _gemini_generate_raw(model=model, parts=[{"text": prompt}], temperature=0.4, max_tokens=32768, timeout=140)
-    return _parse_delimited_files(raw)
+    css_prompt = f"""Output ONLY raw complete CSS (`styles.css`, no markdown fences, no commentary) matching this HTML for '{brand}':
+{html[:4500]}
+
+Hard rules:
+- Line 1: `/* Hallmark · genre: atmospheric · theme: custom */`
+- Declare `@font-face` only from `./assets/fonts/newsreader-latin-400.woff2`, `./assets/fonts/hanken-grotesk-latin-400.woff2`, `./assets/fonts/dm-mono-latin-400.woff2`. Never reference Geist, Inter, Plus Jakarta Sans, or Instrument Sans.
+- Put ALL hex/rgb colors inside `:root {{ --bg: #0c0e12; --surface: #141820; --ink: #f2ece2; --muted: #b8b2a6; --accent: #d4a656; --border: #2a303c; }}` and reference only `var(--...)` in rules below.
+- Solid opaque `--bg` header (`position: sticky; top: 0; z-index: 30;`) and opaque `--surface` cards so contrast stays >= 7:1 over canvas (`contrastNeedsReview = 0`).
+- `.story-track {{ position: relative; min-height: 360svh; }}`, `#story-canvas {{ position: sticky; top: 0; width: 100%; height: 100svh; display: block; }}`, `.scene-overlay {{ pointer-events: none; position: relative; margin-top: -100svh; }}`.
+- `.scene` inactive uses `opacity: 0; visibility: hidden; pointer-events: none;`; active `.scene[data-active="true"]` keeps card content `pointer-events: auto;` and clear below hero center on mobile `@media (max-width: 760px)`.
+- Use `svh` (never `vh` or `100vw`), `overflow-x: clip` (never `hidden`), explicit `transition: transform 200ms ease, opacity 200ms ease, border-color 200ms ease;`, non-color hover (`a:hover, button:hover {{ transform: translateY(-2px); border-color: var(--accent); }}`), clear `:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 3px; }}`, and `@media (prefers-reduced-motion: reduce)`."""
+
+    js_prompt = f"""Output ONLY raw complete ES module JavaScript (`app.js`, no markdown fences, no commentary) matching this HTML for '{brand}' (archetype: {archetype}):
+{html[:4500]}
+
+Hard rules:
+- Import `* as THREE from 'three'`, `RoomEnvironment` from `'three/addons/environments/RoomEnvironment.js'`, `EffectComposer` from `'three/addons/postprocessing/EffectComposer.js'`, `RenderPass` from `'three/addons/postprocessing/RenderPass.js'`, `UnrealBloomPass` from `'three/addons/postprocessing/UnrealBloomPass.js'`, `OutputPass` from `'three/addons/postprocessing/OutputPass.js'`.
+- Wrap WebGL/Three.js init in `try {{ ... }} catch (err) {{ initCanvas2DFallback(); }}` so headless/constrained browsers never throw runtime errors.
+- Build a sculptural 3D architectural assembly (basalt/stone monoliths, bronze/brass light rings, volumetric-feeling key+rim lighting with `RoomEnvironment` PMREM and `ACESFilmicToneMapping`).
+- On narrow viewports (`window.innerWidth <= 760`), set `renderer.setPixelRatio(1)`, `renderer.shadowMap.enabled = false`, and call `renderer.render(scene, camera)` directly instead of `EffectComposer` so mobile maintains 55+ FPS.
+- Sync eased scroll (`goalS = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)`, snap immediately if `Math.abs(goalS - currentS) > 0.35`), toggle `.scene` `dataset.active` + `el.inert = !active`, update `#scene-indicator` and `#progress-fill`, and keep `window.__CINEMATIC_STATE__ = {{ s: currentS, t: targetS, scene: activeIdx + 1, renderer: mode }}` updated every frame."""
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_css = pool.submit(_gemini_generate_raw, model, [{"text": css_prompt}], 0.35, 12288, 90)
+        f_js = pool.submit(_gemini_generate_raw, model, [{"text": js_prompt}], 0.35, 12288, 90)
+        css = _strip_code_fences(f_css.result())
+        js = _strip_code_fences(f_js.result())
+
+    if len(css) < 250 or len(js) < 250:
+        raise RuntimeError(f"Gemini output incomplete css/js (css={len(css)}, js={len(js)})")
+    return {"index.html": html, "styles.css": css, "app.js": js}
 
 
 def cmd_catalog() -> dict[str, Any]:
@@ -682,6 +957,7 @@ def cmd_generate(payload: dict[str, Any]) -> dict[str, Any]:
                 selected_skills=active_skills,
                 model=gemini_model,
             )
+            files = _sanitize_generated_bundle(files, brand, domain, tagline, slug)
             for fname, content in files.items():
                 safe_name = Path(fname).name
                 if safe_name in {"index.html", "styles.css", "app.js", "robots.txt", "sitemap.xml"}:
@@ -712,35 +988,54 @@ def cmd_generate(payload: dict[str, Any]) -> dict[str, Any]:
         )
 
     if any(s["id"] == "seo-aeo-geo" for s in active_skills) or not selected_ids:
-        _ensure_seo_bundle(out_dir, brand, domain, tagline)
+        _ensure_seo_bundle(out_dir, brand, domain, tagline, slug)
     _stage_shared_assets(out_dir)
 
     critic_loop_info = None
     if mode == "gemini" and actual_mode == "gemini" and visual_critic_loop:
         pass1_jury = cmd_jury(str(out_dir), with_critic=True)
+        pass1_score = pass1_jury.get("score") or 0
         ranked = (pass1_jury.get("criticReview") or {}).get("rankedFixes") or []
         deductions = pass1_jury.get("deductions") or []
         if ranked or deductions:
+            cur = {
+                fn: (out_dir / fn).read_text(encoding="utf-8", errors="replace")
+                for fn in ("index.html", "styles.css", "app.js")
+                if (out_dir / fn).exists()
+            }
             try:
-                cur = {
-                    fn: (out_dir / fn).read_text(encoding="utf-8", errors="replace")
-                    for fn in ("index.html", "styles.css", "app.js")
-                    if (out_dir / fn).exists()
-                }
                 refined = _call_gemini_refine(cur, brand, domain, deductions, ranked, gemini_model)
+                refined = _sanitize_generated_bundle(refined, brand, domain, tagline, slug)
                 for fn in ("index.html", "styles.css", "app.js"):
                     if isinstance(refined.get(fn), str):
                         (out_dir / fn).write_text(refined[fn], encoding="utf-8")
+                _ensure_seo_bundle(out_dir, brand, domain, tagline, slug)
                 pass2_jury = cmd_jury(str(out_dir), with_critic=True)
-                critic_loop_info = {
-                    "pass1Score": pass1_jury.get("score"),
-                    "pass2Score": pass2_jury.get("score"),
-                    "scoreDelta": round((pass2_jury.get("score") or 0) - (pass1_jury.get("score") or 0), 1),
-                    "pass1Deductions": deductions,
-                    "pass2Deductions": pass2_jury.get("deductions") or [],
-                }
+                pass2_score = pass2_jury.get("score") or 0
+                if pass2_score < pass1_score:
+                    for fn, orig in cur.items():
+                        (out_dir / fn).write_text(orig, encoding="utf-8")
+                    critic_loop_info = {
+                        "pass1Score": pass1_score,
+                        "pass2Score": pass1_score,
+                        "attemptedPass2Score": pass2_score,
+                        "scoreDelta": 0.0,
+                        "rolledBack": True,
+                        "pass1Deductions": deductions,
+                    }
+                else:
+                    critic_loop_info = {
+                        "pass1Score": pass1_score,
+                        "pass2Score": pass2_score,
+                        "scoreDelta": round(pass2_score - pass1_score, 1),
+                        "rolledBack": False,
+                        "pass1Deductions": deductions,
+                        "pass2Deductions": pass2_jury.get("deductions") or [],
+                    }
             except Exception as exc:
-                critic_loop_info = {"pass1Score": pass1_jury.get("score"), "refineError": str(exc)}
+                for fn, orig in cur.items():
+                    (out_dir / fn).write_text(orig, encoding="utf-8")
+                critic_loop_info = {"pass1Score": pass1_score, "refineError": str(exc), "rolledBack": True}
 
     qa = pipeline.run_qa(out_dir, screenshots_dir=None)
     qa_passed = bool(qa.get("anti_slop_passed", False))

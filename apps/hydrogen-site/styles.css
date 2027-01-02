@@ -177,7 +177,6 @@ textarea:disabled,
   transform: translateY(0);
 }
 
-/* Navigation */
 header.site-nav {
   position: fixed;
   top: 0;
@@ -188,8 +187,8 @@ header.site-nav {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px var(--gutter) 20px;
-  background: linear-gradient(to bottom, var(--bg) 72%, transparent);
+  padding: 12px var(--gutter);
+  background-color: var(--bg);
 }
 
 .brand-mark {
@@ -291,9 +290,7 @@ header.site-nav {
   position: sticky;
   top: 0;
   height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  z-index: 2;
   overflow: clip;
   background-color: var(--bg);
 }
@@ -309,11 +306,11 @@ canvas#story-canvas {
 
 .scene-overlay {
   position: relative;
-  z-index: 12;
+  z-index: 10;
   width: min(var(--container-max), 100% - (var(--gutter) * 1.4));
   margin-inline: auto;
   margin-top: -100svh;
-  height: 460svh;
+  height: 410svh;
   pointer-events: none;
 }
 
@@ -404,11 +401,12 @@ canvas#story-canvas {
 
 /* Grounded Instrument Controls + Progress Rail */
 .stage-hud {
-  position: relative;
-  z-index: 16;
+  position: sticky;
+  bottom: 0;
+  z-index: 22;
   width: min(var(--container-max), 100% - (var(--gutter) * 1.4));
   margin-inline: auto;
-  padding-bottom: 20px;
+  padding: 12px 0 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -490,6 +488,10 @@ canvas#story-canvas {
   display: flex;
   align-items: center;
   gap: 16px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background-color: var(--surface-elevated);
   font-size: 0.88rem;
   color: var(--fg-secondary);
 }

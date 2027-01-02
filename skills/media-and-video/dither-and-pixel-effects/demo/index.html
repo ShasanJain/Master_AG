@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dither & Pixel Effects — demo</title>
+<style>
+  :root { --bg: #0B0B0C; --fg: #F2F0EA; --mute: #8A8780; --line: #1E1E21; --accent: #6E6BFF; }
+  html.light { --bg: #F2F0EA; --fg: #111112; --mute: #6B675F; --line: #DCD8CF; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 "Inter", "Helvetica Neue", system-ui, sans-serif; }
+  .mono { font: 500 11px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; border-bottom: 1px solid var(--line); }
+  button { font: inherit; color: var(--fg); background: none; border: 1px solid var(--line); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  .hero { position: relative; height: 560px; border-bottom: 1px solid var(--line); }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--fg); }
+  .hero .cap { position: absolute; left: 20px; bottom: 20px; background: var(--bg); padding: 10px 14px; border-radius: 6px; }
+  .hero h1 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .hero .pct { position: absolute; inset: auto 28px 30px auto; color: var(--fg); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .tile { position: relative; height: 380px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .tile:nth-child(3n) { border-right: 0; }
+  .tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--fg); }
+  .tile .mono { position: absolute; left: 14px; top: 14px; z-index: 2; background: var(--bg); padding: 6px 8px; border-radius: 4px; }
+  .tile .dm { position: absolute; inset: 0; display: grid; place-items: center; }
+  .tile .dm canvas { position: static; width: auto; height: auto; }
+</style>
+</head>
+<body>
+<header><span class="mono">Dither &amp; pixel effects — demo</span><span><button id="replay">Replay</button> <button id="theme">Theme</button></span></header>
+
+<section class="hero">
+  <canvas id="hero" aria-hidden="true"></canvas>
+  <div class="cap"><h1>Signal field</h1><div class="mono">8×8 Bayer · 3px cells</div></div>
+  <canvas class="pct" id="pct" aria-hidden="true"></canvas>
+</section>
+
+<section class="grid">
+  <div class="tile"><span class="mono">Atkinson · 2px · still</span><canvas id="still" aria-hidden="true"></canvas></div>
+  <div class="tile"><span class="mono">Pixel dissolve · seeded</span><canvas id="diss" aria-hidden="true"></canvas></div>
+  <div class="tile"><span class="mono">Flicker grid · radial mask</span><canvas id="flick" aria-hidden="true"></canvas></div>
+  <div class="tile"><span class="mono">Dot matrix · scoreboard</span><div class="dm"><canvas id="score" aria-hidden="true"></canvas></div></div>
+  <div class="tile"><span class="mono">Glyph → particles · hover</span><canvas id="parts" aria-hidden="true"></canvas></div>
+  <div class="tile"><span class="mono">Image → dot density</span><canvas id="imgdots" aria-hidden="true"></canvas></div>
+</section>
+
+<script src="../lib/pixel.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+  let fx = [];
+  async function start() {
+    fx.forEach((f) => f && f.destroy && f.destroy()); fx = [];
+    fx.push(PX.field($("#hero"), { cell: 3, field: "signal", reveal: { duration: 1.4, origin: [0.62, 0.42], jitter: 0.35 } }));
+    fx.push(PX.dotMatrix($("#pct"), { from: 0, to: 100, dot: 6, gap: 2, accent: getComputedStyle(document.documentElement).getPropertyValue("--accent") }));
+    const runner = await load("assets/runner.jpg"), dunk = await load("assets/dunk.jpg");
+    PX.ditherImage($("#still"), runner, { cell: 2, method: "atkinson", contrast: 1.2 });
+    const diss = PX.field($("#diss"), { cell: 3, field: "signal", speed: 0.6, contrast: 1.05,
+      reveal: { origin: [0.5, 0.5], jitter: 0.45, progress: (t) => { const k = (t % 4) / 4; return k < 0.4 ? k / 0.4 : k < 0.6 ? 1 : k < 0.85 ? 1 - (k - 0.6) / 0.25 : 0; } } });
+    fx.push(diss);
+    fx.push(PX.flicker($("#flick"), { cell: 3, gap: 2, maxOpacity: 0.55, rate: 0.12, mask: (x, y) => 1 - Math.min(1, Math.hypot(x - 0.5, y - 0.5) * 1.9) }));
+    fx.push(PX.dotMatrix($("#score"), { text: "3:1", dot: 9, gap: 3, shape: "round", off: 0.1 }));
+    fx.push(PX.particles($("#parts"), { text: "PX", font: "800 220px Inter, Helvetica Neue, sans-serif", step: 6, dot: 2.6 }));
+    fx.push(PX.particles($("#imgdots"), { image: dunk, step: 5, dot: 2.6, burst: true }));
+  }
+  start();
+  $("#replay").onclick = start;
+  $("#theme").onclick = () => { document.documentElement.classList.toggle("light"); };
+</script>
+</body>
+</html>

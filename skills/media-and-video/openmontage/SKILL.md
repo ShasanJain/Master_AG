@@ -134,6 +134,11 @@ Pipeline type skills provide production guidance for specific video formats, ind
 | Screen Recording | `creative/screen-recording.md` | Code walkthroughs, tutorials, software demos |
 | Animation Pipeline | `creative/animation-pipeline.md` | Motion graphics, easing, transitions, composition |
 | Character Animation Pipeline | `pipelines/character-animation/` | Rigged local cartoon characters, pose libraries, action timelines, SVG/Canvas/Remotion/HyperFrames rendering |
+| Archive Match-Cut | `../match-cut/SKILL.md` | Public-domain/CC0 museum & archive shape/face alignment + pacing-matched rapid-cut reels |
+| Product Launch Film | `../launch-video/SKILL.md` | HyperFrames `0.8.152` + GSAP `kit2.js` 126 BPM SaaS UI promo + procedural SFX mixer (`-14 LUFS`) |
+| Narrated Board Film | `../cinematic-film/SKILL.md` | Python Skia 2D evidence-board/map camera + word-timed narration + SFX + burned-in captions |
+| Dither & Pixel Effects | `../dither-and-pixel-effects/SKILL.md` | Ordered Bayer / Atkinson / Floyd-Steinberg dithering + Canvas2D runtime (`pixel.js`) + GLSL (`dither.frag`) |
+| ASCII Art Video | `../ascii-video/SKILL.md` | Vectorized NumPy/PIL colored ASCII MP4/GIF pipeline (`38` shaders, audio-reactive FFT, TTS) |
 | Cinematic | `creative/cinematic.md` | Letterbox, film pacing, virtual camera/lens/aperture taxonomy, layered audio, color grading |
 
 ## Pipeline Stage Director Skills

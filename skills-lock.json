@@ -851,6 +851,41 @@
       "skillPath": "skills/design-and-ui/walk-in/SKILL.md",
       "computedHash": "02b9c2e3dccbd792eefe58db64da2e6d1013beac7f3c6fa135aedee6570a3bcc",
       "approved_at": "2026-12-31T13:58:48"
+    },
+    "codeart2d": {
+      "source": "https://github.com/0x0funky/agent-sprite-forge",
+      "sourceType": "github",
+      "skillPath": "skills/game-design/codeart2d/SKILL.md",
+      "computedHash": "71406d6ec12b67117d6d30420f4f461c0743243c313baabd70e3eb12cf20f472",
+      "approved_at": "2027-01-02T16:55:04"
+    },
+    "generate2dmap": {
+      "source": "https://github.com/0x0funky/agent-sprite-forge",
+      "sourceType": "github",
+      "skillPath": "skills/game-design/generate2dmap/SKILL.md",
+      "computedHash": "dfcde18e1d8291d537e5f481d0bc654d6a2f025bc2b9fba0bbd14e3508c707d4",
+      "approved_at": "2027-01-02T16:55:04"
+    },
+    "generate2dmedia": {
+      "source": "https://github.com/0x0funky/agent-sprite-forge",
+      "sourceType": "github",
+      "skillPath": "skills/game-design/generate2dmedia/SKILL.md",
+      "computedHash": "05a6ba8e76b013c5a6efc3601fbaec42ee858530283782b2acbc3f406bb65966",
+      "approved_at": "2027-01-02T16:55:04"
+    },
+    "generate2dsprite": {
+      "source": "https://github.com/0x0funky/agent-sprite-forge",
+      "sourceType": "github",
+      "skillPath": "skills/game-design/generate2dsprite/SKILL.md",
+      "computedHash": "1c3c574d2bb29f421f62adac62ae5128ed4cc72a23b015f3be4ede7e4567c39a",
+      "approved_at": "2027-01-02T16:55:04"
+    },
+    "video2dsprite": {
+      "source": "https://github.com/0x0funky/agent-sprite-forge",
+      "sourceType": "github",
+      "skillPath": "skills/game-design/video2dsprite/SKILL.md",
+      "computedHash": "0e44d29668fd8163c2f10110a5ffe78a03d26b8d3fe30ab51099adaf77037241",
+      "approved_at": "2027-01-02T16:55:05"
     }
   }
 }

@@ -55,6 +55,11 @@ All built static 3D websites are previewable through Jack Dashboard (`/web-studi
 - **`gpt-image-2` / `qwen-edit` / `ltx2`** — AI image synthesis, image editing, and LTX-2.3 video generation.
 - **`ffmpeg` / `moviepy`** — CLI/Python post-production, muxing, encoding, and slicing.
 
+### 2D Game Sprites, Tilemaps & Playable Worlds (`skills/game-design/`)
+- **`generate2dsprite` / `video2dsprite`** — Master still framing, sheet slicing, hi-bit/pixel quantization, soft-matted animation keying, foot-locked loop cutting, and Aseprite/Godot/SpriteFrames packaging.
+- **`generate2dmap`** — Top-down, side-scroll, and HD-2D maps with collision/reachability validation, playable HTML previews, and **Tiled / Godot 4 / LDtk** exports.
+- **`codeart2d` / `generate2dmedia`** — Offline zero-API `PixelSpec` + SVG rig renderer (`resvg-py 0.5.0`), Wang-16/blob-47 autotiles, and multi-provider media router (`GEMINI_API_KEY` active).
+
 ---
 
 ## 3. Existing Saved Visual & Video Samples on Disk
